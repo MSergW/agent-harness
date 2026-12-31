@@ -116,6 +116,37 @@ class GatesTest(unittest.TestCase):
 
         return tuple(enabled(job) for job in ("reuse", "offline", "release"))
 
+    def test_trial_worker_selection(self):
+        self.assertIn("default: '1'\n        options: ['1', '2', '4']", self.workflow)
+        self.assertEqual(self.workflow.count("- name: Offline suite"), 1)
+        offline = self.workflow.split("\n  offline:\n")[1].split("\n  release:\n")[0]
+        self.assertIn("timeout-minutes: 12", offline)
+        step = offline.split("- name: Offline suite\n")[1]
+        self.assertIn("shell: python {0}", step)
+        self.assertIn("WINDOWS_JOBS: ${{ inputs.windows_jobs }}", step)
+        script = textwrap.dedent(step.split("        run: |\n")[1])
+        serial = ["-B", "-m", "unittest", "discover", "-s", "tests", "-v"]
+        for runner, event, jobs, expected in [
+            ("Windows", "workflow_dispatch", "1", serial),
+            ("Windows", "workflow_dispatch", "2", ["-IB", "tools/ci_tests.py", "--jobs", "2"]),
+            ("Windows", "workflow_dispatch", "4", ["-IB", "tools/ci_tests.py", "--jobs", "4"]),
+            ("Linux", "workflow_dispatch", "4", serial),
+            ("macOS", "workflow_dispatch", "2", serial),
+            ("Windows", "push", "4", serial),
+            ("Windows", "workflow_dispatch", "3", None),
+        ]:
+            with self.subTest(runner=runner, event=event, jobs=jobs), patch.dict(
+                "os.environ", RUNNER_OS=runner, GITHUB_EVENT_NAME=event, WINDOWS_JOBS=jobs
+            ), patch("subprocess.call", return_value=7) as call, patch("builtins.print"):
+                with self.assertRaises(SystemExit) as exit_code:
+                    exec(script, {})
+                if expected is None:
+                    call.assert_not_called()
+                    self.assertTrue(exit_code.exception.code)
+                else:
+                    call.assert_called_once_with([sys.executable, *expected])
+                    self.assertEqual(exit_code.exception.code, 7)
+
     def test_publication_requires_evidence(self):
         self.assertEqual(self.gates("success", "true", "skipped"), (True, False, True))
         for result, output in [("success", ""), ("failure", "true"), ("skipped", "")]:

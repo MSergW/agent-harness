@@ -4,6 +4,12 @@ on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
+    inputs:
+      windows_jobs:
+        description: Windows test workers (1 uses native unittest discovery)
+        type: choice
+        default: '1'
+        options: ['1', '2', '4']
 
 # A delayed retry must never displace a newer commit.
 concurrency:
@@ -89,7 +95,20 @@ jobs:
         shell: pwsh
         run: ./tests/smoke.ps1
       - name: Offline suite
-        run: python -B -m unittest discover -s tests -v
+        shell: python {0}
+        env:
+          WINDOWS_JOBS: ${{ inputs.windows_jobs }}
+        run: |
+          import os, subprocess, sys
+          jobs = "1"
+          if os.environ["RUNNER_OS"] == "Windows" and os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch":
+              jobs = os.environ["WINDOWS_JOBS"]
+          if jobs not in ("1", "2", "4"):
+              sys.exit("Invalid Windows worker count")
+          print(f"Offline suite workers: {jobs}", flush=True)
+          args = (["-B", "-m", "unittest", "discover", "-s", "tests", "-v"] if jobs == "1"
+                  else ["-IB", "tools/ci_tests.py", "--jobs", jobs])
+          sys.exit(subprocess.call([sys.executable, *args]))
 
   release:
     name: Publish GitHub release
