@@ -7,3 +7,7 @@ Use [entry/SKILL.md](entry/SKILL.md), [core/AGENTS.md](core/AGENTS.md) and [PROG
 - Use ah-plan-critic, ah-reviewer and ah-security-reviewer in their assigned modes. When reviewing a profile, provide the source in core/agents and this checkout as the memory root. Report any gaps in independent verification.
 - Use the relevant procedure for diagnosis, verification and handoff. Run `make check` or `python -X utf8 -B -m unittest discover -s tests` on Windows. Test client changes in a fresh session with a disposable project and isolated home.
 - Keep proposals in [ideas](docs/plans/ideas.md) and completed work in [done](docs/plans/done/). Publish reusable examples and decisions. Keep raw experiments, private reports and identifying details outside version control. Never include local `_DOCS/` material in commits or external reviews.
+
+## Finish a task branch
+
+After an approved merge into `main`, retire the completed task branch locally and on the remote where it was published. Follow the [cleanup checks](core/skills/git-commit/SKILL.md#5-retire-a-merged-task-branch). The owner uses short-lived task branches. Keep shared branches and release tags.

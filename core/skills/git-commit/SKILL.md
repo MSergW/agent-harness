@@ -32,3 +32,13 @@ type(scope): concise imperative subject in project language, no trailing period
 ## 4. Verify & report
 
 Run `git commit -m "..."` (never `--no-verify` unless the owner explicitly requested it), check `git status --short`, and report the commit short SHA, subject, and any intentionally unstaged files.
+
+## 5. Retire a merged task branch
+
+When the owner or project requests cleanup, make it part of finishing the approved merge. Limit cleanup to the branch used for this task.
+
+1. Record the branch name and exact reviewed tip. Confirm the merge target and remote. Exclude default, protected, shared and release branches. Keep all tags.
+2. Refresh the target from its remote. Verify the recorded tip is an ancestor of the published target with `git merge-base --is-ancestor <tip> <target>`. For local-only work check the local target. If ancestry is unclear after a squash or rebase, keep the branch and report why.
+3. Check `git status` and `git worktree list`. Switch the clean task checkout to the target. Preserve unrelated worktrees, changed tips and unmerged work.
+4. If the task branch was published, verify the remote tip matches the recorded tip and use a deletion lease that requires that exact SHA. Stop if it changed. For the matching local branch use `git branch -d <branch>`. Never force-delete a branch after a refusal.
+5. Check the refs again and report what was deleted or retained. This procedure grants no separate permission to merge or push changes.
