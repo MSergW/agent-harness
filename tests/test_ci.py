@@ -2,6 +2,7 @@
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import textwrap
 from types import SimpleNamespace
 import unittest
@@ -82,9 +83,10 @@ class ReuseTest(unittest.TestCase):
     def test_each_test_step_must_pass(self):
         for job in self.jobs:
             for step in job["steps"]:
-                with self.subTest(job=job["name"], step=step["name"]):
-                    with patch.dict(step, conclusion="skipped"):
-                        self.check_run()
+                for conclusion in ("skipped", "failure", "cancelled"):
+                    with self.subTest(job=job["name"], step=step["name"], conclusion=conclusion):
+                        with patch.dict(step, conclusion=conclusion):
+                            self.check_run()
 
     def test_duplicate_test_step_is_ambiguous(self):
         steps = self.jobs[0]["steps"]
@@ -116,36 +118,54 @@ class GatesTest(unittest.TestCase):
 
         return tuple(enabled(job) for job in ("reuse", "offline", "release"))
 
-    def test_trial_worker_selection(self):
-        self.assertIn("default: '1'\n        options: ['1', '2', '4']", self.workflow)
-        self.assertEqual(self.workflow.count("- name: Offline suite"), 1)
+    def offline_step(self, name):
         offline = self.workflow.split("\n  offline:\n")[1].split("\n  release:\n")[0]
-        self.assertIn("timeout-minutes: 12", offline)
-        step = offline.split("- name: Offline suite\n")[1]
+        step = offline.split(f"- name: {name}\n")[1].split("\n      - ")[0]
         self.assertIn("shell: python {0}", step)
-        self.assertIn("WINDOWS_JOBS: ${{ inputs.windows_jobs }}", step)
-        script = textwrap.dedent(step.split("        run: |\n")[1])
+        return textwrap.dedent(step.split("        run: |\n")[1])
+
+    def test_offline_worker_selection(self):
+        self.assertNotIn("windows_jobs", self.workflow)
+        self.assertEqual(self.workflow.count("- name: Offline suite"), 1)
+        self.assertIn("timeout-minutes: 12", self.workflow)
+        script = self.offline_step("Offline suite")
         serial = ["-B", "-m", "unittest", "discover", "-s", "tests", "-v"]
-        for runner, event, jobs, expected in [
-            ("Windows", "workflow_dispatch", "1", serial),
-            ("Windows", "workflow_dispatch", "2", ["-IB", "tools/ci_tests.py", "--jobs", "2"]),
-            ("Windows", "workflow_dispatch", "4", ["-IB", "tools/ci_tests.py", "--jobs", "4"]),
-            ("Linux", "workflow_dispatch", "4", serial),
-            ("macOS", "workflow_dispatch", "2", serial),
-            ("Windows", "push", "4", serial),
-            ("Windows", "workflow_dispatch", "3", None),
-        ]:
-            with self.subTest(runner=runner, event=event, jobs=jobs), patch.dict(
-                "os.environ", RUNNER_OS=runner, GITHUB_EVENT_NAME=event, WINDOWS_JOBS=jobs
-            ), patch("subprocess.call", return_value=7) as call, patch("builtins.print"):
-                with self.assertRaises(SystemExit) as exit_code:
-                    exec(script, {})
-                if expected is None:
-                    call.assert_not_called()
-                    self.assertTrue(exit_code.exception.code)
-                else:
+        for runner, expected in [("Windows", ["-IB", "tools/ci_tests.py", "--jobs", "2"]),
+                                 ("Linux", serial), ("macOS", serial)]:
+            for event in ("workflow_dispatch", "push"):
+                env = dict(RUNNER_OS=runner, GITHUB_EVENT_NAME=event)
+                if runner == "Windows":
+                    env["WINDOWS_START_NS"] = "0"
+                with self.subTest(runner=runner, event=event), patch.dict("os.environ", env, clear=True), \
+                        patch("subprocess.call", return_value=7) as call, patch("builtins.print"):
+                    with self.assertRaises(SystemExit) as exit_code:
+                        exec(script, {})
                     call.assert_called_once_with([sys.executable, *expected])
                     self.assertEqual(exit_code.exception.code, 7)
+
+    def test_windows_timing_warnings_preserve_suite_result(self):
+        self.assertIn("steps:\n      - name: Start Windows timer\n        if: runner.os == 'Windows'",
+                      self.workflow)
+        start = self.offline_step("Start Windows timer")
+        script = self.offline_step("Offline suite")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "env"
+            with patch.dict("os.environ", GITHUB_ENV=str(path)), patch("time.perf_counter_ns", return_value=42):
+                exec(start, {})
+            env = dict(RUNNER_OS="Windows", **dict(line.split("=", 1) for line in path.read_text().splitlines()))
+        for ms, warning, investigate, status in [(180000, False, False, 0), (180001, True, False, 0),
+                                                 (300000, True, False, 0), (300001, True, True, 0),
+                                                 (300001, True, True, 1)]:
+            with self.subTest(ms=ms, status=status), patch.dict("os.environ", env), \
+                    patch("time.perf_counter_ns", return_value=42 + ms * 1_000_000), \
+                    patch("subprocess.call", return_value=status), patch("builtins.print") as output:
+                with self.assertRaises(SystemExit) as exit_code:
+                    exec(script, {})
+                self.assertEqual(exit_code.exception.code, status)
+                message = output.call_args.args[0]
+                self.assertIn(f"first step through Offline suite took {ms / 1000:.3f}s", message)
+                self.assertEqual(message.startswith("::warning::"), warning)
+                self.assertEqual("Investigate" in message, investigate)
 
     def test_publication_requires_evidence(self):
         self.assertEqual(self.gates("success", "true", "skipped"), (True, False, True))

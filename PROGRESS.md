@@ -14,6 +14,6 @@ GitHub Actions runs the offline suite on Linux, macOS and Windows. New version t
 
 ## Next
 
-[Windows CI performance for 2.3.2](docs/plans/ci-2.3.2.md) covers the local test runner and nine completed hosted trials. For local diagnostics run `python3 -B tools/ci_tests.py` from the repository root. Add `--jobs 2` or `--jobs 4` to opt into module-level parallelism. Parallel runs have a default 600-second deadline. Two workers gave the lowest Windows median (146 seconds). Step 4 will remove the temporary manual selector and set the default after approval. The trial branch defaults to native unittest discovery.
+The [Windows CI trials](docs/plans/done/ci-2.3.2.md#step-3-results) measured a median of 146 seconds with two workers versus 228 seconds with sequential discovery. Windows now uses two workers. See the [CI reference](docs/reference.md#continuous-integration) for timing thresholds and serial diagnostics.
 
 See [ideas](docs/plans/ideas.md), [decisions](docs/decisions.md) and the [research notes](docs/plans/done/research-k20.md). Ideas are proposals, not active assignments.

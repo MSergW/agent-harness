@@ -4,12 +4,6 @@ on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
-    inputs:
-      windows_jobs:
-        description: Windows test workers (1 uses native unittest discovery)
-        type: choice
-        default: '1'
-        options: ['1', '2', '4']
 
 # A delayed retry must never displace a newer commit.
 concurrency:
@@ -68,6 +62,13 @@ jobs:
     env:
       PYTHONUTF8: '1'
     steps:
+      - name: Start Windows timer
+        if: runner.os == 'Windows'
+        shell: python {0}
+        run: |
+          import os, time
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              print(f"WINDOWS_START_NS={time.perf_counter_ns()}", file=env)
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -96,19 +97,23 @@ jobs:
         run: ./tests/smoke.ps1
       - name: Offline suite
         shell: python {0}
-        env:
-          WINDOWS_JOBS: ${{ inputs.windows_jobs }}
         run: |
-          import os, subprocess, sys
-          jobs = "1"
-          if os.environ["RUNNER_OS"] == "Windows" and os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch":
-              jobs = os.environ["WINDOWS_JOBS"]
-          if jobs not in ("1", "2", "4"):
-              sys.exit("Invalid Windows worker count")
-          print(f"Offline suite workers: {jobs}", flush=True)
-          args = (["-B", "-m", "unittest", "discover", "-s", "tests", "-v"] if jobs == "1"
-                  else ["-IB", "tools/ci_tests.py", "--jobs", jobs])
-          sys.exit(subprocess.call([sys.executable, *args]))
+          import os, subprocess, sys, time
+          windows = os.environ["RUNNER_OS"] == "Windows"
+          args = (["-IB", "tools/ci_tests.py", "--jobs", "2"] if windows
+                  else ["-B", "-m", "unittest", "discover", "-s", "tests", "-v"])
+          print(f"Offline suite workers: {2 if windows else 1}", flush=True)
+          status = subprocess.call([sys.executable, *args])
+          if windows:
+              elapsed = (time.perf_counter_ns() - int(os.environ["WINDOWS_START_NS"])) / 1e9
+              message = f"Windows first step through Offline suite took {elapsed:.3f}s"
+              if elapsed > 300:
+                  print(f"::warning::{message}. Investigate the slowdown (over 300s).")
+              elif elapsed > 180:
+                  print(f"::warning::{message} (over 180s).")
+              else:
+                  print(message)
+          sys.exit(status)
 
   release:
     name: Publish GitHub release

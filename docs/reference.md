@@ -218,6 +218,12 @@ Pushing a new version tag matching `v[0-9]+.[0-9]+.[0-9]+`, for example `v2.10.3
 
 Manual runs always execute the full matrix and never publish. To check a branch before tagging, choose **Actions → Test → Run workflow** and select the branch, or run `gh workflow run test.yml --ref main`. You can also select a tag. The README badge shows the last run on main. Check the [workflow history](https://github.com/MSergW/agent-harness/actions/workflows/test.yml) for a specific tag. A badge can predate the latest commit.
 
+Windows runs the full offline suite with two worker processes. Each test module runs in one process. Linux and macOS use sequential unittest discovery. The Windows step summary lists the ten slowest tests and per-module totals. Timings include per-test setup and cleanup. Module totals can overlap in wall time.
+
+The Windows timer starts in the first workflow step before checkout and ends when the offline suite returns. It includes setup and launcher checks and excludes queue time and post-job cleanup. Above 180 seconds the workflow warns about slow execution. Above 300 seconds it requests investigation. These notices do not change the test result. The job timeout remains 12 minutes and the parallel suite has a 600-second deadline.
+
+To reproduce the Windows suite from the checkout root, run `python -IB tools/ci_tests.py --jobs 2`. For serial diagnostics use `python -IB tools/ci_tests.py --jobs 1`. To restore the original CI control, use `python -B -m unittest discover -s tests -v` in the same Offline suite step and rerun the full matrix on the changed commit.
+
 If GitHub explicitly reports that a hosted runner could not acquire a job, the separate retry workflow checks the full ref against the tested commit and requests one retry. It reads GitHub metadata without checking out the triggering code. Test failures, manual cancellations and retries are left for inspection. After a code fix, check the new commit manually or push a new version tag. Rerunning the old job tests the old commit.
 
 ### Publishing a release
