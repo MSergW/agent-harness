@@ -6,6 +6,8 @@ This history covers the public Agent Harness releases. The [earlier template](ht
 
 ## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.6.0...main)
 
+- [Project check results](docs/plans/verification-examples.md#aggregating-project-checks) now distinguish complete success from disclosed exclusions. A missing required check blocks plan closure and PR creation even when the command exits successfully.
+
 ## [2.6.0](https://github.com/MSergW/agent-harness/releases/tag/v2.6.0) — 2026-12-31
 
 - CLI `review` and `plan-review` now omit the project copy by default. Supply specific context with `--context` or obtain separate approval for CLI `--full-project`. All CLI resumes now use the review environment allowlist, including older sessions. Check [what gets sent](docs/reference.md#external-requests), especially when reviewing all changes or resuming an old conversation.

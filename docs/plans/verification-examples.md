@@ -42,3 +42,20 @@ The [synthetic adapter](../../tests/test_check_outcomes.py) models a documented 
 | Both checks pass on a complete rerun. | `PASS`, with the previous attempt retained in history. |
 
 `FAIL` and `BLOCKED` prevent closure and PR creation. `PASS` and `PASS_WITH_GAPS` clear the project check gate. The fixture supplies structured observations and exercises aggregation in isolation.
+
+## Reusing observations for independent acceptance
+
+In a disposable project, submit three distinct IDs to one FIFO consumer. Pause it after the first delivery. Request shutdown by placing a stop sentinel behind the two pending items, then release the consumer. The reviewer checks that each ID arrives once in submission order and that the consumer drains the queue and exits.
+
+Give a fresh reviewer the criteria and observations together. The local trial recorded these fields for command `queue-drain-v1`.
+
+| Criterion | Observations from one attempt |
+| --- | --- |
+| Ordering | Submitted `[3, 1, 2]`. Delivered `[3, 1, 2]`. |
+| Shutdown | Two items pending at the request. Sentinel consumed. Zero items left. Consumer thread no longer alive. |
+
+The driver recorded the run, step, check, attempt and Git revision at check start. It fingerprinted the exact bytes it read from the sole project input, including uncommitted edits, the driver source and the fixture environment (platform, Python version and locale setting). The handoff included these identifiers and only the fields illustrated above. Markers in free text, worker conclusions and supplied observations were absent from the journal, report and handoff.
+
+Two fresh processes read the same observations without another queue run. Changing the input to `[2, 1, 3]` at the same revision required a new attempt. Changing the locale also prevented reuse. A missing shutdown row or a conflicting duplicate stopped the handoff. A retry superseded the old pair even when the new attempt had no observations.
+
+This example assumes trusted local storage and synthetic inputs. The reviewer makes a separate acceptance decision. The trial covers one controlled shutdown sequence and leaves live application behavior and load testing open.
