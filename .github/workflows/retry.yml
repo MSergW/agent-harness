@@ -45,13 +45,19 @@ jobs:
               data = api(base + "/attempts/1/jobs?per_page=100")
               if len(data["jobs"]) != data["total_count"]:
                   return
+              # Only publication can be waiting for a runner after reuse.
+              results = {job.get("name"): job["conclusion"] for job in data["jobs"]}
+              publishing = (run["event"] == "push" and results.get("reuse") == "success"
+                            and results.get("Publish GitHub release") in ("failure", "cancelled"))
               failed = []
               for job in data["jobs"]:
                   if job["conclusion"] == "success":
                       continue
-                  # A blocked dependency or manual test skips publication.
-                  if job["conclusion"] == "skipped" and job["name"] == "Publish GitHub release":
-                      continue
+                  if job["conclusion"] == "skipped":
+                      if job["name"] in ("reuse", "Publish GitHub release"):
+                          continue
+                      if publishing and job["name"] == "offline":
+                          continue
                   if (job["conclusion"] not in ("failure", "cancelled")
                           or job["runner_id"] or job["steps"]):
                       return

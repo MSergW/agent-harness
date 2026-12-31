@@ -14,8 +14,41 @@ permissions:
   contents: read
 
 jobs:
+  reuse:
+    if: >-
+      github.event_name == 'push' &&
+      github.ref_type == 'tag' &&
+      github.event.created == true &&
+      github.event.deleted != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      verified: ${{ steps.lookup.outcome == 'success' && steps.lookup.outputs.verified == 'true' }}
+    steps:
+      - uses: actions/checkout@v6
+        id: checkout
+        continue-on-error: true
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /tools/ci_reuse.py
+      - name: Check latest manual matrix for this commit
+        id: lookup
+        if: steps.checkout.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B tools/ci_reuse.py
+
   offline:
-    if: github.event.deleted != true
+    needs: reuse
+    if: >-
+      !cancelled() && github.event.deleted != true &&
+      (needs.reuse.result != 'success' || needs.reuse.outputs.verified != 'true')
     strategy:
       fail-fast: false
       matrix:
@@ -60,12 +93,16 @@ jobs:
 
   release:
     name: Publish GitHub release
-    needs: offline
+    needs: [reuse, offline]
     if: >-
-      needs.offline.result == 'success' &&
+      !cancelled() &&
       github.event_name == 'push' &&
       github.ref_type == 'tag' &&
-      github.event.created == true
+      github.event.created == true &&
+      github.event.deleted != true &&
+      (needs.offline.result == 'success' ||
+       (needs.offline.result == 'skipped' && needs.reuse.result == 'success' &&
+        needs.reuse.outputs.verified == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
