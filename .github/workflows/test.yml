@@ -1,8 +1,8 @@
 name: Test
+run-name: Test ${{ github.ref }}
 on:
   push:
-    branches: ['**']
-  pull_request:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
 
 # A delayed retry must never displace a newer commit.
@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   offline:
+    if: github.event.deleted != true
     strategy:
       fail-fast: false
       matrix:

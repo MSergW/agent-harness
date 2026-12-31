@@ -1,6 +1,6 @@
 # Agent Harness
 
-[![CI](https://github.com/MSergW/agent-harness/actions/workflows/test.yml/badge.svg?branch=main&event=push)](https://github.com/MSergW/agent-harness/actions/workflows/test.yml?query=branch%3Amain)
+[![Last main check](https://github.com/MSergW/agent-harness/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/MSergW/agent-harness/actions/workflows/test.yml?query=branch%3Amain)
 
 **English** · [Українська](README.uk.md) · [CLI reference](docs/reference.md) · [MIT license](LICENSE) · [Install](#install-220) · [Changelog](CHANGELOG.md) · [Credits](CREDITS.md)
 
@@ -87,5 +87,7 @@ The skill should resolve to `$AH_ROOT/entry/SKILL.md` and the shared rules to `$
 External `ask`, `review` and `plan-review` requests can share code and incur charges. CLI reviews can read a filtered copy of the project even with `--files`. Check [what gets sent](docs/reference.md#external-requests) before authorizing a request.
 
 ## Developing Agent Harness
+
+Automatic tests run only on version tag pushes such as `v2.2.0`. To test a branch, choose **Actions → Test → Run workflow**. The badge shows the last check on `main`.
 
 On Windows run `python -X utf8 -B -m unittest discover -s tests` with Node.js available for offline CLI fixtures. On macOS and Linux run `make check` at the checkout root. See [current status](PROGRESS.md), [design decisions](docs/decisions.md) and [ideas](docs/plans/ideas.md).

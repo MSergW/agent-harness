@@ -60,11 +60,17 @@ jobs:
                   failed.append(job["id"])
               if not failed:
                   return
-              if run["event"] == "pull_request":
-                  refs = [f"pull/{pr['number']}/head" for pr in run["pull_requests"]]
-              else:
-                  refs = ["heads/" + quote(run["head_branch"])]
-              if not any(api("git/ref/" + ref)["object"]["sha"] == run["head_sha"] for ref in refs):
+              # Test sets run-name from github.ref. A manual run can target
+              # either a tag or a branch, even if they share the same name.
+              ref = run["display_title"].removeprefix("Test ")
+              if not ref.startswith(("refs/heads/", "refs/tags/")):
+                  return
+              if run["event"] == "push" and not ref.startswith("refs/tags/"):
+                  return
+              if run["event"] not in ("push", "workflow_dispatch"):
+                  return
+              # Resolve annotated and lightweight tags to the underlying commit.
+              if api("commits/" + quote(ref))["sha"] != run["head_sha"]:
                   return
               print("Retrying unassigned jobs", failed)
               if len(failed) == 1:

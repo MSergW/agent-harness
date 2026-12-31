@@ -1,6 +1,6 @@
 # Agent Harness
 
-[![CI](https://github.com/MSergW/agent-harness/actions/workflows/test.yml/badge.svg?branch=main&event=push)](https://github.com/MSergW/agent-harness/actions/workflows/test.yml?query=branch%3Amain)
+[![Остання перевірка main](https://github.com/MSergW/agent-harness/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/MSergW/agent-harness/actions/workflows/test.yml?query=branch%3Amain)
 
 [English](README.md) · **Українська** · [Довідник команд](docs/reference.md) · [Ліцензія MIT](LICENSE) · [Встановлення](#встановлення-220) · [Історія змін](CHANGELOG.md) · [Подяки](CREDITS.md)
 
@@ -110,5 +110,7 @@ $AH = Join-Path $AH_ROOT "bin/ah.ps1"
 Щоб продовжити розмову, підставте ID з рядка `Resume` у команду `"$AH_ROOT/bin/ah" ask --resume ID "А якщо відповідь надійде пізніше?"`. Той самий постачальник знову отримає історію разом із текстом попередніх вкладень.
 
 ## Розробка Agent Harness
+
+Автоматичні тести запускаються лише під час публікації тегів версій на зразок `v2.2.0`. Для перевірки гілки виберіть **Actions → Test → Run workflow**. Значок показує останню перевірку `main`.
 
 У Windows для тестових CLI потрібен Node.js. Запустіть `python -X utf8 -B -m unittest discover -s tests`. У macOS і Linux запустіть `make check` у корені репозиторію. Дивіться [поточний стан](PROGRESS.md), [ухвалені рішення](docs/decisions.md) та [ідеї](docs/plans/ideas.md).
