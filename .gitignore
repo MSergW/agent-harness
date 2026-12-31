@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Local reports and raw evidence stay outside version control.
+/_DOCS/
+.env
+.env.*
+!.env.example
+.venv/
+_AUDITS/
+.tmp/

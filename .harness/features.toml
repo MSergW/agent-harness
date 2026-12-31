@@ -1,0 +1,6 @@
+idea_attack = "auto"
+plan_attack = "auto"
+outside = "manual"
+second_opinion = "manual"
+acceptance = "manual"
+docs_sync = "manual"

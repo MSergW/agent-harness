@@ -1,0 +1,3 @@
+/bin/ah text eol=lf
+/VERSION text eol=lf
+*.py text eol=lf
