@@ -2,7 +2,13 @@
 
 ## One shared installation
 
-Each developer chooses the clients that load Agent Harness. A symlink points at the skill in a stable checkout. Generated specialist profiles contain absolute paths, so rerun installation after changing the checkout. The installer leaves project files alone. Startup context and shell checks are optional.
+Each developer chooses the clients that load Agent Harness. One detached checkout at `~/.local/share/agent-harness` serves those clients. Skill links and generated profiles use that fixed path. Project hooks are optional and ordinary updates leave project files alone.
+
+The official release carries a standalone bootstrap archive for install, update and recovery. Default resolution uses the latest published stable release and checks the fetched tag against its recorded commit. Explicit version pins can select historical stable tags without a published release. The archive stays usable if a pinned version predates the updater.
+
+Transactions stage the new checkout beside the fixed path, keep the old tree until verification and record recovery data in the private sibling directory `~/.local/share/.agent-harness`. Managed client files and paths are checked before changes. This preserves client link identity during updates and allows restoration after partial writes.
+
+Legacy version directories require a separate migration. Keep the whole old tree and verified external entries until fresh sessions and project hook checks pass. Preserve each project's hook mode, timeouts and custom settings. Rehearse the migration and rollback in an isolated home.
 
 ## Test the current checkout
 

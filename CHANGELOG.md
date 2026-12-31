@@ -6,6 +6,7 @@ This history covers the public Agent Harness releases. The [earlier template](ht
 
 ## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.2.0...main)
 
+- Install one shared checkout with the release bootstrap. Preview `ah update`, select a published release or pin a version, and [recover after an interrupted update](docs/reference.md#installation).
 - Publish a GitHub Release from the matching changelog section after all version tag checks pass. Manual runs only test the selected revision.
 - Added five `ask` recipes and [offline examples](experiments/archive/README.md) for comparing agent behavior.
 - Run CI on version tag pushes and manual requests. The README badge shows the last check on main.

@@ -81,6 +81,14 @@ jobs:
             /CHANGELOG.md
             /tools/release_notes.py
             /tools/publish_release.py
+            /tools/bootstrap_bundle.py
+            /tools/bootstrap.py
+            /core/scripts/executables.py
+            /core/scripts/install.py
+            /core/scripts/links.py
+            /core/scripts/platform_io.py
+            /core/scripts/releases.py
+            /core/scripts/transaction.py
       - name: Publish the tested tag with its changelog section
         env:
           GH_TOKEN: ${{ github.token }}

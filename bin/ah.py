@@ -6,6 +6,7 @@
   ah hit <role> <card_id> [--note ...]    # record a card hit
   ah memory <index|search|show|audit> ... # inspect specialist memory
   ah install [--clients ...]    # link global skill & generate native ah-* profiles
+  ah update [latest|X.Y.Z] [--dry-run]    # update the managed installation
   ah route <claude|codex|agy> [light|standard|deep] # worker and project preferences
   ah language    # show configured language preferences as JSON
   ah --version
@@ -14,6 +15,7 @@
 from pathlib import Path
 import runpy
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMANDS = {
@@ -34,10 +36,21 @@ COMMANDS = {
 
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "help"
+    managed = ROOT == Path.home().resolve() / ".local/share/agent-harness"
     if cmd in ("help", "--help", "-h"):
         print(__doc__, end="")
     elif cmd == "--version":
         print("Agent Harness", (ROOT / "VERSION").read_text(encoding="ascii").strip())
+    elif cmd == "update" or (cmd == "install" and managed):
+        if not managed:
+            sys.exit("ah update requires the managed installation")
+        # Snapshot all updater code before switching the checkout, including
+        # for a rollback to a version that predates this command.
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = Path(tmp) / "bootstrap.pyz"
+            runpy.run_path(str(ROOT / "tools/bootstrap_bundle.py"))["build"](bundle)
+            sys.argv[1] = "add" if cmd == "install" else "update"
+            runpy.run_path(str(bundle), run_name="__main__")
     elif cmd in COMMANDS:
         script, *prefix = COMMANDS[cmd]
         folder = ROOT / "tools" if script == "route" else ROOT / "core/scripts"

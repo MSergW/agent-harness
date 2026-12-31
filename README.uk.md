@@ -2,7 +2,7 @@
 
 [![Остання перевірка main](https://github.com/MSergW/agent-harness/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/MSergW/agent-harness/actions/workflows/test.yml?query=branch%3Amain)
 
-[English](README.md) · **Українська** · [Довідник команд](docs/reference.md) · [Ліцензія MIT](LICENSE) · [Встановлення](#встановлення-220) · [Історія змін](CHANGELOG.md) · [Подяки](CREDITS.md)
+[English](README.md) · **Українська** · [Довідник команд](docs/reference.md) · [Ліцензія MIT](LICENSE) · [Встановлення](#встановлення) · [Історія змін](CHANGELOG.md) · [Подяки](CREDITS.md)
 
 **Agent Harness допомагає агенту знайти причину помилки, спланувати зміни й показати, що виправлення працює.** Встановіть його один раз для Codex, Claude Code або Antigravity. У кожному репозиторії залишаються власні правила, команди перевірки й порядок погодження дій.
 
@@ -28,41 +28,95 @@
 
 - [Фахівці](specialists/README.md) і [пам’ять фахівців](docs/specialist-memory.md) — коли залучати рецензента, як шукати картки та як додати власний урок.
 - [Шість процедур](core/skills/README.md) — приклади запитів і результати, які варто перевірити.
-- [Мовні налаштування](docs/language.md) — окремо для відповідей (`reply`), коротких повідомлень про перебіг роботи (`notes`) і завдань для інших агентів (`steps`). Після встановлення перевірте їх командою `./bin/ah language` або `& $AH language` у PowerShell.
+- [Мовні налаштування](docs/language.md) — окремо для відповідей (`reply`), коротких повідомлень про перебіг роботи (`notes`) і завдань для інших агентів (`steps`). Після встановлення перевірте їх командою `"$AH_ROOT/bin/ah" language` або `& $AH language` у PowerShell.
 
-## Встановлення 2.2.0
+## Встановлення
 
-Використовуйте Git і Python 3.9+ з SQLite FTS5. У Windows 10/11 установіть Git for Windows і CPython 3.13+ з командою `python.exe` у PATH. WSL не потрібен. Залиште копію репозиторію на місці, бо на неї вказує посилання на навичку.
+Використовуйте Git і Python 3.9+ з SQLite FTS5. У Windows 10/11 установіть Git for Windows і CPython 3.13+ з командою `python.exe` у PATH. Програма встановлення створює одну спільну копію репозиторію в `~/.local/share/agent-harness`. Якщо там уже є копія в каталозі з номером версії, скористайтеся [інструкцією з перенесення](docs/reference.md#migrate-a-versioned-installation).
 
-### macOS, Linux, Git Bash
+Завантажте [ah-bootstrap.pyz](https://github.com/MSergW/agent-harness/releases/latest/download/ah-bootstrap.pyz) й відкрийте термінал у каталозі завантаження. Збережіть архів для відновлення. Його контрольну суму SHA-256 наведено в [описі релізу](https://github.com/MSergW/agent-harness/releases/latest). Якщо в релізі немає архіву, дочекайтеся перевіреного релізу з архівом.
+
+За потреби в обох командах встановлення замініть `codex` на `claude`, `antigravity` або перелік клієнтів через кому. Спочатку виконайте попередній перегляд. Продовжуйте, якщо шляхи та вибрані клієнти правильні. Щоб вибрати конкретну версію, замініть `latest` на її номер без префікса, наприклад `2.2.0`.
+
+### macOS, Linux
+
+Скористайтеся командою перевірки контрольної суми для своєї платформи.
 
 ```bash
-AH_ROOT="$HOME/.local/share/agent-harness/2.2.0"
-git clone --branch v2.2.0 --depth 1 https://github.com/MSergW/agent-harness.git "$AH_ROOT"
-cd "$AH_ROOT"
-./bin/ah --version
-./bin/ah install --clients codex --dry-run
+shasum -a 256 ./ah-bootstrap.pyz
+# Linux: sha256sum ./ah-bootstrap.pyz
 ```
 
-За потреби в обох командах встановлення замініть `codex` на `claude`, `antigravity` або перелік клієнтів через кому. Перегляньте заплановані зміни й збережіть резервні копії наявних файлів за вказаними шляхами. Якщо біля посилання на навичку є **SKIP**, профілі цього клієнта залишаться без змін. У разі конфлікту окремого профілю можуть установитися лише деякі профілі. Усуньте конфлікти й повторіть попередній перегляд.
+Продовжуйте, якщо контрольна сума SHA-256 збігається з наведеною в описі релізу.
 
 ```bash
-./bin/ah install --clients codex
+python3 -I -B -X utf8 ./ah-bootstrap.pyz install latest --clients codex --dry-run
+```
+
+Виконайте встановлення після перевірки попереднього перегляду.
+
+```bash
+python3 -I -B -X utf8 ./ah-bootstrap.pyz install latest --clients codex
+AH_ROOT="$HOME/.local/share/agent-harness"
+"$AH_ROOT/bin/ah" --version
+```
+
+### Git Bash
+
+```bash
+sha256sum ./ah-bootstrap.pyz
+```
+
+Продовжуйте, якщо контрольна сума SHA-256 збігається з наведеною в описі релізу.
+
+```bash
+python -I -B -X utf8 ./ah-bootstrap.pyz install latest --clients codex --dry-run
+```
+
+Виконайте встановлення після перевірки попереднього перегляду.
+
+```bash
+python -I -B -X utf8 ./ah-bootstrap.pyz install latest --clients codex
+AH_ROOT="$HOME/.local/share/agent-harness"
+"$AH_ROOT/bin/ah" --version
 ```
 
 ### Windows PowerShell 5.1 / PowerShell 7
 
 ```powershell
-$AH_ROOT = Join-Path $HOME ".local/share/agent-harness/2.2.0"
-git clone --branch v2.2.0 --depth 1 https://github.com/MSergW/agent-harness.git $AH_ROOT
-$AH = Join-Path $AH_ROOT "bin/ah.ps1"
-& $AH --version
-& $AH install --clients codex --dry-run
+Get-FileHash -Algorithm SHA256 ./ah-bootstrap.pyz
 ```
 
-Перевірте шляхи, потім виконайте `& $AH install --clients codex`. Якщо політика блокує сценарії, див. [запуск через Python](docs/reference.md#windows).
+Продовжуйте, якщо контрольна сума SHA-256 збігається з наведеною в описі релізу.
 
-Перевірте, чи є у виводі посилання на навичку й три профілі. Хуки проєкту необов’язкові. У [довіднику](docs/reference.md#installation) описано пробне встановлення в окремому каталозі й налаштування шляхів клієнтів.
+```powershell
+python.exe -I -B -X utf8 ./ah-bootstrap.pyz install latest --clients codex --dry-run
+```
+
+Виконайте встановлення після перевірки попереднього перегляду.
+
+```powershell
+python.exe -I -B -X utf8 ./ah-bootstrap.pyz install latest --clients codex
+$AH_ROOT = Join-Path $HOME ".local/share/agent-harness"
+$AH = Join-Path $AH_ROOT "bin/ah.ps1"
+& $AH --version
+```
+
+Якщо політика блокує сценарії, скористайтеся [запуском через Python](docs/reference.md#windows). Хуки проєкту необов’язкові. Шляхи клієнтів наведено в [довіднику зі встановлення](docs/reference.md#installation), а команди для наступних версій — у розділі про [оновлення й відновлення](docs/reference.md#update-and-recovery).
+
+## Оновлення
+
+Закрийте активні клієнти. Виконуйте команди з-поза каталогу встановлення й перевірте заплановані зміни перед оновленням.
+
+```bash
+"$AH_ROOT/bin/ah" update --dry-run
+```
+
+```bash
+"$AH_ROOT/bin/ah" update
+```
+
+У PowerShell використовуйте `& $AH update --dry-run` і `& $AH update`. Команди відновлення й оновлення зі старих версій наведено в [довіднику з оновлення](docs/reference.md#update-and-recovery).
 
 ## Перевірка встановлення
 
@@ -111,6 +165,6 @@ $AH = Join-Path $AH_ROOT "bin/ah.ps1"
 
 ## Розробка Agent Harness
 
-Автоматичні тести запускаються лише під час публікації тегів версій на зразок `v2.2.0`. Після успішної перевірки на всіх платформах GitHub Actions [публікує реліз](docs/reference.md#publishing-a-release) з описом цієї версії з журналу змін. Ручний запуск лише перевіряє код. Для перевірки гілки виберіть **Actions → Test → Run workflow**. Значок показує останню перевірку `main`.
+Автоматичні тести запускаються лише під час публікації тегів стабільних версій. Після успішної перевірки на всіх платформах GitHub Actions [публікує реліз](docs/reference.md#publishing-a-release) з описом цієї версії з журналу змін. Ручний запуск лише перевіряє код. Для перевірки гілки виберіть **Actions → Test → Run workflow**. Значок показує останню перевірку `main`.
 
 У Windows для тестових CLI потрібен Node.js. Запустіть `python -X utf8 -B -m unittest discover -s tests`. У macOS і Linux запустіть `make check` у корені репозиторію. Дивіться [поточний стан](PROGRESS.md), [ухвалені рішення](docs/decisions.md) та [ідеї](docs/plans/ideas.md).

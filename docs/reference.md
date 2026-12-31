@@ -5,20 +5,20 @@
 Run project commands from the root of the project you want to inspect. Set `AH` to the launcher in your checkout. The installer leaves your shell's `PATH` unchanged.
 
 ```bash
-AH="$HOME/.local/share/agent-harness/2.2.0/bin/ah"
+AH="$HOME/.local/share/agent-harness/bin/ah"
 "$AH" --version
 "$AH" --help
 ```
 
 ## Windows
 
-Use a local NTFS checkout with Git for Windows and CPython 3.13+ on PATH. Open a fresh terminal after installation. Git Bash uses the Bash examples. In PowerShell replace `"$AH"` with `& $AH` after setting the launcher path.
+Use a local NTFS checkout with Git for Windows and CPython 3.13+ on PATH. Open a fresh terminal after installation. Git Bash uses the Bash launcher and the `python` command for the bootstrap. In PowerShell replace `"$AH"` with `& $AH` after setting the launcher path.
 
 ```powershell
-$AH = Join-Path $HOME ".local/share/agent-harness/2.2.0/bin/ah.ps1"
+$AH_ROOT = Join-Path $HOME ".local/share/agent-harness"
+$AH = Join-Path $AH_ROOT "bin/ah.ps1"
 & $AH route codex deep
 & $AH cards reviewer "empty result" --compact --no-log
-& $AH install --clients codex --target-home (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
 ```
 
 If execution policy blocks scripts, keep it in place. Run `python.exe -I -B -X utf8 "$AH_ROOT/bin/ah.py" --version` with the checkout path from the README and substitute any command for `--version`.
@@ -30,15 +30,11 @@ If execution policy blocks scripts, keep it in place. Run `python.exe -I -B -X u
 
 ## Installation
 
-Preview the actual destinations, then try writing to an empty temporary home.
+Use the [standalone bootstrap](../README.md#install) for a fresh installation. It puts a detached checkout at `~/.local/share/agent-harness` and creates the skill link and three generated `ah-*` profiles for each selected client. The private sibling directory `~/.local/share/.agent-harness` holds the managed client records and recovery data. Keep both paths in place. If the checkout path is already occupied by an older layout, see the [migration runbook](#migrate-a-versioned-installation).
 
-```bash
-"$AH" install --clients codex,claude --dry-run
-trial="$(mktemp -d)"
-"$AH" install --clients codex,claude --target-home "$trial"
-```
+For a reproducible bootstrap, select the exact [release](https://github.com/MSergW/agent-harness/releases) that provided the updater, download its `ah-bootstrap.pyz` asset and verify the SHA-256 printed on that same release. The archive is a standard ZIP of Python sources. List its contents with `python3 -I -m zipfile -l ./ah-bootstrap.pyz`. Keep the verified file outside the managed checkout. Its version can differ from the version you install.
 
-To install for your account, run `"$AH" install --clients codex,claude` after inspecting the preview and backing up existing files. Specify the clients you use. Omitting `--clients` selects all three.
+To add a client to the managed installation, close the clients and run from outside the managed checkout. Preview `"$AH" install --clients claude --dry-run`. After checking the paths, run `"$AH" install --clients claude`. If you pinned a release that predates the updater, use `python3 -I -B -X utf8 ./ah-bootstrap.pyz add --clients claude` from the saved archive's directory, first with `--dry-run`. The archive records the client addition for subsequent updates. Open a [fresh session](../README.md#check-the-installation) to check discovery.
 
 | Client | Skill link | Profile directory | Optional project hooks |
 |---|---|---|---|
@@ -46,21 +42,59 @@ To install for your account, run `"$AH" install --clients codex,claude` after in
 | `claude` | `~/.claude/skills/agent-harness` | `~/.claude/agents` | `.claude/settings.local.json` |
 | `antigravity` | `~/.gemini/config/skills/agent-harness` | `~/.gemini/config/agents` | `.agents/hooks.json` |
 
-`CODEX_HOME` changes the Codex profile directory. `CLAUDE_CONFIG_DIR` changes both Claude directories. An explicit `--target-home` uses the paths in the table under the supplied directory.
+`CODEX_HOME` changes the Codex profile directory. `CLAUDE_CONFIG_DIR` changes both Claude directories. Use the same resolved client directories during installation, client additions and updates. The managed commands stop if recorded client paths, links or profiles have changed.
 
-- **LINKED** or **OK** means the skill points to the checkout's `entry/` directory. Look for three generated `ah-*` profiles under the selected client.
-- **SKIP** on the skill link means the name is taken. The installer also skips that client's profiles. **skipped unmanaged** lists individual profiles left in place. Other writes can still succeed.
-- Inspect conflicts before replacing anything. `--force` can replace a skill link and overwrite profiles, including custom ones. It refuses to delete a real skill directory. A failed install may leave earlier writes in place.
+### Test a development checkout
 
-After launch, open a fresh session and ask the client to resolve the skill link. The real [SKILL.md](../entry/SKILL.md) lives under `entry/`. Go up one directory from `entry/` to find the checkout root and [shared rules](../core/AGENTS.md). If you move the checkout, check links, generated profiles and hook commands for absolute paths.
+From the development checkout root, use `--target-home` to test with a disposable home. The paths in the table resolve under that home. In PowerShell use `& ./bin/ah.ps1` and set `$trial = Join-Path $env:TEMP ([guid]::NewGuid().ToString())`.
 
-### Upgrading from 2.0.0
+```bash
+trial="$(mktemp -d)"
+./bin/ah install --clients codex,claude --target-home "$trial" --dry-run
+./bin/ah install --clients codex,claude --target-home "$trial"
+```
 
-Keep the previous checkout until you verify the new one. With a separate 2.2.0 checkout, first check that the existing link and profiles belong to Agent Harness. Preview `install --clients codex --force --dry-run` and inspect the destinations. Back up any customizations before repeating without `--dry-run`. Regenerate optional hooks only in projects that use them. Repeat with the old launcher to roll back.
+`--target-home` and `--force` are available through the development installer. It reports **SKIP** when a destination conflicts and may install only some profiles. `--force` can overwrite custom profiles and replace links. Use a disposable home for those tests.
 
-### Upgrading from 2.1.0
+## Update and recovery
 
-Follow the same preview and relink procedure above. Keep your existing language file. The installer leaves it alone.
+Close active clients and run from outside the managed checkout. Preview the old and new versions and affected paths before applying.
+
+```bash
+"$AH" update --dry-run
+"$AH" update
+```
+
+The default and literal `latest` select the latest published stable GitHub release. The updater checks that the tag resolves to the commit recorded in the release. A bare version such as `2.2.0` pins the corresponding `v2.2.0` tag and bypasses the publication check, including for historical tags without a GitHub Release. Use `update 2.2.0 --dry-run` to preview a pin. Installation and updates, including previews and explicit pins, need access to GitHub. Preview uses temporary files and leaves the installed checkout and managed state intact.
+
+An update to the installed commit is a no-op if managed state is intact. Updates preserve the skill links, regenerate the selected clients' profiles and leave project files alone. A dirty checkout, changed client files or incompatible hook templates can block an update. Resolve the cause before retrying.
+
+The updater restores the prior state if a transaction fails. After an interruption or if directed to recover, use the saved, verified archive from its download directory. Recovery uses local transaction data. Keep that data until recovery completes. If the command reports a `stage` or `previous` directory without a journal, inspect it manually and move it aside before retrying. Keep it with your recovery data until you verify the installation.
+
+```bash
+python3 -I -B -X utf8 ./ah-bootstrap.pyz recover
+```
+
+The original `2.0.0` tag only provides a Bash launcher and cannot be installed by the native Windows updater. A pin to a release that predates the updater can remove the managed launcher's `update` command. Use the saved archive to preview and return to the latest tested release.
+
+```bash
+python3 -I -B -X utf8 ./ah-bootstrap.pyz update latest --dry-run
+python3 -I -B -X utf8 ./ah-bootstrap.pyz update latest
+```
+
+In Git Bash use `python` in place of `python3`. In PowerShell use `python.exe -I -B -X utf8 ./ah-bootstrap.pyz` followed by the same arguments.
+
+## Migrate a versioned installation
+
+The previous install instructions used shallow clones under `~/.local/share/agent-harness/<version>`. Treat that directory and the files pointing to it as a migration. Rehearse on a disposable account and project worktree before touching a live install. Run `make check` to exercise the [offline migration fixture](../tests/test_migration.py), which uses disposable homes and worktrees, start-only and guarded hooks, and an interruption followed by restoration and retry.
+
+1. Stop all clients and scheduled writers. Inventory each legacy checkout, including local changes and untracked files. Find skill links or junctions, generated profiles, hook settings and other references in every known client home, custom config directory, project, script and worktree. Record the paths, targets, hashes, permissions, hook events, guard modes and timeouts. Confirm ownership. Resolve ambiguous or customized managed entries before proceeding.
+2. Keep a private backup and a restoration script outside the installation and the project trees. Back up files byte for byte with their permissions and preserve links as links. Use a same-volume backup directory for each rename. Confirm the chosen release in a disposable install and test the restoration sequence there.
+3. Recheck the recorded files and targets to detect drift. Move only the verified managed client links and profiles aside. Rename the entire legacy parent directory into the backup location, including shallow Git data and local work, leaving `~/.local/share/agent-harness` absent. From the download directory, run the bootstrap preview and install the chosen version with the same clients and client config directories. Restore if the preview shows conflicts or if the install fails.
+4. For each recorded project or worktree that uses hooks, check its settings again and preview the hook command from that project. For a Codex start-only entry use `"$AH" hooks --clients codex --start-only --write . --dry-run`. For a guarded entry omit `--start-only`. Apply independently for each recorded client by dropping `--dry-run`. Compare the parsed JSON to the saved settings and verify the corresponding managed commands now reference the fixed root. Preserve every event, matcher, guard setting, timeout, unrelated key and custom command. If the merge would change any of those or replace more than the verified old groups, stop and restore.
+5. In fresh sessions verify the skill, profiles and version for each installed client. Exercise the recorded hooks from their projects, including worktrees, and confirm the guard only where it was present before. Compare with the inventory, rescan for old paths and check the development checkout and project status. Repeat the update preview. Keep the backup until all checks pass and any obsolete files have been explicitly approved for removal.
+
+If anything fails, stop clients and preserve unexpected changes separately. If the bootstrap left an interrupted transaction, run the standalone `recover` first. Quarantine the new checkout, its private state and its verified client entries outside the active paths. Return the legacy directory and original client links and profiles to their recorded paths. Restore the exact project settings and permissions. Verify the old version and its references before reopening clients.
 
 ## Language preferences
 
@@ -177,7 +211,7 @@ If GitHub explicitly reports that a hosted runner could not acquire a job, the s
 
 Pushing a new stable version tag is the publication trigger. Manual runs, including those targeting a tag, only run checks. Review the intended commit before tagging.
 
-1. Update `VERSION` to the new number without the leading `v`. Update versioned installation examples and links in both READMEs and this reference.
+1. Update `VERSION` to the new number without the leading `v`.
 2. In [CHANGELOG.md](../CHANGELOG.md), move the release notes from Unreleased into one section for that version. Update the Unreleased comparison link. Use a heading like the example below, or the short form `## 2.3.0`.
 3. Preview the notes from the checkout root with `python3 -I -B tools/release_notes.py v2.3.0` (Windows `python -I -B -X utf8 tools/release_notes.py v2.3.0`). Substitute the intended tag. This command works offline before the tag exists. Verify relative file links and run the [manual workflow](#continuous-integration) on the candidate commit.
 4. After approval, create and push the new tag on the reviewed commit. The repository protects `v*` tags against changes and deletion. Check the [workflow history](https://github.com/MSergW/agent-harness/actions/workflows/test.yml) and [releases](https://github.com/MSergW/agent-harness/releases).
@@ -188,8 +222,8 @@ Pushing a new stable version tag is the publication trigger. Manual runs, includ
 - Describe the user-visible change and any upgrade steps here.
 ```
 
-The release job runs after every matrix job succeeds. It reads the tagged revision, requires an exact version match and a single nonempty section, and checks the remote tag against the tested commit. It uses the repository token with write access to contents only in that job. No personal token is required.
+The release job runs after every matrix job succeeds. It reads the tagged revision, requires an exact version match and a single nonempty section, and checks the remote tag against the tested commit. It attaches `ah-bootstrap.pyz` to the release and records its SHA-256 and the tested commit in the release notes. The repository token has write access to contents only in that job.
 
 The section body becomes the release description. Standard inline file links are pinned to the tag. Use simple Markdown links like `[guide](docs/reference.md#installation)` and avoid complex nested destinations. The preview shows the actual text.
 
-For a transient publication error, rerun the failed job in the original tag push. An existing published release is preserved. A conflicting draft or prerelease requires manual review. If the tested revision needs a fix, publish a corrected version under a new tag.
+For a transient publication error, rerun the failed job in the original tag push. On a retry, an existing published release must match the tested commit, uploaded archive and its checksum. Resolve any discrepancy manually. A conflicting draft or prerelease requires manual review. If the tested revision needs a fix, publish a corrected version under a new tag.

@@ -2,7 +2,7 @@
 
 [![Last main check](https://github.com/MSergW/agent-harness/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/MSergW/agent-harness/actions/workflows/test.yml?query=branch%3Amain)
 
-**English** · [Українська](README.uk.md) · [CLI reference](docs/reference.md) · [MIT license](LICENSE) · [Install](#install-220) · [Changelog](CHANGELOG.md) · [Credits](CREDITS.md)
+**English** · [Українська](README.uk.md) · [CLI reference](docs/reference.md) · [MIT license](LICENSE) · [Install](#install) · [Changelog](CHANGELOG.md) · [Credits](CREDITS.md)
 
 **Agent Harness gives your coding agent a repeatable way to investigate a bug, plan a change and show that the fix works.** Install it once for Codex, Claude Code or Antigravity. Each repository keeps its own rules, test commands and approval decisions.
 
@@ -28,41 +28,95 @@ Start with the skill alone. Project hooks and external reviews are optional. See
 
 - [Specialists](specialists/README.md) and [specialist memory](docs/specialist-memory.md) cover when to request a review, how to find a card and how to contribute a lesson.
 - [Six procedures](core/skills/README.md) pair sample requests with the evidence to expect.
-- [Language preferences](docs/language.md) let you choose separate languages for answers (`reply`), progress updates (`notes`) and delegated tasks (`steps`). After installation, check them with `./bin/ah language` or `& $AH language` in PowerShell.
+- [Language preferences](docs/language.md) let you choose separate languages for answers (`reply`), progress updates (`notes`) and delegated tasks (`steps`). After installation, check them with `"$AH_ROOT/bin/ah" language` or `& $AH language` in PowerShell.
 
-## Install 2.2.0
+## Install
 
-Use Git and Python 3.9+ with SQLite FTS5. On Windows 10/11 install Git for Windows and CPython 3.13+ with `python.exe` on PATH. No WSL required. Keep the checkout in a permanent location because the installed skill links to it.
+Use Git and Python 3.9+ with SQLite FTS5. On Windows 10/11 install Git for Windows and CPython 3.13+ with `python.exe` on PATH. The bootstrap creates one shared checkout at `~/.local/share/agent-harness`. If you already have a versioned checkout there, follow the [migration runbook](docs/reference.md#migrate-a-versioned-installation).
 
-### macOS, Linux, Git Bash
+Download [ah-bootstrap.pyz](https://github.com/MSergW/agent-harness/releases/latest/download/ah-bootstrap.pyz) and open a terminal in its download directory. Keep the archive for recovery. The [release notes](https://github.com/MSergW/agent-harness/releases/latest) list its SHA-256 digest. If the release has no archive, wait for a tested release that includes one.
+
+Replace `codex` in both install commands with `claude`, `antigravity` or a comma-separated list. Run the preview first. Apply only if the paths and selected clients are correct. To choose a version, replace `latest` with its bare version number, for example `2.2.0`.
+
+### macOS, Linux
+
+Use the checksum command for your platform.
 
 ```bash
-AH_ROOT="$HOME/.local/share/agent-harness/2.2.0"
-git clone --branch v2.2.0 --depth 1 https://github.com/MSergW/agent-harness.git "$AH_ROOT"
-cd "$AH_ROOT"
-./bin/ah --version
-./bin/ah install --clients codex --dry-run
+shasum -a 256 ./ah-bootstrap.pyz
+# Linux: sha256sum ./ah-bootstrap.pyz
 ```
 
-Replace `codex` in both install commands with `claude`, `antigravity` or a comma-separated list as needed. Check the preview and back up any existing files at the listed paths. A **SKIP** on the skill link leaves that client's profiles unchanged. An individual profile conflict can leave only some profiles installed. Resolve conflicts and preview again before proceeding.
+Continue once the SHA-256 matches the release notes.
 
 ```bash
-./bin/ah install --clients codex
+python3 -I -B -X utf8 ./ah-bootstrap.pyz install latest --clients codex --dry-run
+```
+
+Run the install after checking the preview.
+
+```bash
+python3 -I -B -X utf8 ./ah-bootstrap.pyz install latest --clients codex
+AH_ROOT="$HOME/.local/share/agent-harness"
+"$AH_ROOT/bin/ah" --version
+```
+
+### Git Bash
+
+```bash
+sha256sum ./ah-bootstrap.pyz
+```
+
+Continue once the SHA-256 matches the release notes.
+
+```bash
+python -I -B -X utf8 ./ah-bootstrap.pyz install latest --clients codex --dry-run
+```
+
+Run the install after checking the preview.
+
+```bash
+python -I -B -X utf8 ./ah-bootstrap.pyz install latest --clients codex
+AH_ROOT="$HOME/.local/share/agent-harness"
+"$AH_ROOT/bin/ah" --version
 ```
 
 ### Windows PowerShell 5.1 / PowerShell 7
 
 ```powershell
-$AH_ROOT = Join-Path $HOME ".local/share/agent-harness/2.2.0"
-git clone --branch v2.2.0 --depth 1 https://github.com/MSergW/agent-harness.git $AH_ROOT
-$AH = Join-Path $AH_ROOT "bin/ah.ps1"
-& $AH --version
-& $AH install --clients codex --dry-run
+Get-FileHash -Algorithm SHA256 ./ah-bootstrap.pyz
 ```
 
-Review the paths, then run `& $AH install --clients codex`. If script execution is restricted, use the [direct Python command](docs/reference.md#windows).
+Continue once the SHA-256 matches the release notes.
 
-Check the output for the skill link and three profiles. Project hooks are optional. See the [installation reference](docs/reference.md#installation) for an isolated trial and custom client directories.
+```powershell
+python.exe -I -B -X utf8 ./ah-bootstrap.pyz install latest --clients codex --dry-run
+```
+
+Run the install after checking the preview.
+
+```powershell
+python.exe -I -B -X utf8 ./ah-bootstrap.pyz install latest --clients codex
+$AH_ROOT = Join-Path $HOME ".local/share/agent-harness"
+$AH = Join-Path $AH_ROOT "bin/ah.ps1"
+& $AH --version
+```
+
+If script execution is restricted, use the [direct Python command](docs/reference.md#windows). Project hooks are optional. See the [installation reference](docs/reference.md#installation) for client paths and [update and recovery](docs/reference.md#update-and-recovery) for later releases.
+
+## Update
+
+Close active clients. Run from outside the installation and check the preview before applying.
+
+```bash
+"$AH_ROOT/bin/ah" update --dry-run
+```
+
+```bash
+"$AH_ROOT/bin/ah" update
+```
+
+In PowerShell use `& $AH update --dry-run` and `& $AH update`. For recovery and updates from older pinned releases, see the [update reference](docs/reference.md#update-and-recovery).
 
 ## Check the installation
 
@@ -88,6 +142,6 @@ External `ask`, `review` and `plan-review` requests can share code and incur cha
 
 ## Developing Agent Harness
 
-Automatic tests run only on version tag pushes such as `v2.2.0`. Once all jobs pass, GitHub Actions [publishes a release](docs/reference.md#publishing-a-release) using that version’s changelog entry. Manual runs only test. To test a branch, choose **Actions → Test → Run workflow**. The badge shows the last check on `main`.
+Automatic tests run only on stable version tag pushes. Once all jobs pass, GitHub Actions [publishes a release](docs/reference.md#publishing-a-release) using that version’s changelog entry. Manual runs only test. To test a branch, choose **Actions → Test → Run workflow**. The badge shows the last check on `main`.
 
 On Windows run `python -X utf8 -B -m unittest discover -s tests` with Node.js available for offline CLI fixtures. On macOS and Linux run `make check` at the checkout root. See [current status](PROGRESS.md), [design decisions](docs/decisions.md) and [ideas](docs/plans/ideas.md).
