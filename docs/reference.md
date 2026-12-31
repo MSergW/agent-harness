@@ -69,7 +69,9 @@ The default and literal `latest` select the latest published stable GitHub relea
 
 An update to the installed commit is a no-op if managed state is intact. Updates preserve the skill links, regenerate the selected clients' profiles and leave project files alone. A dirty checkout, changed client files or incompatible hook templates can block an update. Resolve the cause before retrying.
 
-The updater restores the prior state if a transaction fails. After an interruption or if directed to recover, use the saved, verified archive from its download directory. Recovery uses local transaction data. Keep that data until recovery completes. If the command reports a `stage` or `previous` directory without a journal, inspect it manually and move it aside before retrying. Keep it with your recovery data until you verify the installation.
+Starting with 2.3.1, the updater accepts `.DS_Store`, `Thumbs.db` and `desktop.ini` anywhere in the worktree. Each must be an untracked regular file with a single filesystem link. Other untracked or ignored files, tracked changes and unexpected Git internals still block the update. A preview or no-op leaves the metadata in place. After a successful update, cleanup removes verified metadata with the retired checkout.
+
+The updater restores the prior state if a transaction fails before the new installation is committed. If cleanup fails after commit, the new installation and journal remain in place. After an interruption or if directed to recover, use the saved, verified archive from its download directory. Recovery uses local transaction data. Keep that data until recovery completes. If the command reports a `stage` or `previous` directory without a journal, inspect it manually and move it aside before retrying. Keep it with your recovery data until you verify the installation.
 
 ```bash
 python3 -I -B -X utf8 ./ah-bootstrap.pyz recover
@@ -83,6 +85,17 @@ python3 -I -B -X utf8 ./ah-bootstrap.pyz update latest
 ```
 
 In Git Bash use `python` in place of `python3`. In PowerShell use `python.exe -I -B -X utf8 ./ah-bootstrap.pyz` followed by the same arguments.
+
+### Upgrading from 2.3.0
+
+If Finder has added `.DS_Store` to the managed checkout, the 2.3.0 launcher can reject the update. Download `ah-bootstrap.pyz` from a published [release](https://github.com/MSergW/agent-harness/releases) at 2.3.1 or later. Verify its SHA-256 against that release. With clients closed, run these commands from the archive’s directory outside the managed checkout. Check the preview before applying.
+
+```bash
+python3 -I -B -X utf8 ./ah-bootstrap.pyz update latest --dry-run
+python3 -I -B -X utf8 ./ah-bootstrap.pyz update latest
+```
+
+Use the platform-specific Python command above on Git Bash or PowerShell. Keep the verified archive for recovery.
 
 ## Migrate a versioned installation
 
@@ -201,9 +214,9 @@ Windows tests use Node.js for offline provider stand-ins. Run `python -X utf8 -B
 
 ### Continuous integration
 
-The matrix runs automatically when you push a version tag matching `v[0-9]+.[0-9]+.[0-9]+`, for example `v2.10.3`. Ordinary branch pushes and pull requests skip the matrix, including changes to code and documentation. Creating a release for an existing tag does not trigger a second run.
+Pushing a new version tag matching `v[0-9]+.[0-9]+.[0-9]+`, for example `v2.10.3`, triggers verification. The tag run can reuse the latest prior successful manual run at the exact full commit SHA in the same repository and workflow. Reuse requires evidence that all four expected offline jobs and their required test steps ran and passed. Skipped required jobs or steps, missing or incomplete evidence, and lookup failures start the full matrix. When the tag run reuses a result, it reports the source run and skips its own matrix. Ordinary branch pushes, pull requests and creating a release for an existing tag do not trigger verification.
 
-To check a branch before tagging, choose **Actions → Test → Run workflow** and select the branch, or run `gh workflow run test.yml --ref main`. You can also select a tag. The README badge shows the last run on main. Check the [workflow history](https://github.com/MSergW/agent-harness/actions/workflows/test.yml) for a specific tag. A badge can predate the latest commit.
+Manual runs always execute the full matrix and never publish. To check a branch before tagging, choose **Actions → Test → Run workflow** and select the branch, or run `gh workflow run test.yml --ref main`. You can also select a tag. The README badge shows the last run on main. Check the [workflow history](https://github.com/MSergW/agent-harness/actions/workflows/test.yml) for a specific tag. A badge can predate the latest commit.
 
 If GitHub explicitly reports that a hosted runner could not acquire a job, the separate retry workflow checks the full ref against the tested commit and requests one retry. It reads GitHub metadata without checking out the triggering code. Test failures, manual cancellations and retries are left for inspection. After a code fix, check the new commit manually or push a new version tag. Rerunning the old job tests the old commit.
 
@@ -222,7 +235,7 @@ Pushing a new stable version tag is the publication trigger. Manual runs, includ
 - Describe the user-visible change and any upgrade steps here.
 ```
 
-The release job runs after every matrix job succeeds. It reads the tagged revision, requires an exact version match and a single nonempty section, and checks the remote tag against the tested commit. It attaches `ah-bootstrap.pyz` to the release and records its SHA-256 and the tested commit in the release notes. The repository token has write access to contents only in that job.
+The release job requires either a successful full matrix in the tag run or verified manual evidence and an intentionally skipped matrix. It reads the tagged revision, requires an exact version match and a single nonempty section, and checks the remote tag against the tested commit. It attaches `ah-bootstrap.pyz` to the release and records its SHA-256 and the tested commit in the release notes. The repository token has write access to contents only in that job.
 
 The section body becomes the release description. Standard inline file links are pinned to the tag. Use simple Markdown links like `[guide](docs/reference.md#installation)` and avoid complex nested destinations. The preview shows the actual text.
 

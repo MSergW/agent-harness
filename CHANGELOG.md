@@ -4,7 +4,12 @@
 
 This history covers the public Agent Harness releases. The [earlier template](https://github.com/MSergW/agent-harness-template) has its own version history. Dates use UTC.
 
-## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.3.0...main)
+## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.3.1...main)
+
+## [2.3.1](https://github.com/MSergW/agent-harness/releases/tag/v2.3.1) — 2026-12-31
+
+- Updates tolerate ordinary untracked `.DS_Store`, `Thumbs.db` and `desktop.ini` files in the managed worktree. If Finder metadata blocks the updater in 2.3.0, [upgrade with the verified standalone archive](docs/reference.md#upgrading-from-230).
+- Version tag pushes can reuse a verified full manual test run on the identical commit in the same repository and workflow. Missing or incomplete evidence triggers all matrix jobs. Manual runs always test and never publish.
 
 ## [2.3.0](https://github.com/MSergW/agent-harness/releases/tag/v2.3.0) — 2026-12-31
 

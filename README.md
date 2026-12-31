@@ -106,6 +106,8 @@ If script execution is restricted, use the [direct Python command](docs/referenc
 
 ## Update
 
+If Finder’s `.DS_Store` blocks an update from 2.3.0, use the [standalone bootstrap from 2.3.1 or later](docs/reference.md#upgrading-from-230).
+
 Close active clients. Run from outside the installation and check the preview before applying.
 
 ```bash
@@ -142,6 +144,6 @@ External `ask`, `review` and `plan-review` requests can share code and incur cha
 
 ## Developing Agent Harness
 
-Automatic tests run only on stable version tag pushes. Once all jobs pass, GitHub Actions [publishes a release](docs/reference.md#publishing-a-release) using that version’s changelog entry. Manual runs only test. To test a branch, choose **Actions → Test → Run workflow**. The badge shows the last check on `main`.
+Stable version tag pushes can [publish a release](docs/reference.md#publishing-a-release) after a fresh full matrix or verified reuse of a full manual run on the same commit. Manual runs always execute the full matrix and never publish. To test a branch, choose **Actions → Test → Run workflow**. The badge shows the last check on `main`.
 
 On Windows run `python -X utf8 -B -m unittest discover -s tests` with Node.js available for offline CLI fixtures. On macOS and Linux run `make check` at the checkout root. See [current status](PROGRESS.md), [design decisions](docs/decisions.md) and [ideas](docs/plans/ideas.md).
