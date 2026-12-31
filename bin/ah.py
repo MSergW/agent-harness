@@ -1,0 +1,51 @@
+"""Agent Harness
+  ah ask <codex|claude|agy> "question" [--transport cli|api] [--files ...]
+  ah review <provider> [--base main] [--files path ...] [--transport cli|api]
+  ah plan-review <provider> PLAN [--files path ...] [--transport cli|api]
+  ah cards <role> [query] [--tags a,b] [--compact]    # 1-shot methodology + matching memory cards
+  ah hit <role> <card_id> [--note ...]    # record a card hit
+  ah memory <index|search|show|audit> ... # inspect specialist memory
+  ah install [--clients ...]    # link global skill & generate native ah-* profiles
+  ah route <claude|codex|agy> [light|standard|deep] # worker and project preferences
+  ah --version
+  ah hooks [--clients ...] [--start-only] [--write DIR]  # print or install minimal SessionStart + shell guard
+"""
+from pathlib import Path
+import runpy
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+COMMANDS = {
+    "ask": ("ask",),
+    "review": ("ask", "--review"),
+    "plan-review": ("ask", "--plan-review"),
+    "memory": ("memory",),
+    "cards": ("memory", "bundle"),
+    "bundle": ("memory", "bundle"),
+    "hit": ("memory", "hit"),
+    "audit": ("memory", "audit"),
+    "install": ("install", "global"),
+    "hooks": ("install", "hooks"),
+    "route": ("route",),
+}
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "help"
+    if cmd in ("help", "--help", "-h"):
+        print(__doc__, end="")
+    elif cmd == "--version":
+        print("Agent Harness", (ROOT / "VERSION").read_text(encoding="ascii").strip())
+    elif cmd in COMMANDS:
+        script, *prefix = COMMANDS[cmd]
+        folder = ROOT / "tools" if script == "route" else ROOT / "core/scripts"
+        path = str(folder / (script + ".py"))
+        sys.argv = [path, *prefix, *sys.argv[2:]]
+        runpy.run_path(path, run_name="__main__")
+    else:
+        print(f"Unknown command: {cmd} (try: ah --help)", file=sys.stderr)
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

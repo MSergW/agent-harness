@@ -3,10 +3,14 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
+from cli_support import ah_args, directory_link, fake_provider, test_env
 
 AH = Path(__file__).resolve().parents[1] / "bin/ah"
+sys.path.insert(0, str(AH.parents[1] / "core/scripts"))
+from platform_io import private_directory
 
 
 class ExternalReview(unittest.TestCase):
@@ -17,25 +21,24 @@ class ExternalReview(unittest.TestCase):
         self.repo = home / "repo"
         self.repo.mkdir()
         self.sessions = self.repo / "custom-history"
-        self.sessions.mkdir(mode=0o700)
+        private_directory(self.sessions)
         (self.sessions / "prior.json").write_text("PRIVATE_CONVERSATION")
         keys = self.repo / "custom.cfg"
         keys.write_text("PRIVATE_CONFIG")
-        self.env = dict(PATH=str(home) + os.pathsep + os.environ["PATH"], HOME=str(home),
+        self.env = test_env(dict(PATH=str(home) + os.pathsep + os.environ["PATH"], HOME=str(home),
                         AH_ASK_DIR=str(self.sessions), AGENT_HARNESS_API_KEYS_FILE=str(keys),
-                        UNRELATED_TOKEN="never-forward")
+                        UNRELATED_TOKEN="never-forward"))
         fake = home / "codex"
-        fake.write_text('''#!/usr/bin/env python3
+        fake_provider(fake, '''#!/usr/bin/env python3
 import os,sys,json
 from pathlib import Path
 prompt=sys.stdin.read()
 if Path("change.diff").exists():
     assert "change.diff" in prompt
     prompt += "EXTERNAL_DIFF:" + Path("change.diff").read_bytes().decode()
-files=sorted(str(p.relative_to("project")) for p in Path("project").rglob("*") if p.is_file())
+files=sorted(p.relative_to("project").as_posix() for p in Path("project").rglob("*") if p.is_file())
 Path("answer.txt").write_text(json.dumps([prompt,files,os.getenv("UNRELATED_TOKEN")]))
 ''')
-        fake.chmod(0o700)
         self.git("init", "-q")
         (self.repo / "src").mkdir()
         (self.repo / "src/x.py").write_text("old\n")
@@ -44,14 +47,16 @@ Path("answer.txt").write_text(json.dumps([prompt,files,os.getenv("UNRELATED_TOKE
         self.git("-c","user.name=test","-c","user.email=x@example.invalid","commit","-qm","fixture")
         (self.repo / "src/x.py").write_text("new\n")
         (self.repo / ".env").write_text("PRIVATE_ENV")
-        (self.repo / "link").symlink_to(self.repo / ".env")
+        (home / "outside").mkdir()
+        (home / "outside/secret").write_text("PRIVATE_LINK")
+        directory_link(self.repo / "link", home / "outside")
 
     def git(self,*args):
         subprocess.run(["git",*args],cwd=self.repo,env=self.env,check=True)
 
     def invoke(self, *args, cwd=None, ok=True):
-        result = subprocess.run([AH,*args], cwd=cwd or self.repo, env=self.env,
-                                text=True,capture_output=True)
+        result = subprocess.run(ah_args(*args), cwd=cwd or self.repo, env=self.env,
+                                encoding="utf-8",capture_output=True)
         self.assertEqual(result.returncode == 0,ok,result.stderr)
         return json.loads(result.stdout) if ok else result.stderr
 
@@ -67,26 +72,26 @@ Path("answer.txt").write_text(json.dumps([prompt,files,os.getenv("UNRELATED_TOKE
         self.assertIsNone(token)
 
     def test_agy_inventory_only_lists_filtered_snapshot(self):
+        inventory = "inventoryOnly773 & extra.py" if os.name == "nt" else 'inventoryOnly773\n"extra".py'
         fake = self.repo.parent / "agy"
-        fake.write_text('''#!/usr/bin/env python3
+        fake_provider(fake, '''#!/usr/bin/env python3
 import json, sys
 from pathlib import Path
 index = Path("files.jsonl").resolve()
 permissions = json.loads(sys.argv[sys.argv.index("--settings")+1])["permissions"]
 assert f"read_file({index})" in permissions["allow"]
 assert "command(*)" in permissions["deny"]
-assert "files.jsonl" in Path("question.txt").read_text()
-files = sorted(json.loads(line) for line in index.read_text().splitlines())
-assert files == ["contract.md", 'inventoryOnly773\\n"extra".py', "src/x.py"]
+assert "files.jsonl" in Path("question.txt").read_text(encoding="utf-8")
+files = sorted(json.loads(line) for line in index.read_text(encoding="utf-8").splitlines())
+assert files == ["contract.md", INVENTORY, "src/x.py"]
 print(json.dumps({"response": json.dumps("OK")}))
-''')
-        fake.chmod(0o700)
+'''.replace('INVENTORY', repr(inventory)))
         (self.repo / "binary.dat").write_bytes(b"a\x00b")
-        (self.repo / 'inventoryOnly773\n"extra".py').write_text("outside the diff")
+        (self.repo / inventory).write_text("outside the diff")
         self.assertEqual(self.invoke("review", "agy", "--files", "src/x.py"), "OK")
         session, = self.sessions.glob("????????????????????????.json")
-        self.assertNotIn("files.jsonl", session.read_text())
-        self.assertNotIn("inventoryOnly773", session.read_text())
+        self.assertNotIn("files.jsonl", session.read_text(encoding="utf-8"))
+        self.assertNotIn("inventoryOnly773", session.read_text(encoding="utf-8"))
 
     def test_binary_does_not_hide_changes(self):
         (self.repo / "icon.png").write_bytes(b"\x89PNG\x00")
@@ -113,7 +118,7 @@ print(json.dumps({"response": json.dumps("OK")}))
         self.assertIn("contract.md",prompt)
         self.assertIn("Finding 0",prompt)
         self.assertEqual(prompt.count("## Card: "),34)
-        for file in ("custom-history/prior.json","custom.cfg",".env","link"):
+        for file in ("custom-history/prior.json","custom.cfg",".env","link/secret"):
             self.invoke("plan-review","codex",file,ok=False)
             self.invoke("review","codex","--context",file,ok=False)
         self.assertIn("no reviewable",self.invoke("review","codex","--files","contract.md",ok=False))
@@ -121,7 +126,7 @@ print(json.dumps({"response": json.dumps("OK")}))
     def test_large_review_keeps_tests_memory_and_filtered_diff(self):
         for size in (75000, 150000):
             with self.subTest(size=size):
-                (self.repo / "test_big.py").write_text("a" * size + "\r\nEND_TEST")
+                (self.repo / "test_big.py").write_bytes(b"a" * size + b"\r\nEND_TEST")
                 prompt, _, _ = self.invoke("review","codex")
                 header, diff = prompt.split("EXTERNAL_DIFF:")
                 self.assertEqual(header.count("## Card: "),65)

@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import stat
 import sys
 
 HOME_KERNEL = Path(__file__).resolve().parents[2]
@@ -17,6 +18,8 @@ GUARD_SCRIPT = CORE / "hooks" / "guard.py"
 CLIENTS = ("antigravity", "claude", "codex")
 AGENT_ROLES = ("reviewer", "plan-critic", "security-reviewer")
 MANAGED_MARKER = "agent-harness"
+WINDOWS = os.name == "nt"
+PYTHON = "python.exe -I -B -X utf8" if WINDOWS else "python3 -I -B"
 
 
 def _double_quoted_path(path):
@@ -24,6 +27,9 @@ def _double_quoted_path(path):
     text = path.as_posix()
     if any(ord(c) < 32 or ord(c) == 127 for c in text):
         raise ValueError("control characters in the installation path")
+    if WINDOWS and any(c in text for c in '$`%!"'):
+        # These can expand even in double quotes, with different escapes in each shell.
+        raise ValueError('Windows installation path cannot contain $, `, %, ! or "')
     return re.sub(r'[\\$"`]', lambda match: "\\" + match[0], text)
 
 
@@ -44,7 +50,7 @@ def parse_agent_source(role):
             continue
         k, v = line.split(":", 1)
         meta[k.strip()] = v.strip().strip('"')
-    rendered_body = body.strip().replace("{AH_ROOT}", _double_quoted_path(HOME_KERNEL))
+    rendered_body = body.strip().replace("python3 -I -B", PYTHON).replace("{AH_ROOT}", _double_quoted_path(HOME_KERNEL))
     return meta, rendered_body
 
 
@@ -112,7 +118,15 @@ def client_paths(target_home):
     }
 
 
+def _hook_python():
+    if WINDOWS:
+        # A Windows command host may search the untrusted working tree first.
+        return f'"{_double_quoted_path(Path(sys.executable))}" -I -B -X utf8'
+    return PYTHON
+
+
 def _full_hooks(client):
+    python = _hook_python()
     guard = _double_quoted_path(GUARD_SCRIPT)
     if client == "antigravity":
         return {
@@ -120,7 +134,7 @@ def _full_hooks(client):
                 "SessionStart": [
                     {
                         "type": "command",
-                        "command": f'python3 -I -B "{guard}" antigravity session-start',
+                        "command": f'{python} "{guard}" antigravity session-start',
                         "timeout": 5,
                     }
                 ]
@@ -132,7 +146,7 @@ def _full_hooks(client):
                         "hooks": [
                             {
                                 "type": "command",
-                                "command": f'python3 -I -B "{guard}" antigravity pre-command',
+                                "command": f'{python} "{guard}" antigravity pre-command',
                                 "timeout": 5,
                             }
                         ],
@@ -143,7 +157,7 @@ def _full_hooks(client):
     if client in ("claude", "codex"):
         start_entry = {
             "type": "command",
-            "command": f'python3 -I -B "{guard}" {client} session-start',
+            "command": f'{python} "{guard}" {client} session-start',
             "timeout": 5,
         }
         if client == "codex":
@@ -153,11 +167,11 @@ def _full_hooks(client):
                 "SessionStart": [{"hooks": [start_entry]}],
                 "PreToolUse": [
                     {
-                        "matcher": "Bash",
+                        "matcher": "Bash|PowerShell" if WINDOWS and client == "claude" else "Bash",
                         "hooks": [
                             {
                                 "type": "command",
-                                "command": f'python3 -I -B "{guard}" {client} pre-command',
+                                "command": f'{python} "{guard}" {client} pre-command',
                                 "timeout": 5,
                             }
                         ],
@@ -209,7 +223,7 @@ def _write_atomic(dst, content):
     stream = tmp.open("x", encoding="utf-8")
     try:
         with stream:
-            if not dst.is_symlink() and dst.is_file():
+            if hasattr(os, "fchmod") and not dst.is_symlink() and dst.is_file():
                 os.fchmod(stream.fileno(), dst.stat().st_mode & 0o777)
             stream.write(content)
         os.replace(tmp, dst)
@@ -217,8 +231,59 @@ def _write_atomic(dst, content):
         tmp.unlink(missing_ok=True)
 
 
+def _is_link(path):
+    if path.is_symlink():
+        return True
+    if WINDOWS:
+        try:
+            return getattr(path.lstat(), "st_reparse_tag", None) == stat.IO_REPARSE_TAG_MOUNT_POINT
+        except FileNotFoundError:
+            pass
+    return False
+
+
+def _link_entry(dst):
+    try:
+        dst.symlink_to(ENTRY_DIR, target_is_directory=True)
+    except OSError as error:
+        if not WINDOWS or getattr(error, "winerror", None) != 1314:
+            raise
+        # CPython's native junction API needs no symlink privilege or shell.
+        import _winapi
+        _winapi.CreateJunction(str(ENTRY_DIR), str(dst.absolute()))
+
+
+def _remove_link(path):
+    if path.is_symlink():
+        path.unlink()
+    elif _is_link(path):
+        path.rmdir()  # Remove only the junction itself.
+
+
+def _relink_entry(dst):
+    tmp = dst.with_name(f".{dst.name}.{secrets.token_hex(8)}.tmp")
+    _link_entry(tmp)
+    try:
+        if not WINDOWS:
+            os.replace(tmp, dst)
+            return
+        # Windows cannot replace a directory link in place. Keep the old
+        # link until publication succeeds, and never overwrite a new arrival.
+        backup = tmp.with_suffix(".old")
+        dst.rename(backup)
+        try:
+            tmp.rename(dst)
+        except BaseException:
+            backup.rename(dst)
+            raise
+        _remove_link(backup)
+    finally:
+        _remove_link(tmp)
+
+
 def install_global(clients, *, target_home=None, force=False, dry_run=False):
     home = Path(target_home).expanduser().resolve() if target_home else Path.home()
+    _double_quoted_path(HOME_KERNEL)  # Validate before creating links.
     dirs = client_paths(target_home)
     lines = [f"Agent Harness root: {HOME_KERNEL}", f"Target home:       {home}"]
 
@@ -227,28 +292,23 @@ def install_global(clients, *, target_home=None, force=False, dry_run=False):
     for client in clients:
         dst = dirs["skills"][client]
         if os.path.lexists(dst):
-            if dst.is_symlink() and dst.resolve() == ENTRY_DIR.resolve():
+            if _is_link(dst) and dst.resolve() == ENTRY_DIR.resolve():
                 lines.append(f"  [{client:11s}] OK ({dst} -> {ENTRY_DIR})")
                 continue
             if not force:
                 skipped_clients.add(client)
                 lines.append(f"  [{client:11s}] SKIP (exists and points elsewhere: {dst}; pass --force to relink)")
                 continue
-            if not dst.is_symlink():
+            if not _is_link(dst):
                 raise ValueError(f"refusing to delete non-symlink directory {dst}; remove it manually first")
         if dry_run:
-            lines.append(f"  [{client:11s}] would symlink {dst} -> {ENTRY_DIR}")
+            lines.append(f"  [{client:11s}] would link {dst} -> {ENTRY_DIR}")
         else:
             dst.parent.mkdir(parents=True, exist_ok=True)
-            if force and dst.is_symlink():
-                tmp = dst.with_name(f".{dst.name}.{secrets.token_hex(8)}.tmp")
-                tmp.symlink_to(ENTRY_DIR)
-                try:
-                    os.replace(tmp, dst)
-                finally:
-                    tmp.unlink(missing_ok=True)
+            if force and _is_link(dst):
+                _relink_entry(dst)
             else:
-                dst.symlink_to(ENTRY_DIR)
+                _link_entry(dst)
             lines.append(f"  [{client:11s}] LINKED ({dst} -> {ENTRY_DIR})")
 
     lines.append("\n2. Native specialist profiles (generated from core/agents/*.md):")
@@ -304,9 +364,15 @@ def _generated_group(group, template):
         timeout = group["hooks"][0].get("timeout")
         if type(timeout) is int and timeout > 0:
             expected = dict(expected, timeout=timeout)
+    # Recognize the previous Bash-only, python3 template during Windows upgrades.
+    if WINDOWS and command.startswith("python3 -I -B "):
+        expected = dict(expected, command=expected["command"].replace(_hook_python(), "python3 -I -B", 1))
+        if template.get("matcher") == "Bash|PowerShell":
+            template = dict(template, matcher="Bash")
     # Only accept a literal path with the same escaping the installer emits.
     root = re.escape(_double_quoted_path(HOME_KERNEL))
-    pattern = re.escape(expected["command"]).replace(root, r'/(?:[^"\\$`\x00-\x1f\x7f]|\\[\\$"`])+')
+    prefix = r"(?:[A-Za-z]:)?/" if WINDOWS else "/"
+    pattern = re.escape(expected["command"]).replace(root, prefix + r'(?:[^"\\$`\x00-\x1f\x7f]|\\[\\$"`])+')
     return bool(re.fullmatch(pattern, command)) and group == {
         **template, "hooks": [{**expected, "command": command}]
     }
@@ -389,8 +455,8 @@ def install_project_hooks(project_dir, clients, *, dry_run=False, start_only=Fal
     updates = {}
     for client in clients:
         dst = root / PROJECT_HOOK_FILES[client]
-        if dst.parent.is_symlink():
-            raise ValueError(f"refusing to write through symlink: {dst.parent}")
+        if _is_link(dst.parent):
+            raise ValueError(f"refusing to write through symlink or junction: {dst.parent}")
         cfg = merge_hooks(dst, client, start_only)
         updates[dst] = json.dumps(cfg, indent=2, ensure_ascii=False) + "\n"
     for dst, content in updates.items():
@@ -408,7 +474,7 @@ def main():
     p_inst = sub.add_parser("global", help="Link global agent-harness skill and generate ah-* specialist profiles")
     p_inst.add_argument("--clients", default="all", help="all or comma-separated: antigravity,claude,codex")
     p_inst.add_argument("--target-home", default=None, help="Override HOME directory (for testing/isolated installs)")
-    p_inst.add_argument("--force", action="store_true", help="Replace existing agent-harness skill symlink / ah-* profiles")
+    p_inst.add_argument("--force", action="store_true", help="Replace existing agent-harness skill link / ah-* profiles")
     p_inst.add_argument("--dry-run", action="store_true")
 
     p_hooks = sub.add_parser("hooks", help="Print or write minimal SessionStart + shell-guard hook config")

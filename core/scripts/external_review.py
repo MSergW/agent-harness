@@ -9,10 +9,12 @@ import sys
 import tempfile
 
 import memory
+from platform_io import private_scratch
+from executables import git_command
 
 
 def git(*args):
-    result = subprocess.run(["git", "--no-optional-locks", "--literal-pathspecs", *args],
+    result = subprocess.run([git_command(), "--no-optional-locks", "--literal-pathspecs", *args],
                             capture_output=True)
     if result.returncode:
         raise ValueError("git failed: " + result.stderr.decode(errors="replace")[:200])
@@ -28,12 +30,13 @@ def diff(root, base, files, private, output):
     for path in selected:
         if private(path) or ".." in path.parts:
             raise ValueError("private or invalid review path")
+    pathspec = [path.as_posix() for path in selected]
     tracked = set()
     if base:
-        tracked = paths("diff", "--no-renames", "--name-only", "-z", base, "--", *selected)
-    new = paths("ls-files", "-o", "--exclude-standard", "-z", "--", *selected)
+        tracked = paths("diff", "--no-renames", "--name-only", "-z", base, "--", *pathspec)
+    new = paths("ls-files", "-o", "--exclude-standard", "-z", "--", *pathspec)
     if not base:
-        new |= paths("ls-files", "--cached", "-z", "--", *selected)
+        new |= paths("ls-files", "--cached", "-z", "--", *pathspec)
     written = False
     skipped = 0
     changed = tracked | new
@@ -45,14 +48,14 @@ def diff(root, base, files, private, output):
             continue
         try:
             if path in tracked and path not in new:
-                chunk = git("diff", "--no-ext-diff", "--no-textconv", "--no-renames", base, "--", path)
+                chunk = git("diff", "--no-ext-diff", "--no-textconv", "--no-renames", base, "--", path.as_posix())
             else:
                 if not src.is_file():
                     skipped += 1
                     continue
                 with src.open(encoding="utf-8", newline="") as fh:
                     start = output.tell()
-                    output.write(f"New file: {path}\n")
+                    output.write(f"New file: {path.as_posix()}\n")
                     try:
                         for block in iter(lambda: fh.read(65536), ""):
                             if "\x00" in block:
@@ -118,7 +121,7 @@ def run(command, argv, transport):
     args = parser.parse_args(argv)
     if min(args.timeout, args.max_output_tokens) < 1:
         parser.error("limits must be positive")
-    root = Path(git("rev-parse", "--show-toplevel").rstrip("\n"))
+    root = Path(git("rev-parse", "--show-toplevel").rstrip("\r\n"))
     # Resolve user-provided paths before running Git from the repository root.
     if plan:
         args.plan = str(Path(args.plan).absolute())
@@ -167,7 +170,7 @@ def run(command, argv, transport):
     selection, args.files = args.files, []
     args.brief = args.resume = None
     print(f"{role}: {len(cards)} active cards via {args.provider}/{args.transport}", file=sys.stderr)
-    with tempfile.TemporaryFile(mode="w+", encoding="utf-8", newline="") as patch:
+    with tempfile.TemporaryFile(dir=private_scratch(), mode="w+", encoding="utf-8", newline="") as patch:
         for name in args.context:
             patch.write("Attached file: " + json.dumps(transport.read_file(name, patterns), ensure_ascii=False) + "\n")
         if not plan:

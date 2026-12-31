@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from cli_support import ah_args, directory_link, fake_provider, test_env
 from unittest.mock import patch
 from urllib.error import HTTPError
 
@@ -18,34 +19,34 @@ import ask
 
 class AskTests(unittest.TestCase):
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
+        tmp = tempfile.TemporaryDirectory(prefix="ah & test ")
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
         self.store = self.root / "sessions"
-        self.env = dict(PATH=str(self.root) + os.pathsep + os.environ["PATH"],
+        self.env = test_env(dict(PATH=str(self.root) + os.pathsep + os.environ["PATH"],
                         HOME=str(self.root), AH_ASK_DIR=str(self.store),
                         OPENAI_API_KEY="dummy", ANTHROPIC_API_KEY="dummy",
-                        GEMINI_API_KEY="dummy", GOOGLE_API_KEY="dummy")
+                        GEMINI_API_KEY="dummy", GOOGLE_API_KEY="dummy"))
 
     def run_ah(self, *args, stdin="", ok=True):
-        result = subprocess.run([ROOT / "bin/ah", "ask", *args], input=stdin,
-                                capture_output=True, cwd=self.root, env=self.env, text=True)
+        result = subprocess.run(ah_args("ask", *args), input=stdin,
+                                capture_output=True, cwd=self.root, env=self.env, encoding="utf-8")
         self.assertEqual(result.returncode == 0, ok, result.stderr)
         return result
 
     def fake_cli(self, name):
         path = self.root / name
-        path.write_text('''#!/usr/bin/env python3
+        fake_provider(path, '''#!/usr/bin/env python3
 import sys, os, json
 from pathlib import Path
 assert os.environ.get('SECOND_OPINION_RUN') == '1'
 assert not any(key.endswith("_API_KEY") for key in os.environ)
 assert "snapshot" not in repr(sys.argv)
 assert not Path("one.txt").exists()
-provider = Path(sys.argv[0]).name
-text = Path("question.txt").read_text() if provider == "agy" else sys.stdin.read()
+provider = Path(sys.argv[0]).stem
+text = Path("question.txt").read_text(encoding="utf-8") if provider == "agy" else sys.stdin.read()
 messages = json.loads(text.split("\\n", 1)[1])
-assert "snapshot" in messages[0]["content"] and "second-file" in messages[0]["content"]
+assert "snapshot Привіт" in messages[0]["content"] and "second-file" in messages[0]["content"]
 if len(messages) == 1:
     answer = "round one"
 else:
@@ -57,20 +58,35 @@ if provider == "codex":
 else:
     print(json.dumps({"result" if provider == "claude" else "response": answer}))
 ''')
-        path.chmod(0o700)
+
+    def test_windows_provider_uses_only_absolute_directories_and_bypasses_cmd(self):
+        node = self.root / "node.exe"
+        native = self.root / "codex.exe"
+        shim = self.root / "codex.cmd"
+        script = self.root / "codex.js"
+        node.touch()
+        script.touch()
+        with patch.dict(os.environ, {"PATH": os.pathsep.join((".", "", str(self.root)))}):
+            shim.write_text('"%_prog%" "%dp0%\\codex.js" %*')
+            self.assertEqual(ask.windows_provider("codex"), [str(node), str(script)])
+            shim.write_text("echo unsupported")
+            with self.assertRaises(ValueError):
+                ask.windows_provider("codex")
+            native.touch()
+            self.assertEqual(ask.windows_provider("codex"), [str(native)])
 
     def test_cli_files_replay_failure_and_private_history(self):
         for provider in ask.MODELS:
             with self.subTest(provider=provider):
                 self.fake_cli(provider)
                 first = self.root / "one.txt"
-                first.write_text("snapshot")
+                first.write_text("snapshot Привіт", encoding="utf-8")
                 (self.root / "two.txt").write_text("second-file")
                 r = self.run_ah(provider, "--brief", "-", "--files", "one.txt", "two.txt", stdin="read")
                 self.assertEqual(r.stdout.strip(), "round one")
                 sid = re.search(r"--resume (\w+)", r.stderr)[1]
                 session = self.store / (sid + ".json")
-                self.assertEqual(session.stat().st_mode & 0o777, 0o600)
+                ask.private_file(session)
                 saved = session.read_bytes()
                 first.write_text("edited")
                 self.run_ah("--resume", sid, "next", "--transport", "api", ok=False)
@@ -78,15 +94,14 @@ else:
                 self.assertEqual(saved, session.read_bytes())
                 r = self.run_ah("--resume", sid, "next")
                 self.assertEqual(r.stdout.strip(), "round two")
-                self.assertEqual(len(json.loads(session.read_text())["messages"]), 4)
+                self.assertEqual(len(json.loads(session.read_text(encoding="utf-8"))["messages"]), 4)
 
     def test_cli_error_with_verdict_keeps_resumed_history_private(self):
         fake = self.root / "agy"
-        fake.write_text('''#!/usr/bin/env python3
+        fake_provider(fake, '''#!/usr/bin/env python3
 import json, os
 print(json.dumps({"status": os.environ["TEST_STATUS"], "response": os.environ["TEST_RESPONSE"]}))
 ''')
-        fake.chmod(0o700)
         self.env.update(TEST_STATUS="SUCCESS", TEST_RESPONSE="VERDICT: BLOCK")
         first = self.run_ah("agy", "review")
         self.assertEqual(first.stdout.strip(), "VERDICT: BLOCK")
@@ -108,14 +123,16 @@ print(json.dumps({"status": os.environ["TEST_STATUS"], "response": os.environ["T
             proc = subprocess.CompletedProcess([], 0, stdout=json.dumps(payload))
             with self.subTest(provider=provider, payload=payload), patch.object(
                 ask.subprocess, "run", return_value=proc
-            ), self.assertRaises(ValueError):
+            ), patch.object(ask, "windows_provider", return_value=[provider]), self.assertRaises(ValueError):
                 ask.cli(provider, None, [{"content": "review"}], 5, snapshot=Path.mkdir)
 
     def test_refuse_private_or_binary_files(self):
         (self.root / ".env").write_text("not-for-upload")
-        (self.root / "link").symlink_to(self.root / ".env")
+        (self.root / "folder").mkdir()
+        (self.root / "folder" / "secret").write_text("not-for-upload")
+        directory_link(self.root / "link", self.root / "folder")
         (self.root / "data.bin").write_bytes(b"abc\0")
-        for path in [".env", "link", "data.bin", "../test"]:
+        for path in [".env", "link/secret", "data.bin", "../test"]:
             r = self.run_ah("claude", "--brief", path, ok=False)
             self.assertNotIn("not-for-upload", r.stderr)
             self.assertIn("ah ask:", r.stderr)
@@ -154,12 +171,23 @@ print(json.dumps({"status": os.environ["TEST_STATUS"], "response": os.environ["T
 
     def test_key_file_permissions(self):
         key = self.root / "api-keys.env"
-        key.write_text("export GOOGLE_API_KEY='fixture'\n")
+        with ask.private_temp(self.root) as tmp:
+            tmp.write("export GOOGLE_API_KEY='fixture'\n")
+        Path(tmp.name).rename(key)
         with patch.dict(os.environ, {"AGENT_HARNESS_API_KEYS_FILE":str(key)}, clear=True):
-            key.chmod(0o644)
+            if os.name == "nt":
+                # Add Everyone read permission independent of the OS language.
+                subprocess.run(["icacls.exe", key, "/grant", "*S-1-1-0:R"], check=True,
+                               stdout=subprocess.DEVNULL)
+            else:
+                key.chmod(0o644)
             with self.assertRaises(ValueError):
                 ask.api_key("agy")
-            key.chmod(0o600)
+            if os.name == "nt":
+                subprocess.run(["icacls.exe", key, "/remove:g", "*S-1-1-0"], check=True,
+                               stdout=subprocess.DEVNULL)
+            else:
+                key.chmod(0o600)
             self.assertEqual(ask.api_key("agy"),"fixture")
 
     def test_project_filters(self):
@@ -180,8 +208,9 @@ print(json.dumps({"status": os.environ["TEST_STATUS"], "response": os.environ["T
 
     def test_gemini_key_precedes_google_alias(self):
         key = self.root / "provider.env"
-        key.write_text("GOOGLE_API_KEY=alternate\nGEMINI_API_KEY=primary\n")
-        key.chmod(0o600)
+        with ask.private_temp(self.root) as tmp:
+            tmp.write("GOOGLE_API_KEY=alternate\nGEMINI_API_KEY=primary\n")
+        Path(tmp.name).rename(key)
         with patch.dict(os.environ, {"AGENT_HARNESS_API_KEYS_FILE":str(key)}, clear=True):
             self.assertEqual(ask.api_key("agy"),"primary")
 

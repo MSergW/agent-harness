@@ -5,8 +5,9 @@ import tempfile
 import subprocess
 import unittest
 
+from cli_support import ah_args, directory_link, file_link, test_env
+
 ROOT = Path(__file__).resolve().parents[1]
-AH = ROOT / "bin/ah"
 
 
 class Coordination(unittest.TestCase):
@@ -18,8 +19,9 @@ class Coordination(unittest.TestCase):
         self.project.mkdir()
 
     def cli(self, *args, ok=True):
-        result = subprocess.run([AH, *args], cwd=self.project, env=dict(HOME=str(self.home), PATH=os.environ['PATH']),
-                                text=True, capture_output=True)
+        env = test_env(dict(HOME=str(self.home), PATH=os.environ["PATH"]))
+        result = subprocess.run(ah_args(*args), cwd=self.project, env=env,
+                                encoding="utf-8", capture_output=True)
         self.assertEqual(result.returncode == 0, ok, result.stderr)
         return result.stdout
 
@@ -71,7 +73,9 @@ class Coordination(unittest.TestCase):
     def test_existing_link_does_not_mix_releases(self):
         skill = self.home/".agents/skills/agent-harness"
         skill.parent.mkdir(parents=True)
-        skill.symlink_to(self.home/"old/entry")
+        old = self.home/"old/entry"
+        old.mkdir(parents=True)
+        directory_link(skill, old)
         profile = self.write(".codex/agents/ah-reviewer.toml", '# agent-harness\nname = "ah-reviewer"\n')
         before = profile.read_bytes()
         args = ("install","--clients","codex","--target-home",self.home)
@@ -79,20 +83,26 @@ class Coordination(unittest.TestCase):
         self.assertEqual(profile.read_bytes(), before)
         self.cli(*args,"--force")
         self.assertEqual(skill.resolve(), ROOT/"entry")
-        self.assertIn(str(ROOT), profile.read_text())
+        self.assertTrue(old.is_dir())
+        self.assertIn(ROOT.as_posix(), profile.read_text())
 
     def test_linked_feature_file_is_not_loaded(self):
         file = self.write("outside", 'plan_attack = "auto"')
         folder = self.project/".harness"
         folder.mkdir()
-        (folder/"features.toml").symlink_to(file)
+        file_link(folder/"features.toml", file)
+        self.assertEqual(json.loads(self.cli("route","claude"))["features"],{})
+
+    def test_linked_feature_directory_is_not_loaded(self):
+        file = self.write("outside/features.toml", 'plan_attack = "auto"')
+        directory_link(self.project/".harness", file.parent)
         self.assertEqual(json.loads(self.cli("route","claude"))["features"],{})
 
     def test_custom_config_directory(self):
         for key, client in (("CODEX_HOME", "codex"), ("CLAUDE_CONFIG_DIR", "claude")):
             folder = self.home / client
-            subprocess.run([AH, "install", "--clients", client], check=True, capture_output=True,
-                           env=dict(PATH=os.environ["PATH"], HOME=str(self.home), **{key: str(folder)}))
+            subprocess.run(ah_args("install", "--clients", client), check=True, capture_output=True,
+                           env=test_env(dict(PATH=os.environ["PATH"], HOME=str(self.home), **{key: str(folder)})))
             self.assertEqual(len(list((folder / "agents").glob("ah-*"))), 3)
             self.assertFalse((self.home / f".{client}" / "agents").exists())
 

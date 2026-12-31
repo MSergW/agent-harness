@@ -18,6 +18,11 @@ import re
 import shlex
 import subprocess
 import sys
+from urllib.request import url2pathname
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from executables import git_command
+from links import redirected
 
 CLIENTS = ("antigravity", "claude", "codex")
 EVENTS = ("session-start", "pre-command")
@@ -35,8 +40,8 @@ def git_out(cwd, *args):
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     try:
         res = subprocess.run(
-            ["git", "-C", str(cwd), "--no-optional-locks", *args],
-            env=env, capture_output=True, text=True, timeout=2,
+            [git_command(), "-C", str(cwd), "--no-optional-locks", *args],
+            env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=2,
         )
         return res.stdout.strip() if res.returncode == 0 else None
     except (OSError, subprocess.SubprocessError):
@@ -48,7 +53,7 @@ def find_repo_root(data, client):
     if client == "antigravity":
         for p in data.get("workspacePaths") or ():
             if isinstance(p, str) and p:
-                candidates.append(p.removeprefix("file://"))
+                candidates.append(url2pathname(p[7:]) if p.startswith("file://") else p)
         args = (data.get("toolCall") or {}).get("args") or {}
         if isinstance(args.get("Cwd"), str) and args["Cwd"]:
             candidates.insert(0, args["Cwd"])
@@ -74,7 +79,7 @@ def load_not_secrets(root):
     if not root:
         return extra
     cfg_path = root / ".harness" / "settings.json"
-    if not cfg_path.parent.is_symlink() and not cfg_path.is_symlink() and cfg_path.is_file():
+    if not redirected(cfg_path.parent) and not redirected(cfg_path) and cfg_path.is_file():
         try:
             cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
             suffixes = cfg.get("not_secrets") if isinstance(cfg, dict) else None
@@ -108,7 +113,7 @@ def is_dot_git_target(token):
     if not clean or clean.startswith("-"):
         return False
     parts = Path(clean).parts
-    return ".git" in parts
+    return any(part.lower() == ".git" for part in parts)
 
 
 def strip_wrappers(tokens):
@@ -270,6 +275,12 @@ def check_command(cmd, safe_suffixes, depth=0):
     if not cmd or not cmd.strip() or depth > 3:
         return None
 
+    # Also inspect Windows separators before POSIX shlex consumes them as escapes.
+    if "\\" in cmd:
+        hit = check_command(cmd.replace("\\", "/"), safe_suffixes, depth)
+        if hit:
+            return hit
+
     # Heredoc bodies disappear during tokenization. Only inspect scripts fed to an interpreter.
     for body in HEREDOC_RE.finditer(cmd):
         command = cmd[cmd.rfind("\n", 0, body.start()) + 1:body.start()]
@@ -282,13 +293,22 @@ def check_command(cmd, safe_suffixes, depth=0):
         tokens = strip_wrappers(raw_tokens)
         if not tokens:
             continue
-        prog = Path(tokens[0]).name
+        if tokens[0] == "&" and len(tokens) > 1:
+            tokens = tokens[1:]
+        prog = Path(tokens[0]).name.lower().removesuffix(".exe")
         args = tokens[1:]
 
         if INTERPRETER.fullmatch(prog) and RMTREE_GIT_RE.search(" ".join(tokens)):
             return "Blocked deleting `.git` repository metadata in inline script."
 
         # Recurse into `bash -c "..."` / `sh -lc "..."`
+        if prog in ("pwsh", "powershell"):
+            for idx, flag in enumerate(args[:-1]):
+                if flag.lower() in ("-c", "-command"):
+                    hit = check_command(" ".join(args[idx + 1:]), safe_suffixes, depth + 1)
+                    if hit:
+                        return hit
+                    break
         if prog in SHELLS:
             for idx, a in enumerate(args):
                 if a.startswith("-") and "c" in a[1:] and idx + 1 < len(args):
@@ -296,7 +316,7 @@ def check_command(cmd, safe_suffixes, depth=0):
                     if hit:
                         return hit
 
-        if prog in ("rm", "rmdir", "unlink"):
+        if prog in ("rm", "rmdir", "unlink", "remove-item", "ri", "rd", "del", "erase"):
             for a in args:
                 if is_dot_git_target(a):
                     return f"Blocked `{prog}` targeting `.git` metadata ({a!r}). Ask the owner if manual Git cleanup is needed."
@@ -364,7 +384,7 @@ def read_language_summary():
 
 def read_progress_slice(root, max_chars=2400):
     prog = root / "PROGRESS.md"
-    if not prog.is_file() or prog.is_symlink():
+    if not prog.is_file() or redirected(prog):
         return None
     lines = prog.read_text(encoding="utf-8", errors="replace").splitlines()
     out = []

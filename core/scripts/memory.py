@@ -6,7 +6,6 @@ Stdlib-only, Python 3.9+ compatible.
 import argparse
 import collections
 import datetime as dt
-import fcntl
 import hashlib
 import json
 import os
@@ -14,6 +13,9 @@ from pathlib import Path
 import re
 import sqlite3
 import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from platform_io import file_lock
 
 HOME = Path(__file__).resolve().parents[2]
 CORE = HOME / "core"
@@ -356,16 +358,14 @@ def _append_jsonl(filename, payload, *, optional=False):
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / filename
         line = json.dumps(payload, ensure_ascii=False, sort_keys=True) + "\n"
-        with path.open("a", encoding="utf-8") as fh:
-            if filename != "memory-loads.jsonl" or os.fstat(fh.fileno()).st_size < 1024**2:
-                fh.write(line)
-                return
-            fcntl.flock(fh, fcntl.LOCK_EX)
-            if path.exists() and os.path.samefile(fh.fileno(), path):
+        # Serialize writers before opening the journal. Windows cannot
+        # replace an open file, and the lock must survive rotation.
+        with file_lock(folder / (filename + ".lock")):
+            if filename == "memory-loads.jsonl" and path.exists() and path.stat().st_size >= 1024**2:
                 path.replace(folder / (filename + ".1"))
             with path.open("a", encoding="utf-8") as current:
                 current.write(line)
-    except OSError:
+    except (OSError, ValueError):
         if not optional:
             raise
 

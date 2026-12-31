@@ -1,0 +1,49 @@
+name: Test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ['3.13']
+        include:
+          - os: ubuntu-latest
+            python: '3.9'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Bash launcher (Git Bash on Windows)
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d)/Harness test"
+          mkdir -p "$root/project"
+          cp -R bin core entry specialists tools VERSION "$root/"
+          test "$("$root/bin/ah" --version)" = "Agent Harness $(cat VERSION)"
+          "$root/bin/ah" route codex deep
+          "$root/bin/ah" install --clients codex --target-home "$root/test home"
+          "$root/bin/ah" cards reviewer "test query" --compact --no-log > /dev/null
+          "$root/bin/ah" hooks --clients codex --write "$root/project"
+      - name: Windows PowerShell 5.1
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: ./tests/smoke.ps1
+      - name: PowerShell 7
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tests/smoke.ps1
+      - name: Offline suite
+        if: always() && !cancelled()
+        run: python -B -m unittest discover -s tests -v

@@ -6,6 +6,9 @@ from pathlib import Path
 import re
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "core/scripts"))
+from links import redirected
+
 TIERS = ("light", "standard", "deep")
 WORKERS = {
     "claude": ("sonnet", "sonnet", "opus"),
@@ -18,15 +21,15 @@ FEATURES = ("idea_attack", "plan_attack", "outside", "second_opinion", "acceptan
 def fingerprint():
     root = Path(__file__).resolve().parents[1]
     result = hashlib.sha256()
-    for pattern in ("VERSION", "bin/ah", "entry/*.md", "core/**/*.md", "core/**/*.py", "tools/*.py", "specialists/*/ROLE.md"):
-        for path in sorted(root.glob(pattern)):
-            result.update(str(path.relative_to(root)).encode() + b"\0" + path.read_bytes() + b"\0")
+    for pattern in ("VERSION", "bin/ah*", "entry/*.md", "core/**/*.md", "core/**/*.py", "tools/*.py", "specialists/*/ROLE.md"):
+        for path in sorted(root.glob(pattern), key=lambda p: p.as_posix()):
+            result.update(path.relative_to(root).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
     return result.hexdigest()[:16]
 
 
 def features(path):
     result = {}
-    if path.is_symlink() or path.parent.is_symlink():
+    if redirected(path.parent) or redirected(path):
         print("Ignoring linked project feature settings.", file=sys.stderr)
         return result
     if path.is_file():

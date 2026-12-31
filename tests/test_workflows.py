@@ -8,8 +8,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-AH = Path(__file__).resolve().parents[1] / "bin/ah"
-sys.path.insert(0, str(AH.parents[1] / "core/scripts"))
+from cli_support import ah_args, test_env
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "core/scripts"))
 import memory
 
 
@@ -20,8 +22,8 @@ class Workflows(unittest.TestCase):
         self.root = Path(tmp.name)
 
     def cli(self, *args, check=True):
-        return subprocess.run([AH, *args], cwd=self.root, check=check, capture_output=True,
-                              text=True, env=dict(os.environ, HARNESS_MEMORY_DIR=str(self.root)))
+        return subprocess.run(ah_args(*args), cwd=self.root, check=check, capture_output=True,
+                              encoding="utf-8", env=test_env(dict(os.environ, HARNESS_MEMORY_DIR=str(self.root))))
 
     def test_compact_preserves_loaded_cards(self):
         for role, tag, count in [('reviewer','acceptance',8), ('reviewer','audit',12),
@@ -92,7 +94,8 @@ class Workflows(unittest.TestCase):
         self.cli(*args)
         for file in ['.claude/settings.local.json','.codex/hooks.json','.agents/hooks.json']:
             path = self.root/file
-            path.write_text(path.read_text().replace(str(AH.parents[1]),'/other path/harness'))
+            moved = "D:/other path/harness" if os.name == "nt" else "/other path/harness"
+            path.write_text(path.read_text().replace(ROOT.as_posix(), moved))
         self.cli(*args,'--start-only')
         for file in ['.claude/settings.local.json','.codex/hooks.json','.agents/hooks.json']:
             config = (self.root/file).read_text()

@@ -1,62 +1,14 @@
 #!/usr/bin/env bash
-# Agent Harness
-#   ah ask <codex|claude|agy> "question" [--transport cli|api] [--files ...]
-#   ah review <provider> [--base main] [--files path ...] [--transport cli|api]
-#   ah plan-review <provider> PLAN [--files path ...] [--transport cli|api]
-#   ah cards <role> [query] [--tags a,b] [--compact]    # 1-shot methodology + matching memory cards
-#   ah hit <role> <card_id> [--note ...]    # record a card hit
-#   ah memory <index|search|show|audit> ... # inspect specialist memory
-#   ah install [--clients ...]    # link global skill & generate native ah-* profiles
-#   ah route <claude|codex|agy> [light|standard|deep] # worker and project preferences
-#   ah --version
-#   ah hooks [--clients ...] [--start-only] [--write DIR]  # print or install minimal SessionStart + shell guard
 set -euo pipefail
 source_path="$0"
-if [[ -L "$source_path" ]]; then
-  source_path="$(python3 -IB -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$source_path")"
-fi
-ROOT="$(cd "$(dirname "$source_path")/.." && pwd -P)"
-SCRIPTS="$ROOT/core/scripts"
-
-cmd="${1:-help}"
-shift || true
-
-case "$cmd" in
-  review|plan-review)
-    exec python3 -I -B "$SCRIPTS/ask.py" "--$cmd" "$@"
-    ;;
-  ask)
-    exec python3 -I -B "$SCRIPTS/ask.py" "$@"
-    ;;
-  cards|bundle)
-    exec python3 -I -B "$SCRIPTS/memory.py" bundle "$@"
-    ;;
-  hit)
-    exec python3 -I -B "$SCRIPTS/memory.py" hit "$@"
-    ;;
-  audit)
-    exec python3 -I -B "$SCRIPTS/memory.py" audit "$@"
-    ;;
-  memory)
-    exec python3 -I -B "$SCRIPTS/memory.py" "$@"
-    ;;
-  install)
-    exec python3 -I -B "$SCRIPTS/install.py" global "$@"
-    ;;
-  route)
-    exec python3 -I -B "$ROOT/tools/route.py" "$@"
-    ;;
-  --version)
-    printf 'Agent Harness %s\n' "$(cat "$ROOT/VERSION")"
-    ;;
-  hooks)
-    exec python3 -I -B "$SCRIPTS/install.py" hooks "$@"
-    ;;
-  help|-h|--help)
-    sed -n '2,/^set /{s/^# \{0,1\}//p;}' "$source_path"
-    ;;
-  *)
-    echo "Unknown command: $cmd (try: ask, review, plan-review, cards, hit, audit, memory, install, route, hooks)" >&2
-    exit 2
-    ;;
+while [[ -L "$source_path" ]]; do
+  target="$(readlink "$source_path")"
+  [[ "$target" == /* ]] || target="$(dirname "$source_path")/$target"
+  source_path="$target"
+done
+entry="$(cd "$(dirname "$source_path")" && pwd -P)/ah.py"
+case "$OSTYPE" in
+  msys*|cygwin*) python_cmd=python ;;
+  *) python_cmd=python3 ;;
 esac
+exec "$python_cmd" -I -B -X utf8 "$entry" "$@"

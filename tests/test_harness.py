@@ -3,17 +3,17 @@
 import json
 import os
 from pathlib import Path
-import resource
 import subprocess
 import sys
 import tempfile
 import unittest
 from unittest import mock
 
+from cli_support import ah_args, directory_link, file_link, test_env
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "core" / "scripts"
 HOOKS = ROOT / "core" / "hooks"
-BIN_AH = ROOT / "bin" / "ah"
 
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(HOOKS))
@@ -47,15 +47,15 @@ class TestMemoryAndCards(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             env = dict(os.environ, HARNESS_MEMORY_DIR=tmp)
             out = subprocess.check_output(
-                [str(BIN_AH), "cards", "reviewer", "PUT replace update fields"],
-                env=env, text=True,
+                ah_args("cards", "reviewer", "PUT replace update fields"),
+                env=test_env(env), encoding="utf-8",
             )
             self.assertIn("# Shared Code Review Protocol", out)
             self.assertIn("full-replace-update-drops-fields", out)
 
             hit_out = subprocess.check_output(
-                [str(BIN_AH), "hit", "reviewer", "full-replace-update-drops-fields", "--note", "test hit"],
-                env=env, text=True,
+                ah_args("hit", "reviewer", "full-replace-update-drops-fields", "--note", "test hit"),
+                env=test_env(env), encoding="utf-8",
             )
             self.assertIn("Recorded hit: reviewer -> bitter_lessons/full-replace-update-drops-fields", hit_out)
             hits_file = Path(tmp) / "memory-hits.jsonl"
@@ -75,8 +75,17 @@ class TestGuardHook(unittest.TestCase):
             cfg.write_text(json.dumps({"not_secrets": [".demo"]}))
             self.assertIsNone(guard.check_command(cmd, guard.load_not_secrets(root)))
             cfg.rename(root / "elsewhere")
-            cfg.symlink_to(root / "elsewhere")
+            file_link(cfg, root / "elsewhere")
             self.assertIsNotNone(guard.check_command(cmd, guard.load_not_secrets(root)))
+
+    def test_linked_directory_cannot_allow_extra_env_suffixes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            outside = root / "outside"
+            outside.mkdir()
+            (outside / "settings.json").write_text(json.dumps({"not_secrets": [".demo"]}))
+            directory_link(root / ".harness", outside)
+            self.assertIsNotNone(guard.check_command("cat .env.demo", guard.load_not_secrets(root)))
 
     def test_blocks_catastrophic_commands(self):
         safe = set(guard.SAFE_ENV_SUFFIXES)
@@ -203,6 +212,112 @@ class TestGuardHook(unittest.TestCase):
 
 
 class TestInstallerAndProfiles(unittest.TestCase):
+    def test_published_commands_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "Agent & Профіль"
+            root.mkdir()
+            for name in ("core", "specialists"):
+                directory_link(root / name, ROOT / name)
+            with mock.patch.object(install, "HOME_KERNEL", root), mock.patch.object(
+                install, "GUARD_SCRIPT", root / "core/hooks/guard.py"
+            ):
+                hooks = install.render_hook_config("claude")["hooks"]
+                guard_cmd = hooks["PreToolUse"][0]["hooks"][0]["command"]
+                profile = install.render_native_profile("claude", "reviewer")
+                memory_cmd = next(line for line in profile.splitlines() if " bundle reviewer --tags acceptance" in line)
+            env = test_env(dict(os.environ, HARNESS_MEMORY_DIR=tmp))
+            for command in (guard_cmd, memory_cmd):
+                self.assertIn(root.as_posix(), command)
+                if os.name == "nt":
+                    if command == guard_cmd:
+                        self.assertTrue(command.startswith(f'"{Path(sys.executable).as_posix()}" '))
+                        (Path(tmp) / "python.exe").write_bytes(b"shadow")
+                    else:
+                        (Path(tmp) / "python.exe").unlink()
+                        self.assertTrue(command.startswith("python.exe -I -B -X utf8 "))
+                result = subprocess.run(command, shell=True, cwd=tmp, env=env, encoding="utf-8",
+                                        input=json.dumps({"cwd": tmp, "tool_input": {"command": "git reset --hard"}}),
+                                        capture_output=True, check=True)
+                if command == guard_cmd:
+                    self.assertEqual(json.loads(result.stdout)["hookSpecificOutput"]["permissionDecision"], "deny")
+                else:
+                    self.assertIn("## Card:", result.stdout)
+
+    def test_windows_upgrade_preserves_custom_hook(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dst = Path(tmp) / "settings.json"
+            with mock.patch.object(install, "WINDOWS", False), mock.patch.object(install, "PYTHON", "python3 -I -B"):
+                old = install.render_hook_config("claude")
+            custom = {"matcher": "Bash", "hooks": [{"type": "command", "command": "custom"}]}
+            old["hooks"]["PreToolUse"].append(custom)
+            dst.write_text(json.dumps(old))
+            with mock.patch.object(install, "WINDOWS", True), mock.patch.object(install, "PYTHON", "python.exe -I -B -X utf8"):
+                hooks = install.merge_hooks(dst, "claude", False)["hooks"]
+                self.assertEqual(len(hooks["SessionStart"]), 1)
+                other, updated = hooks["PreToolUse"]
+                self.assertEqual(other, custom)
+                self.assertEqual(updated["matcher"], "Bash|PowerShell")
+                self.assertTrue(updated["hooks"][0]["command"].startswith(install._hook_python()))
+                self.assertEqual(install.render_hook_config("codex")["hooks"]["PreToolUse"][0]["matcher"], "Bash")
+
+    def test_windows_expansion_rejected_before_writing(self):
+        with tempfile.TemporaryDirectory() as home, mock.patch.object(install, "WINDOWS", True):
+            for char in "$`%!":
+                with mock.patch.object(install, "HOME_KERNEL", Path("C:/repo" + char)):
+                    with self.assertRaisesRegex(ValueError, "Windows installation path"):
+                        install.install_global(["codex"], target_home=home)
+            self.assertEqual(list(Path(home).iterdir()), [])
+
+    def test_junction_fallback_only_for_missing_privilege(self):
+        denied = OSError("no symlink privilege")
+        denied.winerror = 1314
+        with tempfile.TemporaryDirectory() as home, mock.patch.object(install, "WINDOWS", True), \
+                mock.patch.object(Path, "symlink_to", side_effect=denied):
+            link = Path(home) / "skill"
+            if os.name == "nt":
+                install.install_global(["codex"], target_home=home)
+                link = install.client_paths(home)["skills"]["codex"]
+                self.assertFalse(link.is_symlink())
+                self.assertIn("OK (", install.install_global(["codex"], target_home=home))
+            else:
+                api = mock.Mock(CreateJunction=os.symlink)
+                with mock.patch.dict(sys.modules, {"_winapi": api}):
+                    install._link_entry(link)
+            self.assertEqual(link.resolve(), ROOT / "entry")
+            denied.winerror = 5
+            with self.assertRaises(OSError):
+                install._link_entry(Path(home) / "other")
+
+    def test_windows_relink_failure_restores_old_link(self):
+        with tempfile.TemporaryDirectory() as home:
+            old = Path(home) / "old"
+            old.mkdir()
+            link = Path(home) / "skill"
+            directory_link(link, old)
+            rename = Path.rename
+
+            def interrupt(src, dst):
+                if src.suffix == ".tmp":
+                    raise OSError("interrupted")
+                return rename(src, dst)
+
+            with mock.patch.object(install, "WINDOWS", True), mock.patch.object(Path, "rename", interrupt):
+                with self.assertRaisesRegex(OSError, "interrupted"):
+                    install._relink_entry(link)
+            self.assertEqual(link.resolve(), old.resolve())
+            self.assertEqual(set(Path(home).iterdir()), {old, link})
+
+    def test_hook_directory_link_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            outside = root / "outside"
+            outside.mkdir()
+            directory_link(root / ".codex", outside)
+            with self.assertRaisesRegex(ValueError, "symlink or junction"):
+                install.install_project_hooks(root, ["codex"])
+            self.assertEqual(list(outside.iterdir()), [])
+
+    @unittest.skipIf(os.name == "nt", "POSIX shell escaping")
     def test_shell_metacharacters_in_checkout_are_literal(self):
         def script_arg(command):
             # Capture argv with a shell function instead of running the generated script.
@@ -257,6 +372,7 @@ class TestInstallerAndProfiles(unittest.TestCase):
                     old = b'{"custom": true}'
                     dst.write_bytes(old)
                     dst.chmod(0o600)
+                    mode = dst.stat().st_mode
                     with mock.patch.object(install.os, "replace", side_effect=OSError("interrupted")):
                         with self.assertRaisesRegex(OSError, "interrupted"):
                             install.install_project_hooks(root, [client], start_only=True)
@@ -264,7 +380,7 @@ class TestInstallerAndProfiles(unittest.TestCase):
                     self.assertEqual(list(dst.parent.iterdir()), [dst])
                     install.install_project_hooks(root, [client], start_only=True)
                     self.assertTrue(json.loads(dst.read_text())["custom"])
-                    self.assertEqual(dst.stat().st_mode & 0o777, 0o600)
+                    self.assertEqual(dst.stat().st_mode, mode)
 
     def test_user_mentions_are_not_ownership_markers(self):
         with tempfile.TemporaryDirectory() as home:
@@ -284,10 +400,11 @@ class TestInstallerAndProfiles(unittest.TestCase):
 
     def test_write_interruption_preserves_old_profile_and_permissions(self):
         def limit_write():
+            import resource
             resource.setrlimit(resource.RLIMIT_FSIZE, (128, 128))
 
         with tempfile.TemporaryDirectory() as home:
-            cmd = [BIN_AH, "install", "--clients", "all", "--target-home", home]
+            cmd = ah_args("install", "--clients", "all", "--target-home", home)
             subprocess.run(cmd, check=True, capture_output=True)
             dirs = install.client_paths(home)["agents"]
             for client, folder in dirs.items():
@@ -298,14 +415,21 @@ class TestInstallerAndProfiles(unittest.TestCase):
                     path.write_bytes(previous)
                     path.chmod(0o640)
                     before = set(folder.iterdir())
-                    result = subprocess.run([BIN_AH, "install", "--clients", client, "--target-home", home],
-                                            capture_output=True, preexec_fn=limit_write)
-                    self.assertNotEqual(result.returncode, 0)
+                    mode = path.stat().st_mode
+                    if os.name == "nt":
+                        # Windows has no RLIMIT_FSIZE. Fail encoding during stream.write.
+                        with mock.patch.object(install, "render_native_profile", return_value="\ud800"):
+                            with self.assertRaises(UnicodeEncodeError):
+                                install.install_global([client], target_home=home)
+                    else:
+                        result = subprocess.run(ah_args("install", "--clients", client, "--target-home", home),
+                                                capture_output=True, preexec_fn=limit_write)
+                        self.assertNotEqual(result.returncode, 0)
                     self.assertEqual(path.read_bytes(), previous)
                     self.assertEqual(set(folder.iterdir()), before)
                     install.install_global([client], target_home=home)
                     self.assertEqual(path.read_bytes(), expected)
-                    self.assertEqual(path.stat().st_mode & 0o777, 0o640)
+                    self.assertEqual(path.stat().st_mode, mode)
 
     def test_second_profile_failure_keeps_first_update(self):
         with tempfile.TemporaryDirectory() as home:
@@ -337,7 +461,7 @@ class TestInstallerAndProfiles(unittest.TestCase):
             target = Path(home) / "agent-harness-notes"
             target.write_text("custom")
             link = folder / "ah-reviewer.toml"
-            link.symlink_to(target)
+            file_link(link, target)
             install.install_global(["codex"], target_home=home)
             self.assertTrue(link.is_symlink())
             before = set(folder.iterdir())
