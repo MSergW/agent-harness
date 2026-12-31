@@ -57,3 +57,31 @@ jobs:
         run: ./tests/smoke.ps1
       - name: Offline suite
         run: python -B -m unittest discover -s tests -v
+
+  release:
+    name: Publish GitHub release
+    needs: offline
+    if: >-
+      needs.offline.result == 'success' &&
+      github.event_name == 'push' &&
+      github.ref_type == 'tag' &&
+      github.event.created == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /VERSION
+            /CHANGELOG.md
+            /tools/release_notes.py
+            /tools/publish_release.py
+      - name: Publish the tested tag with its changelog section
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B tools/publish_release.py

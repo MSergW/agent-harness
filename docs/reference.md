@@ -172,3 +172,24 @@ The matrix runs automatically when you push a version tag matching `v[0-9]+.[0-9
 To check a branch before tagging, choose **Actions → Test → Run workflow** and select the branch, or run `gh workflow run test.yml --ref main`. You can also select a tag. The README badge shows the last run on main. Check the [workflow history](https://github.com/MSergW/agent-harness/actions/workflows/test.yml) for a specific tag. A badge can predate the latest commit.
 
 If GitHub explicitly reports that a hosted runner could not acquire a job, the separate retry workflow checks the full ref against the tested commit and requests one retry. It reads GitHub metadata without checking out the triggering code. Test failures, manual cancellations and retries are left for inspection. After a code fix, check the new commit manually or push a new version tag. Rerunning the old job tests the old commit.
+
+### Publishing a release
+
+Pushing a new stable version tag is the publication trigger. Manual runs, including those targeting a tag, only run checks. Review the intended commit before tagging.
+
+1. Update `VERSION` to the new number without the leading `v`. Update versioned installation examples and links in both READMEs and this reference.
+2. In [CHANGELOG.md](../CHANGELOG.md), move the release notes from Unreleased into one section for that version. Update the Unreleased comparison link. Use a heading like the example below, or the short form `## 2.3.0`.
+3. Preview the notes from the checkout root with `python3 -I -B tools/release_notes.py v2.3.0` (Windows `python -I -B -X utf8 tools/release_notes.py v2.3.0`). Substitute the intended tag. This command works offline before the tag exists. Verify relative file links and run the [manual workflow](#continuous-integration) on the candidate commit.
+4. After approval, create and push the new tag on the reviewed commit. The repository protects `v*` tags against changes and deletion. Check the [workflow history](https://github.com/MSergW/agent-harness/actions/workflows/test.yml) and [releases](https://github.com/MSergW/agent-harness/releases).
+
+```markdown
+## [2.3.0](https://github.com/MSergW/agent-harness/releases/tag/v2.3.0) — 2027-01-15
+
+- Describe the user-visible change and any upgrade steps here.
+```
+
+The release job runs after every matrix job succeeds. It reads the tagged revision, requires an exact version match and a single nonempty section, and checks the remote tag against the tested commit. It uses the repository token with write access to contents only in that job. No personal token is required.
+
+The section body becomes the release description. Standard inline file links are pinned to the tag. Use simple Markdown links like `[guide](docs/reference.md#installation)` and avoid complex nested destinations. The preview shows the actual text.
+
+For a transient publication error, rerun the failed job in the original tag push. An existing published release is preserved. A conflicting draft or prerelease requires manual review. If the tested revision needs a fix, publish a corrected version under a new tag.

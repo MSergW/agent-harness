@@ -88,6 +88,6 @@ External `ask`, `review` and `plan-review` requests can share code and incur cha
 
 ## Developing Agent Harness
 
-Automatic tests run only on version tag pushes such as `v2.2.0`. To test a branch, choose **Actions → Test → Run workflow**. The badge shows the last check on `main`.
+Automatic tests run only on version tag pushes such as `v2.2.0`. Once all jobs pass, GitHub Actions [publishes a release](docs/reference.md#publishing-a-release) using that version’s changelog entry. Manual runs only test. To test a branch, choose **Actions → Test → Run workflow**. The badge shows the last check on `main`.
 
 On Windows run `python -X utf8 -B -m unittest discover -s tests` with Node.js available for offline CLI fixtures. On macOS and Linux run `make check` at the checkout root. See [current status](PROGRESS.md), [design decisions](docs/decisions.md) and [ideas](docs/plans/ideas.md).

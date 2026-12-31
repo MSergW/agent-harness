@@ -49,6 +49,9 @@ jobs:
               for job in data["jobs"]:
                   if job["conclusion"] == "success":
                       continue
+                  # A blocked dependency or manual test skips publication.
+                  if job["conclusion"] == "skipped" and job["name"] == "Publish GitHub release":
+                      continue
                   if (job["conclusion"] not in ("failure", "cancelled")
                           or job["runner_id"] or job["steps"]):
                       return

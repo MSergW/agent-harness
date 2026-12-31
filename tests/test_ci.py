@@ -41,6 +41,16 @@ class RetryTest(unittest.TestCase):
         self.retry(self.run)
         self.assertEqual(self.posts, ["actions/jobs/22/rerun"])
 
+    def test_skipped_release_does_not_block_runner_retry(self):
+        self.jobs.append(dict(name="Publish GitHub release", conclusion="skipped"))
+        self.retry(self.run)
+        self.assertEqual(self.posts, ["actions/jobs/22/rerun"])
+
+    def test_other_skips_block_retry(self):
+        self.jobs.append(dict(name="offline", conclusion="skipped"))
+        self.retry(self.run)
+        self.assertEqual(self.posts, [])
+
     def test_multiple_unassigned(self):
         self.jobs.append(dict(self.job, id=44, conclusion="failure"))
         self.retry(self.run)
