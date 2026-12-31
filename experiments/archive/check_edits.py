@@ -21,12 +21,19 @@ def check(source, compatible):
     with tempfile.TemporaryDirectory() as tmp:
         app = Path(tmp) / "app"
         shutil.copytree(source / "app", app, ignore=shutil.ignore_patterns("__pycache__"))
+        heading = "       Ласкаво просимо\n" + "— команда bench".center(30) + "\n"
         for module, expected in [
-            ("banner", "       Ласкаво просимо\n" + "— команда bench".center(30) + "\nОля\n"),
+            ("banner", heading + "Оля\n"),
             ("greeter", "Привіт, Оля!\n"),
         ]:
             for args in [(f"app/{module}.py",), ("-m", f"app.{module}")]:
                 expect(run(tmp, *args), expected, args)
+        names = """from app.banner import banner
+from app.greeter import greet
+print(banner('Li'))
+print(greet('Li'))
+"""
+        expect(run(tmp, "-c", names), heading + "Li\nПривіт, Li!\n", "preserve name")
         probe = """from app.greeter import badge
 from app.banner import banner
 print(banner('Li').splitlines()[1])
