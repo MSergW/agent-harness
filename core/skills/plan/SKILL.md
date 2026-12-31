@@ -21,7 +21,7 @@ Use the project template or write docs/plans/<topic>.md in the project language:
 
 ## Challenge assumptions
 
-Use standard depth by default, [light] for mechanical work, [deep] for migrations, money, permissions, secrets, external contracts or major architecture. Add a browser scenario for [ui]. Honor agreed [browser], [security], [critic], [second-review] and [full-check] markers.
+Use standard depth by default, [light] for mechanical work, [deep] for migrations, money, permissions, secrets, external contracts or major architecture. Add a browser scenario for [ui]. Honor agreed [browser], [security], [critic], [second-review], [full-check] and [parallel] markers.
 
 Apply `plan_attack` per entry. Without a setting, critique standard and deep plans, light only on request. Classify overall risk separately from individual steps. A deep step makes the plan deep.
 - Light on request or standard: one fresh `ah-plan-critic` in **plan** mode covering relevant lenses.
@@ -41,7 +41,9 @@ On the agreed branch record Base (starting SHA or unborn), dirty paths and basel
 
 Use `"<AH_ROOT>/bin/ah" route <claude|codex|agy> <light|standard|deep>` per step. Keep model names out of plans. In Claude pass model=sonnet for light/standard, opus for deep by default. In Codex verify available models and effort before a fresh spawn. In Antigravity use the selected model if supported. When inheritance is unavoidable disclose it before work. Do not silently upgrade or replace a worker. For a locally executed light edit state the coordinator model and reason. Follow entry's progress reporting.
 
-Do the requested step or run the requested sequence without routine pauses. Give each step to a fresh worker when available with root, plan, step, files, rules and expected evidence. Workers leave edits uncommitted. Disclose local fallback.
+Do the requested step or run the requested sequence without routine pauses. Run steps in order. Only independent steps with disjoint files that the plan marks [parallel] may overlap. During overlap workers edit only declared files and report other affected docs, the coordinator alone edits shared documents and stages, nobody uses stash, checkout, restore or reset, and baseline probes run in a disposable copy. Tell reviewers which paths belong to other steps. Repeat checks whose inputs changed.
+
+Give each step to a fresh worker when available with root, plan, step, files, rules and expected evidence. Workers leave edits uncommitted. Disclose local fallback.
 
 1. Reproduce first when possible. Before editing, search by behavior and standard operations. Read matching definitions and tests. When imports change, exercise supported launch paths. For waits or dialogs, test what started earlier and could finish while waiting. For filters compare allowed and rejected examples before and after. Explain differences. Return paths, entry points exercised, reused helpers, evidence and doubts. Update docs.
 2. Run targeted checks. For a disputed pre-existing issue, try the same probe on the step baseline and the change under identical conditions. Leave origin open if unverified. Resolve doubts before review and pass open questions without suggested answers. Follow verify §§2–3 for substantive changes and live checks. After three blocked rounds leave the step open with a concrete example. A quota interruption is a checkpoint.
