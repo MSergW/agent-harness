@@ -4,9 +4,12 @@
 
 This history covers the public Agent Harness releases. The [earlier template](https://github.com/MSergW/agent-harness-template) has its own version history. Dates use UTC.
 
-## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.2.0...main)
+## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.3.0...main)
 
-- Install one shared checkout with the release bootstrap. Preview `ah update`, select a published release or pin a version, and [recover after an interrupted update](docs/reference.md#installation).
+## [2.3.0](https://github.com/MSergW/agent-harness/releases/tag/v2.3.0) — 2026-12-31
+
+- [Install one shared checkout](README.md#install) with `ah-bootstrap.pyz`. Preview with `ah update --dry-run`, use `ah update` for the latest stable release or pin a version with `ah update 2.2.0`. Keep the archive for [recovery](docs/reference.md#update-and-recovery).
+- **Upgrading from an older layout?** Follow the [migration guide](docs/reference.md#migrate-a-versioned-installation) before installing. The bootstrap leaves existing version directories untouched.
 - Publish a GitHub Release from the matching changelog section after all version tag checks pass. Manual runs only test the selected revision.
 - Added five `ask` recipes and [offline examples](experiments/archive/README.md) for comparing agent behavior.
 - Run CI on version tag pushes and manual requests. The README badge shows the last check on main.

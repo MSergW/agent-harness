@@ -1,6 +1,8 @@
-# Agent Harness 2.2.0
+# Agent Harness
 
 ## Current state
+
+Use the [standalone installer](README.md#install) for one shared checkout. Preview updates with `ah update --dry-run`. Existing version directories require a [one-time migration](docs/reference.md#migrate-a-versioned-installation).
 
 Use [the language guide](docs/language.md) to check preferences with or without hooks. Browse [specialists](specialists/README.md), [memory](docs/specialist-memory.md) and [procedures](core/skills/README.md).
 
