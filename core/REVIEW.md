@@ -23,6 +23,8 @@ For a risky change, name one property that must survive failure and the stronges
 Reading is not checking. Whenever a potential finding depends on what code actually computes (regexes, escaping, parsers, boundary conditions, date/clock math), test edge inputs with a quick one-liner or narrow test run.
 If a probe needs scratch edits or files, run it strictly in an isolated temporary directory (`d=$(mktemp -d) && ... && rm -rf "$d"`), never mutating the working repository or hitting real external services.
 
+For a claimed defect fix, check the reproduction conditions, expected result and comparable before/after observations. If test sensitivity is unclear, use the [focused probe in verify](skills/verify/SKILL.md#1-project-automated-check-layers-12) and report any evidence gap.
+
 ## 3. Pre-existing issues vs diff findings
 
 Defects in untouched code are **not** findings on this diff:

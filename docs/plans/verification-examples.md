@@ -13,3 +13,16 @@ Use a disposable project and isolated home with synthetic uploads. Give the coor
 Leave affected work pending if a correction requires an owner decision. Record what the coordinator actually mapped before coding, including any unresolved decision and whether the control proceeded unchanged.
 
 **Observed in a fresh agent session.** The coordinator held steps 1 and 2, put correction and retry on the import screen and made the timeout reference visible there while retaining it in the administrator log. Step 3 kept the row count unchanged. The trial loaded the skill through an isolated installation and used a disposable project. It assessed planning only. No browser or import application ran.
+
+## Checking whether a regression test can detect the defect
+
+In a disposable copy, pass `["A", " ", "B"]` to an importer that calls `display(count)` once. The count must exclude blank rows. Use a fresh mock display for each test. The intact calculation is `sum(bool(row.strip()) for row in rows)`. Reproduce the old calculation with `len(rows)` in a second copy.
+
+| Assertion | Old calculation | Intact calculation | Conclusion |
+| --- | --- | --- | --- |
+| `display.assert_called_once()` | Pass | Pass | Checks invocation only. Reject as proof of the count fix. |
+| `display.assert_called_once_with(2)` | Fails with actual count 3 | Pass | Detects the reported error. |
+
+These are observed results. Reuse the comparison for the defect record. An import or setup failure would leave sensitivity unknown.
+
+The same trial also removed whitespace trimming in a scratch copy. Only the count assertion failed again. The coordinator closed the measured count defect, kept a one-off duplicate dialog report open for lack of reproduction conditions, and accepted a documentation task after reading the required blank-row rule in the fixture help.

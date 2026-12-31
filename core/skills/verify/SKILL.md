@@ -13,6 +13,10 @@ Run the project's documented check command (`make check`, `pytest`, `npm test`, 
 - Between edits run narrow package/module tests; run the full check once on the finished change after any applicable acceptance pass (§4).
 - Never weaken tests, add skips, refresh snapshots blindly, or lower thresholds to pass.
 
+For a defect fix, record the reproduction conditions, expected result and comparable before/after observations. Reuse an existing red/green check or measurement from [diagnose](../diagnose/SKILL.md) when it matches the reported symptom. Without a matching baseline, record the defect as unreproduced and state what evidence is missing. For non-defect work, check the stated completion criterion.
+
+If test sensitivity is in doubt, remove one relevant behavior in a disposable copy with dummy inputs and run the focused test. Require a failure for the intended reason in that copy and a pass on the intact change. A setup failure or a test that stays green supplies no evidence of sensitivity. Keep probe edits out of the working tree.
+
 ## 2. Independent diff review (`ah-reviewer`)
 
 Use a fresh `ah-reviewer` for substantive code changes. Skip routine review for mechanical edits. Step commits still need reviewer OK under core/AGENTS.md §5.
