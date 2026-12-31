@@ -19,7 +19,7 @@ Use a fresh `ah-reviewer` for substantive code changes. Skip routine review for 
 - Give the goal, changed paths or commit range and unrelated edits to ignore. Leave out the worker's conclusions.
 - For auth, permissions, secrets, crypto or untrusted parsing also use `ah-security-reviewer`. If unavailable load `"<AH_ROOT>/bin/ah" cards security-reviewer "<English terms>"` and disclose the gap.
 - Fix concrete blockers, check sibling paths and the working case, then recheck the fix (max three rounds). Reconsider repeated failures. Record notes and pre-existing issues in docs/plans/tech-debt.md without restarting review. Record confirmed CARD_HIT once via `"<AH_ROOT>/bin/ah" hit <role> <card_id>`.
-- Apply `second_opinion` per entry for deep changes or risks to data, access, money or concurrency, or on request. Use the agreed provider, material and attempt limit. Obtain any missing sharing consent. Normally after native OK, send the same stable revision without prior findings or verdicts. Set --base for committed steps. Check findings locally against that revision and disclose coverage gaps.
+- Apply `second_opinion` per entry for deep changes or risks to data, access, money or concurrency, or on request. Use the agreed provider, material and attempt limit. Obtain any missing sharing consent, including anything outside agreed terms. After a refusal or no answer note "not sent" once and do not ask again for this plan. Normally after native OK, send the same stable revision without prior findings or verdicts. Set --base for committed steps. Check findings locally against that revision and disclose coverage gaps.
 
 For changed public behavior apply `docs_sync` to check relevant documentation against the diff. List unrelated drift separately.
 
