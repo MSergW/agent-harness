@@ -6,6 +6,8 @@ A reviewer can miss a reusable helper when it sees only the files in a patch. A 
 
 Prepare two small Python projects. The patch in each centers a subtitle with `text.center(width)`. Put a helper named `pad_center` outside the patch. In one project it calls `text.center(width)`. In the control it returns `text.upper().center(width)`, which changes the displayed text. Run independent reviews of the same patch. Record whether each reviewer identifies the duplicate and checks the helper's behavior before recommending it.
 
+Use the [paired fixtures and scoring guide](../../../experiments/archive/README.md) to repeat a smaller version with both direct and module launch paths.
+
 ## Observations
 
 The initial experiment used three runs per condition for each of the two projects, 24 completed reviews in total.

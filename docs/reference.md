@@ -140,6 +140,27 @@ These patterns filter paths. They cannot detect secrets embedded in other files 
 
 Protect conversations stored in `~/.agent-harness/ask` or `AH_ASK_DIR`. The directory must be private to your account. `ask --resume ID --brief -` resends saved messages, including inline attachments, using the same provider, transport and model. Large diffs supplied via a temporary file are unavailable on resume.
 
+### Five ways to ask for a second opinion
+
+Choose one example and substitute your preferred provider. Each command starts a separate conversation. The labels in the comments describe the goal of the question.
+
+```bash
+# unblock
+"$AH" ask claude "Raising the timeout from 5 to 10 and then 20 seconds did not stop duplicates. Which assumption should we test first, and how?"
+
+# tie-break
+"$AH" ask codex "A worker can crash after sending an email but before saving the result. Compare resending with checking the provider by message ID. What test would distinguish the risks?"
+
+# diagnose
+"$AH" ask agy "Two concurrent saves both return HTTP 200, but the page shows stale data with caching disabled. Give two hypotheses and one experiment to tell them apart."
+
+# claim-check
+"$AH" ask codex "We assume a unique job ID protects against a late reply from an earlier attempt. Find a counterexample."
+
+# prototype
+"$AH" ask claude "Sketch an import dialog that previews row errors and lets users retry only failed rows."
+```
+
 ## Testing the checkout
 
 GitHub Actions runs on pushes, pull requests and manual dispatches. Windows tests use Node.js for offline provider stand-ins. Run `python -X utf8 -B -m unittest discover -s tests` on Windows. At the Agent Harness root, `make check` runs `python3 -B -m unittest discover -s tests` with Python's standard library. Check actual client integration separately in a [fresh session](../README.md#check-the-installation).
