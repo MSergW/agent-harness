@@ -53,6 +53,10 @@ else:
     assert messages[1] == {"role":"assistant", "content":"round one"}
     assert "next" in messages[2]["content"]
     answer = "round two"
+    if len(messages) == 5:
+        assert messages[3] == {"role":"assistant", "content":"round two"}
+        assert "new-attachment" in messages[4]["content"]
+        answer = "round three"
 if provider == "codex":
     Path("answer.txt").write_text(answer)
 else:
@@ -95,6 +99,12 @@ else:
                 r = self.run_ah("--resume", sid, "next")
                 self.assertEqual(r.stdout.strip(), "round two")
                 self.assertEqual(len(json.loads(session.read_text(encoding="utf-8"))["messages"]), 4)
+                (self.root / "fix.txt").write_text("new-attachment")
+                r = self.run_ah("--resume", sid, "apply fix", "--files", "fix.txt")
+                self.assertEqual(r.stdout.strip(), "round three")
+                history = json.loads(session.read_text(encoding="utf-8"))["messages"]
+                self.assertEqual(len(history), 6)
+                self.assertIn("new-attachment", history[4]["content"])
 
     def test_cli_error_with_verdict_keeps_resumed_history_private(self):
         fake = self.root / "agy"
