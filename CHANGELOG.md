@@ -4,7 +4,12 @@
 
 This history covers the public Agent Harness releases. The [earlier template](https://github.com/MSergW/agent-harness-template) has its own version history. Dates use UTC.
 
-## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.3.1...main)
+## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.3.2...main)
+
+## [2.3.2](https://github.com/MSergW/agent-harness/releases/tag/v2.3.2) — 2026-12-31
+
+- Windows CI runs the full offline suite with two workers. In [nine benchmark runs](docs/plans/done/ci-2.3.2.md#step-3-results), the median Windows job time fell from 228 to 146 seconds with matching test outcomes. Linux and macOS keep sequential discovery.
+- The [Windows CI report](docs/reference.md#continuous-integration) lists the ten slowest tests and module totals. The workflow warns after three minutes and flags runs over five minutes for investigation. Timing warnings preserve the test result.
 
 ## [2.3.1](https://github.com/MSergW/agent-harness/releases/tag/v2.3.1) — 2026-12-31
 
