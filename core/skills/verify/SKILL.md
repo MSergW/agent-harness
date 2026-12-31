@@ -5,7 +5,15 @@ description: Verification before claiming work is done — project check (tests/
 
 # Verify
 
-Done means runnable evidence, not confidence. Separate what you executed from what remains unverified.
+Separate what was verified by execution from what remains unverified.
+
+## Reuse current evidence
+
+Reuse a completed observation or independent review when its result and scope are available and still match the required check. Match the command or scenario, applicable rules, relevant file contents (including uncommitted changes), and dependencies, environment or live starting state that can affect the result. For reviews, match the criteria, relevant diff and contracts. A rebase or a new session can preserve that match. An unchanged SHA alone cannot establish it.
+
+Use the latest attempt for each check in scope, including a retry that was interrupted. Run any required check, independent review or acceptance whose evidence is missing, incomplete or stale. Preserve other current results. The full project check still needs evidence from the finished change after any applicable acceptance pass (§1). Cite the command or observation and its inputs. Ordinary changes can use the existing test output and review record.
+
+For a small standalone mechanical edit, check the changed behavior directly and use the project's documented final check. Follow the [review rules](#2-independent-diff-review-ah-reviewer) if the edit is an agreed plan step or project rules require review.
 
 ## 1. Project automated check (Layers 1–2)
 
@@ -15,7 +23,9 @@ Run the project's documented check command (`make check`, `pytest`, `npm test`, 
 
 Record the command, inputs, original exit or interruption, and individual `PASS`, `FAIL` and `NOT CHECKED` observations. Use the project's documented check contract to interpret the exit. An ordinary documented check can pass without extra configuration when it completes successfully and there is no evidence of missing or disputed coverage.
 
-When coverage is incomplete or disputed, establish the required checks, scopes and explicit exclusions from project evidence at the approved baseline. Include shared inputs such as build configuration. An unknown scope or a skip without a supported exclusion leaves coverage open. Apply changes to requirements or exclusions only after independent approval. If the branch relies on its own exemption for a required check, coverage remains open.
+When coverage is incomplete or disputed, compare what actually ran against the approved baseline for each affected input, including shared build files. Record each omission and its reason, even alongside a failure. Apply exclusions only as approved. A docs-only exemption for the whole change cannot cover a mixed edit.
+
+If the branch changes scope or the reporter is in doubt, require independent execution evidence, such as a trusted trace or a rerun with the approved checker on the current inputs. The disputed reporter’s own `PASS` is insufficient even if it lists every path. A proposed exemption does not block proven full coverage. Unknown scope or an unapproved omission keeps coverage open.
 
 Use the first matching row for the aggregate result and retain every observed failure and gap with its reason.
 
@@ -26,7 +36,7 @@ Use the first matching row for the aggregate result and retain every observed fa
 | All required checks passed, at least one gap remains, and each gap has an explicit nonblocking reason. | `PASS_WITH_GAPS` | Yes, disclose each gap |
 | All required checks passed with complete evidence and no gaps. | `PASS` | Yes |
 
-A zero exit can accompany a skip. A nonzero exit with unclear meaning leaves execution ambiguous unless another observation confirms a failure. Record each attempt separately. Use the latest attempt for the current result, including after an interruption, and retain superseded attempts in history. See the [synthetic examples](../../../docs/plans/verification-examples.md#aggregating-project-checks).
+A zero exit can accompany a skip. A nonzero exit with unclear meaning leaves execution ambiguous unless another observation confirms a failure. Record attempts separately and retain superseded attempts in history. See the [synthetic examples](../../../docs/plans/verification-examples.md#aggregating-project-checks).
 
 For a defect fix, record the reproduction conditions, expected result and comparable before/after observations. Reuse an existing red/green check or measurement from [diagnose](../diagnose/SKILL.md) when it matches the reported symptom. Without a matching baseline, record the defect as unreproduced and state what evidence is missing. For non-defect work, check the stated completion criterion.
 

@@ -16,7 +16,7 @@ The [adaptive execution experiment](docs/plans/done/adaptive-execution.md) added
 
 ## Next
 
-The [2.6.0 task](docs/plans/done/2.6.0.md) limits CLI review inputs and adds [verification examples](docs/plans/verification-examples.md). Provider launch tests use offline doubles. Live provider compatibility, automatic skill discovery and a full autonomous client run remain unverified. The [local reader](docs/plans/run-discipline.md#local-reader-follow-up) remains experimental.
+The [2.7.0 candidate](docs/plans/done/verification-reliability.md) checks disputed audit coverage and reuses current observations. Codex CLI discovered the installed skill in a clean home. Fresh workers completed a controlled interruption trial through a local pull request. Unprompted skill selection, hosted end-to-end automation and live provider compatibility remain unverified. The [local reader](docs/plans/run-discipline.md#local-reader-follow-up) remains experimental.
 
 The [Windows CI trials](docs/plans/done/ci-2.3.2.md#step-3-results) measured a median of 146 seconds with two workers versus 228 seconds with sequential discovery. Windows now uses two workers. See the [CI reference](docs/reference.md#continuous-integration) for timing thresholds and serial diagnostics.
 
