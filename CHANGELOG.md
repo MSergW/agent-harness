@@ -4,12 +4,15 @@
 
 This history covers the public Agent Harness releases. The [earlier template](https://github.com/MSergW/agent-harness-template) has its own version history. Dates use UTC.
 
-## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.4.0...main)
+## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.5.0...main)
 
-- UI checks record the applicable cards and probes before the first browser action.
-- Plans can mark independent steps with disjoint files as `[parallel]`. The coordinator edits shared documents and stages files.
-- Consent to a second opinion can cover a whole plan. It names the provider, material, transport, charges and attempt limit. Stricter project rules still apply.
-- Workers search documents for the behavior they change and report which ones they checked.
+## [2.5.0](https://github.com/MSergW/agent-harness/releases/tag/v2.5.0) — 2026-12-31
+
+- **One consent for a second opinion.** When `second_opinion` is enabled and may apply, the agent asks once in the [plan decision round](core/skills/plan/SKILL.md#challenge-assumptions). A new session confirms the approval once. The question names the provider, steps, material, transport, charges and attempt limit. Anything outside those terms needs new consent. A refusal holds for the whole plan. Project rules that require consent per run still apply.
+- **Parallel steps.** A plan can mark independent steps with disjoint files as `[parallel]`. Workers edit only their declared files. The coordinator edits shared documents and stages files. Other steps [run in order](core/skills/plan/SKILL.md#execute-or-resume).
+- UI checks record the applicable cards and a probe for each before the first browser action. A probe without observation is reported as `NOT CHECKED`.
+- Workers search documents for the behavior they change, update what the step makes false or incomplete and report which documents they checked.
+- These are instructions for the agent, not enforced checks. Their effect in a live client session has not been measured. After updating, start a fresh session to load them. An unfinished plan will report a changed procedure fingerprint.
 
 ## [2.4.0](https://github.com/MSergW/agent-harness/releases/tag/v2.4.0) — 2026-12-31
 
