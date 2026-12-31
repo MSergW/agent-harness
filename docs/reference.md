@@ -135,3 +135,9 @@ Protect conversations stored in `~/.agent-harness/ask` or `AH_ASK_DIR`. The dire
 ## Testing the checkout
 
 GitHub Actions runs on pushes, pull requests and manual dispatches. Windows tests use Node.js for offline provider stand-ins. Run `python -X utf8 -B -m unittest discover -s tests` on Windows. At the Agent Harness root, `make check` runs `python3 -B -m unittest discover -s tests` with Python's standard library. Check actual client integration separately in a [fresh session](../README.md#check-the-installation).
+
+### Continuous integration
+
+The README badge tracks pushes to `main`. The test matrix runs on branch pushes, pull requests and manual dispatches. A tag push alone starts no tests. Tag a commit that already passed the branch checks. New commits supersede older runs for the same event and ref.
+
+If GitHub explicitly reports that a hosted runner could not acquire a job, the separate retry workflow checks the current commit and requests one retry. It reads GitHub metadata without checking out the triggering code. Test failures, manual cancellations and retries are left for inspection. When GitHub omits the linked pull request, the workflow skips the retry because it cannot confirm the current commit. The retry workflow must be present on the default branch and applies to new completions only.

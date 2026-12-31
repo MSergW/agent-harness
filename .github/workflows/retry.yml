@@ -1,0 +1,77 @@
+name: Retry runner allocation
+on:
+  workflow_run:
+    workflows: [Test]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  retry:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt == 1 &&
+      github.event.workflow_run.path == '.github/workflows/test.yml'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+      checks: read
+      contents: read
+    steps:
+      # No checkout, artifacts, caches or code from the triggering run.
+      - name: Retry only a confirmed runner shortage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import json
+          import os
+          import subprocess
+          from urllib.parse import quote
+
+          def api(path, method="GET"):
+              result = subprocess.check_output([
+                  "gh", "api", "--method", method,
+                  f"repos/{os.environ['GITHUB_REPOSITORY']}/{path}",
+              ])
+              return json.loads(result) if result else None
+
+          def retry(run):
+              base = f"actions/runs/{run['id']}"
+              current = api(base)
+              if current["run_attempt"] != 1 or current["conclusion"] != "failure":
+                  return
+              data = api(base + "/attempts/1/jobs?per_page=100")
+              if len(data["jobs"]) != data["total_count"]:
+                  return
+              failed = []
+              for job in data["jobs"]:
+                  if job["conclusion"] == "success":
+                      continue
+                  if (job["conclusion"] not in ("failure", "cancelled")
+                          or job["runner_id"] or job["steps"]):
+                      return
+                  check = int(job["check_run_url"].rsplit("/", 1)[1])
+                  notes = api(f"check-runs/{check}/annotations")
+                  if not any(n["message"].startswith("The job was not acquired by Runner of type hosted")
+                             for n in notes):
+                      return
+                  failed.append(job["id"])
+              if not failed:
+                  return
+              if run["event"] == "pull_request":
+                  refs = [f"pull/{pr['number']}/head" for pr in run["pull_requests"]]
+              else:
+                  refs = ["heads/" + quote(run["head_branch"])]
+              if not any(api("git/ref/" + ref)["object"]["sha"] == run["head_sha"] for ref in refs):
+                  return
+              print("Retrying unassigned jobs", failed)
+              if len(failed) == 1:
+                  api(f"actions/jobs/{failed[0]}/rerun", "POST")
+              else:
+                  api(base + "/rerun-failed-jobs", "POST")
+
+          if __name__ == "__main__":
+              with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as event:
+                  retry(json.load(event)["workflow_run"])

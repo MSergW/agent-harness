@@ -1,5 +1,7 @@
 # Agent Harness
 
+[![CI](https://github.com/MSergW/agent-harness/actions/workflows/test.yml/badge.svg?branch=main&event=push)](https://github.com/MSergW/agent-harness/actions/workflows/test.yml?query=branch%3Amain)
+
 [English](README.md) · **Українська** · [Довідник команд](docs/reference.md) · [Ліцензія MIT](LICENSE)
 
 Agent Harness надає Codex, Claude Code та Antigravity спільні процедури для планування змін, відтворення помилок і перевірки коду. Кожен користувач установлює навичку один раз. У кожному проєкті діють власні інструкції, команди перевірки та правила погодження дій.

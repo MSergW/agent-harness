@@ -1,5 +1,7 @@
 # Agent Harness
 
+[![CI](https://github.com/MSergW/agent-harness/actions/workflows/test.yml/badge.svg?branch=main&event=push)](https://github.com/MSergW/agent-harness/actions/workflows/test.yml?query=branch%3Amain)
+
 **English** · [Українська](README.uk.md) · [CLI reference](docs/reference.md) · [MIT license](LICENSE)
 
 Agent Harness gives Codex, Claude Code and Antigravity a shared way to plan changes, reproduce bugs and review code. Install the skill once per user. Each project keeps its own instructions, test commands and approval rules.

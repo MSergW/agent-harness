@@ -1,5 +1,15 @@
 name: Test
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+# A delayed retry must never displace a newer commit.
+concurrency:
+  group: test-${{ github.event_name }}-${{ github.run_attempt == 1 && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.run_attempt == 1 }}
+
 permissions:
   contents: read
 
