@@ -26,3 +26,19 @@ In a disposable copy, pass `["A", " ", "B"]` to an importer that calls `display(
 These are observed results. Reuse the comparison for the defect record. An import or setup failure would leave sensitivity unknown.
 
 The same trial also removed whitespace trimming in a scratch copy. Only the count assertion failed again. The coordinator closed the measured count defect, kept a one-off duplicate dialog report open for lack of reproduction conditions, and accepted a documentation task after reading the required blank-row rule in the fixture help.
+
+## Aggregating project checks
+
+The [synthetic adapter](../../tests/test_check_outcomes.py) models a documented project check with a test suite and a dependency audit. Its approved declaration requires the audit for application sources and the shared build file. It explicitly excludes documentation-only edits. A checkout with no per-check declaration can still use its documented command for an ordinary complete run.
+
+| Check evidence | Aggregate result |
+| --- | --- |
+| The ordinary documented command completes with exit 0 and no reported coverage gap. | `PASS` |
+| Tests pass, the audit is skipped, and the command exits 0 on a documentation-only change with an approved exclusion. | `PASS_WITH_GAPS`, with the exclusion and skipped audit disclosed. |
+| The same zero-exit skip occurs after a shared build edit, with an unknown changed path, or without a declaration covering the skip. | `BLOCKED`, with the required or uncertain audit recorded. |
+| The branch adds its own audit exclusion for the shared build edit and skips the audit. | `BLOCKED` against the approved baseline. |
+| A test fails while the audit is skipped. | `FAIL`, with the audit gap still recorded. |
+| The command exits nonzero and the exit contract and observations do not establish a failure. | `BLOCKED`, with the original exit recorded. |
+| Both checks pass on a complete rerun. | `PASS`, with the previous attempt retained in history. |
+
+`FAIL` and `BLOCKED` prevent closure and PR creation. `PASS` and `PASS_WITH_GAPS` clear the project check gate. The fixture supplies structured observations and exercises aggregation in isolation.
