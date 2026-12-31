@@ -36,6 +36,60 @@ class Updates(fixture.BootstrapCase):
         self.assertEqual(source.count(marker), 1)
         self.transaction.write_text(source.replace(marker, replacement), encoding="utf-8")
 
+    def test_desktop_metadata_after_clean_install(self):
+        self.install()
+        before = self.snapshot()
+        files = [self.root / name for name in (".DS_Store", "entry/Thumbs.db", "core/agents/desktop.ini")]
+        for path in files:
+            path.write_bytes(b"metadata")
+        for args in (("2.3.0", "--dry-run"), ("2.2.0",)):
+            self.run_cli("update", *args)
+            self.assertEqual(self.snapshot(), before)
+            for path in files:
+                self.assertEqual(path.read_bytes(), b"metadata")
+        self.run_cli("update", "2.3.0")
+        self.assertEqual(json.loads(self.state.read_bytes())["version"], "2.3.0")
+        self.assertFalse((self.private / "previous").exists())
+        self.assertFalse(self.journal.exists())
+
+    def test_tracked_desktop_file_in_release_is_rejected(self):
+        self.install()
+        before = self.snapshot()
+        (self.repo / "entry/.DS_Store").write_bytes(b"tracked")
+        self.git("add", "-f", "entry/.DS_Store")
+        self.tag("2.4.0")
+        for options in (["--dry-run"], []):
+            self.assertIn(".DS_Store", self.run_cli("update", "2.4.0", *options, ok=False).stderr)
+            self.assertEqual(self.snapshot(), before)
+
+    def test_desktop_file_links_rejected_before_git(self):
+        self.install()
+        releases = self.repo / "core/scripts/releases.py"
+        with releases.open("a", encoding="utf-8") as file:
+            file.write('\ndef git(*args): raise AssertionError("unexpected Git call")\n')
+        outside = self.base / "outside"
+        outside.write_bytes(b"keep")
+        metadata = self.root / "entry/desktop.ini"
+        os.link(outside, metadata)
+        self.assertIn(str(metadata), self.run_cli("update", "2.3.0", ok=False).stderr)
+        metadata.unlink()
+        fixture.directory_link(metadata, self.repo)
+        self.assertIn(str(metadata), self.run_cli("update", "2.3.0", ok=False).stderr)
+        self.assertEqual(outside.read_bytes(), b"keep")
+
+    def test_redirected_git_directory_stops_before_index_lookup(self):
+        self.install()
+        releases = self.repo / "core/scripts/releases.py"
+        with releases.open("a", encoding="utf-8") as file:
+            file.write('\ndef git(*args): raise AssertionError("unexpected Git call")\n')
+        git_dir = self.root / ".git"
+        saved = self.base / "saved-git"
+        git_dir.rename(saved)
+        fixture.directory_link(git_dir, saved)
+        result = self.run_cli("update", "2.3.0", "--dry-run", ok=False)
+        self.assertIn(f"unexpected file: {git_dir}", result.stderr)
+        self.assertNotIn("unexpected Git call", result.stderr)
+
     def test_round_trip_keeps_link_and_project_settings(self):
         self.install()
         link = self.skill.lstat().st_ino
@@ -83,11 +137,14 @@ class Updates(fixture.BootstrapCase):
     def test_failed_or_interrupted_profile_publication(self):
         self.install()
         before = self.snapshot()
+        metadata = self.root / "entry/.DS_Store"
+        metadata.write_bytes(b"original")
         marker = '_write(dst, data, record["profiles"][name][1] if before is not None else None)'
         self.inject(marker, marker + '\n                raise OSError("injected partial write")')
         result = self.run_cli("update", "2.3.0", ok=False)
         self.assertIn("injected partial write", result.stderr)
         self.assertEqual(self.snapshot(), before)
+        self.assertEqual(metadata.read_bytes(), b"original")
         self.assertFalse(self.journal.exists())
 
         self.inject('raise OSError("injected partial write")', 'os._exit(52)')
@@ -98,6 +155,7 @@ class Updates(fixture.BootstrapCase):
         self.run_cli("recover")
         self.run_cli("recover")
         self.assertEqual(self.snapshot(), before)
+        self.assertEqual(metadata.read_bytes(), b"original")
 
     def test_interrupted_first_install(self):
         self.inject("install._link_entry(link)", "install._link_entry(link)\n                os._exit(51)")
@@ -121,6 +179,7 @@ class Updates(fixture.BootstrapCase):
 
     def test_interrupted_cleanup_keeps_new_install_and_unknown_files(self):
         self.install()
+        (self.root / "Thumbs.db").write_bytes(b"recorded")
         self.inject("    _remove_recorded(tree, remaining)", '    (tree / "VERSION").unlink()\n    os._exit(55)')
         self.assertEqual(self.run_cli("update", "2.3.0", ok=False).returncode, 55)
         after = self.snapshot()
@@ -131,6 +190,11 @@ class Updates(fixture.BootstrapCase):
         self.run_cli("recover", ok=False)
         self.assertEqual(added.read_bytes(), b"keep")
         added.unlink()
+        metadata = added.parent / "Thumbs.db"
+        metadata.write_bytes(b"changed")
+        self.run_cli("recover", ok=False)
+        self.assertEqual(metadata.read_bytes(), b"changed")
+        metadata.write_bytes(b"recorded")
         self.run_cli("recover")
         self.assertFalse(added.parent.exists())
         self.assertFalse(self.journal.exists())
@@ -140,8 +204,10 @@ class Updates(fixture.BootstrapCase):
         self.install()
         marker = "    _remove_recorded(tree, remaining)"
         self.inject(marker, '    (tree / "entry" / "new").write_bytes(b"keep")\n' + marker)
-        self.run_cli("update", "2.3.0", ok=False)
+        result = self.run_cli("update", "2.3.0", ok=False)
         added = self.private / "previous" / "entry" / "new"
+        self.assertIn("recover", result.stderr)
+        self.assertIn(str(self.private / "previous"), result.stderr)
         self.assertEqual(added.read_bytes(), b"keep")
         self.assertTrue(self.journal.exists())
         self.assertEqual(json.loads(self.state.read_bytes())["version"], "2.3.0")
@@ -199,7 +265,10 @@ class Updates(fixture.BootstrapCase):
         before = self.snapshot()
         self.run_cli("update", "2.9.9", ok=False)
         self.assertEqual(self.snapshot(), before)
-        for path in (self.root / ".env", self.root / "entry/SKILL.md"):
+        (self.root / ".DS_Store").write_bytes(b"metadata")
+        for path in (self.root / ".env", self.root / "entry/SKILL.md", self.root / "entry/local",
+                     self.root / ".git/objects/.DS_Store", self.root / "entry/.DS_Store.bak",
+                     self.root / "entry/Desktop.ini"):
             saved = path.read_bytes() if path.exists() else None
             path.write_bytes(b"keep")
             self.run_cli("update", "2.3.0", ok=False)

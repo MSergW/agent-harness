@@ -362,7 +362,11 @@ def recover(root, private, validate):
         _check_state(private, new)
         validate(new)
         if swap and old and os.path.lexists(previous):
-            _retire(previous, old, record, validate)
+            try:
+                _retire(previous, old, record, validate)
+            except (OSError, ValueError, RuntimeError) as error:
+                raise ValueError(f"update committed but cleanup failed at {previous}: {error}. "
+                                 "Preserve local changes and run recover using ah-bootstrap.pyz") from error
     else:
         if record["phase"] not in ("prepared", "installing", "restoring", "restored"):
             raise ValueError("invalid recovery phase")

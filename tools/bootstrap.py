@@ -24,6 +24,7 @@ ROOT = HOME / ".local/share/agent-harness"
 PRIVATE = ROOT.with_name(".agent-harness")
 STATE = PRIVATE / "state.json"
 JOURNAL = PRIVATE / "journal.json"
+DESKTOP_FILES = {".DS_Store", "Thumbs.db", "desktop.ini"}
 
 
 @contextmanager
@@ -102,7 +103,12 @@ def fingerprint(checkout):
             if redirected(path) or not (stat.S_ISDIR(info.st_mode) or
                                         (stat.S_ISREG(info.st_mode) and info.st_nlink == 1)):
                 raise ValueError(f"unexpected file: {path}")
-            relative = path.relative_to(checkout).as_posix()
+            # index_digest rejects tracked names after this filesystem check.
+            relative = path.relative_to(checkout)
+            if (stat.S_ISREG(info.st_mode) and name in DESKTOP_FILES
+                    and not any(part.casefold() == ".git" for part in relative.parts)):
+                continue
+            relative = relative.as_posix()
             digest.update(os.fsencode(relative) + b"\0" + str(info.st_mode).encode() + b"\0")
             if stat.S_ISREG(info.st_mode) and relative != ".git/index":
                 with path.open("rb") as stream:
@@ -156,6 +162,10 @@ def validate(state, checkout=ROOT, files=True):
 
 def index_digest(checkout):
     entries = releases.git(checkout, "ls-files", "-v", "--stage", "-z")
+    for entry in entries.split("\0"):
+        path = entry.partition("\t")[2]
+        if path.rsplit("/", 1)[-1] in DESKTOP_FILES:
+            raise ValueError(f"tracked desktop metadata in checkout: {path}")
     return hashlib.sha256(entries.encode()).hexdigest()
 
 
