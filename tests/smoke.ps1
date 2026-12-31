@@ -14,3 +14,9 @@ New-Item -ItemType Directory -Path "$root/project" | Out-Null
 if ($LASTEXITCODE) { throw 'Hooks failed' }
 & $ah cards reviewer "query & two words" --no-log --compact | Out-Null
 if ($LASTEXITCODE) { throw 'Cards failed' }
+$env:HARNESS_MEMORY_DIR = Join-Path $root 'test logs'
+$note = "two words & " + [char]0x0416
+& $ah hit reviewer full-replace-update-drops-fields --note $note
+if ($LASTEXITCODE) { throw 'Hit failed' }
+$row = Get-Content -Encoding UTF8 "$env:HARNESS_MEMORY_DIR/memory-hits.jsonl" | ConvertFrom-Json
+if ($row.note -cne $note) { throw 'Argument changed' }

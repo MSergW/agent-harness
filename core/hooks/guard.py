@@ -316,7 +316,11 @@ def check_command(cmd, safe_suffixes, depth=0):
                     if hit:
                         return hit
 
-        if prog in ("rm", "rmdir", "unlink", "remove-item", "ri", "rd", "del", "erase"):
+        deletes = ("rm", "rmdir", "unlink", "remove-item", "ri", "rd", "del", "erase")
+        if prog in deletes + ("get-content", "gc", "cat", "type", "select-string", "sls"):
+            args = [re.sub(r"^-(?:literal)?path:", "", item, flags=re.I)
+                    for arg in args for item in arg.split(",") if item]
+        if prog in deletes:
             for a in args:
                 if is_dot_git_target(a):
                     return f"Blocked `{prog}` targeting `.git` metadata ({a!r}). Ask the owner if manual Git cleanup is needed."
@@ -459,6 +463,10 @@ def emit_pre_command(client, denial_reason):
 
 
 def main():
+    if os.name == "nt":
+        # Hook protocols carry UTF-8 JSON, even when Python -I ignores PYTHONUTF8.
+        sys.stdin.reconfigure(encoding="utf-8-sig")
+        sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) != 3 or sys.argv[1] not in CLIENTS or sys.argv[2] not in EVENTS:
         sys.exit(f"Usage: {sys.argv[0]} <{'|'.join(CLIENTS)}> <{'|'.join(EVENTS)}>")
     client, event = sys.argv[1], sys.argv[2]

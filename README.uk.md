@@ -4,13 +4,15 @@
 
 Agent Harness надає Codex, Claude Code та Antigravity спільні процедури для планування змін, відтворення помилок і перевірки коду. Кожен користувач установлює навичку один раз. У кожному проєкті діють власні інструкції, команди перевірки та правила погодження дій.
 
-## Встановлення 2.0.0
+## Встановлення 2.1.0
 
-Для macOS, Linux або WSL потрібні Git, Bash, Python 3.9+ і підтримка символічних посилань. Пошук у пам’яті використовує SQLite FTS5. Виберіть постійне місце для копії репозиторію, бо на неї вказуватиме посилання на навичку.
+Використовуйте Git і Python 3.9+ з SQLite FTS5. У Windows 10/11 установіть Git for Windows і CPython 3.13+ з командою `python.exe` у PATH. WSL не потрібен. Залиште копію репозиторію на місці, бо на неї вказує посилання на навичку.
+
+### macOS, Linux, Git Bash
 
 ```bash
-AH_ROOT="$HOME/.local/share/agent-harness/2.0.0"
-git clone --branch v2.0.0 --depth 1 https://github.com/MSergW/agent-harness.git "$AH_ROOT"
+AH_ROOT="$HOME/.local/share/agent-harness/2.1.0"
+git clone --branch v2.1.0 --depth 1 https://github.com/MSergW/agent-harness.git "$AH_ROOT"
 cd "$AH_ROOT"
 ./bin/ah --version
 ./bin/ah install --clients codex --dry-run
@@ -21,6 +23,18 @@ cd "$AH_ROOT"
 ```bash
 ./bin/ah install --clients codex
 ```
+
+### Windows PowerShell 5.1 / PowerShell 7
+
+```powershell
+$AH_ROOT = Join-Path $HOME ".local/share/agent-harness/2.1.0"
+git clone --branch v2.1.0 --depth 1 https://github.com/MSergW/agent-harness.git $AH_ROOT
+$AH = Join-Path $AH_ROOT "bin/ah.ps1"
+& $AH --version
+& $AH install --clients codex --dry-run
+```
+
+Перевірте шляхи, потім виконайте `& $AH install --clients codex`. Якщо політика блокує сценарії, див. [запуск через Python](docs/reference.md#windows).
 
 Перевірте, чи є у виводі посилання на навичку й три профілі. Хуки проєкту необов’язкові. У [довіднику](docs/reference.md#installation) описано пробне встановлення в окремому каталозі й налаштування шляхів клієнтів.
 
@@ -48,4 +62,4 @@ cd "$AH_ROOT"
 
 ## Розробка Agent Harness
 
-Запустіть `make check` у корені репозиторію. Дивіться [поточний стан](PROGRESS.md), [ухвалені рішення](docs/decisions.md) та [ідеї](docs/plans/ideas.md).
+У Windows для тестових CLI потрібен Node.js. Запустіть `python -X utf8 -B -m unittest discover -s tests`. У macOS і Linux запустіть `make check` у корені репозиторію. Дивіться [поточний стан](PROGRESS.md), [ухвалені рішення](docs/decisions.md) та [ідеї](docs/plans/ideas.md).

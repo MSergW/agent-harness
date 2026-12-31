@@ -4,13 +4,15 @@
 
 Agent Harness gives Codex, Claude Code and Antigravity a shared way to plan changes, reproduce bugs and review code. Install the skill once per user. Each project keeps its own instructions, test commands and approval rules.
 
-## Install 2.0.0
+## Install 2.1.0
 
-Use macOS, Linux or WSL with Git, Bash, Python 3.9+ and symbolic links. Memory search uses SQLite FTS5. Keep the checkout in a permanent location because the installed skill links to it.
+Use Git and Python 3.9+ with SQLite FTS5. On Windows 10/11 install Git for Windows and CPython 3.13+ with `python.exe` on PATH. No WSL required. Keep the checkout in a permanent location because the installed skill links to it.
+
+### macOS, Linux, Git Bash
 
 ```bash
-AH_ROOT="$HOME/.local/share/agent-harness/2.0.0"
-git clone --branch v2.0.0 --depth 1 https://github.com/MSergW/agent-harness.git "$AH_ROOT"
+AH_ROOT="$HOME/.local/share/agent-harness/2.1.0"
+git clone --branch v2.1.0 --depth 1 https://github.com/MSergW/agent-harness.git "$AH_ROOT"
 cd "$AH_ROOT"
 ./bin/ah --version
 ./bin/ah install --clients codex --dry-run
@@ -21,6 +23,18 @@ Replace `codex` in both install commands with `claude`, `antigravity` or a comma
 ```bash
 ./bin/ah install --clients codex
 ```
+
+### Windows PowerShell 5.1 / PowerShell 7
+
+```powershell
+$AH_ROOT = Join-Path $HOME ".local/share/agent-harness/2.1.0"
+git clone --branch v2.1.0 --depth 1 https://github.com/MSergW/agent-harness.git $AH_ROOT
+$AH = Join-Path $AH_ROOT "bin/ah.ps1"
+& $AH --version
+& $AH install --clients codex --dry-run
+```
+
+Review the paths, then run `& $AH install --clients codex`. If script execution is restricted, use the [direct Python command](docs/reference.md#windows).
 
 Check the output for the skill link and three profiles. Project hooks are optional. See the [installation reference](docs/reference.md#installation) for an isolated trial and custom client directories.
 
@@ -48,4 +62,4 @@ External `ask`, `review` and `plan-review` requests can share code and incur cha
 
 ## Developing Agent Harness
 
-Run `make check` at the checkout root. See [current status](PROGRESS.md), [design decisions](docs/decisions.md) and [ideas](docs/plans/ideas.md).
+On Windows run `python -X utf8 -B -m unittest discover -s tests` with Node.js available for offline CLI fixtures. On macOS and Linux run `make check` at the checkout root. See [current status](PROGRESS.md), [design decisions](docs/decisions.md) and [ideas](docs/plans/ideas.md).

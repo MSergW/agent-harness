@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -14,6 +13,8 @@ import guard
 class ShellTests(unittest.TestCase):
     def test_powershell_paths(self):
         for command in (
+            r"Remove-Item .\.git, .\build -Recurse", r"Remove-Item -Path:.\.git -Recurse",
+            r"Get-Content .\.env, .\other.txt",
             r"Get-Content .\.env", r"gc C:\repo\.env.production",
             r"Remove-Item -Recurse -Force '.\.git'", r"del C:\dir\.Git\config",
             r'& "C:\Program Files\Git\bin\git.exe" reset --hard',

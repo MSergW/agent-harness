@@ -369,6 +369,12 @@ def _generated_group(group, template):
         expected = dict(expected, command=expected["command"].replace(_hook_python(), "python3 -I -B", 1))
         if template.get("matcher") == "Bash|PowerShell":
             template = dict(template, matcher="Bash")
+    elif WINDOWS and expected["command"].startswith(_hook_python()):
+        # A Python upgrade can move the interpreter independently of the checkout.
+        previous = re.match(r'"[a-zA-Z]:/[^"\\$\x60%!\x00-\x1f]*/python(?:[0-9.]+)?\.exe"', command, re.I)
+        if previous:
+            expected = dict(expected, command=expected["command"].replace(
+                _hook_python(), previous[0] + " -I -B -X utf8", 1))
     # Only accept a literal path with the same escaping the installer emits.
     root = re.escape(_double_quoted_path(HOME_KERNEL))
     prefix = r"(?:[A-Za-z]:)?/" if WINDOWS else "/"

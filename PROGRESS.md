@@ -1,4 +1,4 @@
-# Agent Harness 2.0
+# Agent Harness 2.1.0
 
 ## Current state
 
@@ -6,7 +6,7 @@ The shared skill, three specialist profiles and six procedures can run without p
 
 ## Verification
 
-Run `make check` for the offline suite. Use a temporary home for installation tests. Check actual client discovery in a fresh session before relying on an installed profile.
+GitHub Actions runs the offline suite on Linux, macOS and Windows. Run `make check` locally or `python -X utf8 -B -m unittest discover -s tests` on Windows with Node.js on PATH. Use a temporary home for installation tests. Check actual client discovery in a fresh session before relying on an installed profile.
 
 ## Next
 

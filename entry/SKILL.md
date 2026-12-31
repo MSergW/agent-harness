@@ -5,8 +5,9 @@ description: External review, plan-review and ask via CLI or API, engineering pr
 
 # Agent Harness
 
-Resolve the real path of this file first (the installed skill is a symlink). Locate the harness root (`AH_ROOT`) as the parent directory of this `entry/` folder.
+Resolve the real path of this file first (the installed skill is a symlink or a Windows junction). Locate the harness root (`AH_ROOT`) as the parent directory of this `entry/` folder.
 Use `"<AH_ROOT>/bin/ah"` from this checkout for every CLI call. Replace `<AH_ROOT>` with the resolved absolute path. The installer leaves PATH unchanged.
+In PowerShell replace every `"<AH_ROOT>/bin/ah"` prefix below with `& "<AH_ROOT>/bin/ah.ps1"`. If script policy prevents launching it, use `python.exe -I -B -X utf8 "<AH_ROOT>/bin/ah.py"`. In Git Bash use the Bash examples with forward slashes.
 First read `../core/AGENTS.md` (relative to this `SKILL.md`) and the target project's own `AGENTS.md` / `REVIEW.md` if present.
 
 ## Core procedures (`../core/skills/`)

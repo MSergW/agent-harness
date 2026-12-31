@@ -161,7 +161,7 @@ class TestGuardHook(unittest.TestCase):
             repo = Path(tmp)
             subprocess.run(["git", "-C", tmp, "init", "-q"], check=True)
             (repo / "PROGRESS.md").write_text(
-                "# Progress\n\n## Current\nAll green.\n\n## Next\nShip release.\n\n## Archive\nOld stuff.\n",
+                "# Progress\n\n## Current\nПеревірка пройшла.\n\n## Next\nShip release.\n\n## Archive\nOld stuff.\n",
                 encoding="utf-8",
             )
             (repo / "dirty.txt").write_text("hello\n", encoding="utf-8")
@@ -177,6 +177,7 @@ class TestGuardHook(unittest.TestCase):
             self.assertIn("Agent Harness:", msg)
             self.assertIn("dirty.txt", msg)
             self.assertIn("## Current", msg)
+            self.assertIn("Перевірка пройшла.", msg)
             self.assertNotIn("Old stuff.", msg)
 
             # Antigravity PreToolUse deny & allow
@@ -259,6 +260,16 @@ class TestInstallerAndProfiles(unittest.TestCase):
                 self.assertEqual(updated["matcher"], "Bash|PowerShell")
                 self.assertTrue(updated["hooks"][0]["command"].startswith(install._hook_python()))
                 self.assertEqual(install.render_hook_config("codex")["hooks"]["PreToolUse"][0]["matcher"], "Bash")
+
+    def test_windows_interpreter_move(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(install, "WINDOWS", True):
+            for client in install.CLIENTS:
+                dst = Path(tmp) / (client + ".json")
+                with mock.patch.object(sys, "executable", "C:/Python 312/python.exe"):
+                    dst.write_text(json.dumps(install.render_hook_config(client)))
+                with mock.patch.object(sys, "executable", "D:/Python 313/python.exe"):
+                    self.assertEqual(install.merge_hooks(dst, client, True),
+                                     install.render_hook_config(client, start_only=True))
 
     def test_windows_expansion_rejected_before_writing(self):
         with tempfile.TemporaryDirectory() as home, mock.patch.object(install, "WINDOWS", True):

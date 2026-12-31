@@ -5,10 +5,28 @@
 Run project commands from the root of the project you want to inspect. Set `AH` to the launcher in your checkout. The installer leaves your shell's `PATH` unchanged.
 
 ```bash
-AH="$HOME/.local/share/agent-harness/2.0.0/bin/ah"
+AH="$HOME/.local/share/agent-harness/2.1.0/bin/ah"
 "$AH" --version
 "$AH" --help
 ```
+
+## Windows
+
+Use a local NTFS checkout with Git for Windows and CPython 3.13+ on PATH. Open a fresh terminal after installation. Git Bash uses the Bash examples. In PowerShell replace `"$AH"` with `& $AH` after setting the launcher path.
+
+```powershell
+$AH = Join-Path $HOME ".local/share/agent-harness/2.1.0/bin/ah.ps1"
+& $AH route codex deep
+& $AH cards reviewer "empty result" --compact --no-log
+& $AH install --clients codex --target-home (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
+```
+
+If execution policy blocks scripts, keep it in place. Run `python.exe -I -B -X utf8 "$AH_ROOT/bin/ah.py" --version` with the checkout path from the README and substitute any command for `--version`.
+
+- Without symlink privilege, the installer creates a directory junction. No elevation or Developer Mode is needed. Avoid dollar signs, backticks, percent signs and exclamation marks in the checkout and Python paths because shells expand them differently.
+- Reinstall project hooks after moving Python or the checkout. Windows hooks pin the interpreter used for installation. The optional guard recognizes common PowerShell commands and paths. It is a heuristic and cannot cover arbitrary scripts or clients that omit tool events.
+- Use native provider executables or standard npm shims with Node.js on PATH. Custom batch wrappers are unsupported. For text input with complex quoting use a UTF-8 file and `--brief FILE`.
+- History and temporary review material require local storage with Windows access control. Use a fresh private directory owned by your account. Access grants may include your account, SYSTEM and Administrators. Avoid junctions in private paths.
 
 ## Installation
 
@@ -32,9 +50,13 @@ To install for your account, run `"$AH" install --clients codex,claude` after in
 
 - **LINKED** or **OK** means the skill points to the checkout's `entry/` directory. Look for three generated `ah-*` profiles under the selected client.
 - **SKIP** on the skill link means the name is taken. The installer also skips that client's profiles. **skipped unmanaged** lists individual profiles left in place. Other writes can still succeed.
-- Inspect conflicts before replacing anything. `--force` can replace a skill symlink and overwrite profiles, including custom ones. It refuses to delete a real skill directory. A failed install may leave earlier writes in place.
+- Inspect conflicts before replacing anything. `--force` can replace a skill link and overwrite profiles, including custom ones. It refuses to delete a real skill directory. A failed install may leave earlier writes in place.
 
-After launch, open a fresh session and ask the client to resolve the skill symlink. The real [SKILL.md](../entry/SKILL.md) lives under `entry/`. Go up one directory from `entry/` to find the checkout root and [shared rules](../core/AGENTS.md). If you move the checkout, check links, generated profiles and hook commands for absolute paths.
+After launch, open a fresh session and ask the client to resolve the skill link. The real [SKILL.md](../entry/SKILL.md) lives under `entry/`. Go up one directory from `entry/` to find the checkout root and [shared rules](../core/AGENTS.md). If you move the checkout, check links, generated profiles and hook commands for absolute paths.
+
+### Upgrading from 2.0.0
+
+Keep the previous checkout until you verify the new one. With a separate 2.1.0 checkout, first check that the existing link and profiles belong to Agent Harness. Preview `install --clients codex --force --dry-run` and inspect the destinations. Back up any customizations before repeating without `--dry-run`. Regenerate optional hooks only in projects that use them. Repeat with the old launcher to roll back.
 
 ## Optional project hooks
 
@@ -112,4 +134,4 @@ Protect conversations stored in `~/.agent-harness/ask` or `AH_ASK_DIR`. The dire
 
 ## Testing the checkout
 
-At the Agent Harness root, `make check` runs `python3 -B -m unittest discover -s tests` with Python's standard library. Check actual client integration separately in a [fresh session](../README.md#check-the-installation).
+GitHub Actions runs on pushes, pull requests and manual dispatches. Windows tests use Node.js for offline provider stand-ins. Run `python -X utf8 -B -m unittest discover -s tests` on Windows. At the Agent Harness root, `make check` runs `python3 -B -m unittest discover -s tests` with Python's standard library. Check actual client integration separately in a [fresh session](../README.md#check-the-installation).
