@@ -1,0 +1,23 @@
+# Changelog
+
+[English](README.md) · [Українська](README.uk.md) · [Credits](CREDITS.md)
+
+This history covers the public Agent Harness releases. The [earlier template](https://github.com/MSergW/agent-harness-template) has its own version history. Dates use UTC.
+
+## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.1.0...main)
+
+- CI replaces superseded branch runs, skips duplicate tag pushes and requests one retry when GitHub confirms it could not assign a runner. Both READMEs show the status of the latest push to main.
+- Added a worked example, project history and [acknowledgements](CREDITS.md).
+
+## [2.1.0](https://github.com/MSergW/agent-harness/releases/tag/v2.1.0) — 2026-12-31
+
+- Added native Windows support for Git Bash, Windows PowerShell 5.1 and PowerShell 7. A directory junction lets users install on NTFS without symlink privileges or WSL.
+- Added private Windows storage for conversations and temporary review data, Windows file locks and UTF-8 hook output. The command guard recognizes common PowerShell paths.
+- Added offline CI on Linux, macOS and Windows, including separate shell checks.
+- [Upgrading from 2.0.0](docs/reference.md#upgrading-from-200) covers relinking the skill and refreshing generated profiles and optional hooks.
+
+## [2.0.0](https://github.com/MSergW/agent-harness/releases/tag/v2.0.0) — 2026-12-31
+
+- First public release of the shared installation for Codex, Claude Code and Antigravity. Projects keep their own instructions, checks and approval rules.
+- Introduced six procedures from initial investigation through handoff, three specialist profiles and 140 searchable review cards.
+- Included optional startup context, shell checks and external consultations through the CLI or API.

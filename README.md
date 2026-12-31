@@ -2,9 +2,27 @@
 
 [![CI](https://github.com/MSergW/agent-harness/actions/workflows/test.yml/badge.svg?branch=main&event=push)](https://github.com/MSergW/agent-harness/actions/workflows/test.yml?query=branch%3Amain)
 
-**English** · [Українська](README.uk.md) · [CLI reference](docs/reference.md) · [MIT license](LICENSE)
+**English** · [Українська](README.uk.md) · [CLI reference](docs/reference.md) · [MIT license](LICENSE) · [Install](#install-210) · [Changelog](CHANGELOG.md) · [Credits](CREDITS.md)
 
-Agent Harness gives Codex, Claude Code and Antigravity a shared way to plan changes, reproduce bugs and review code. Install the skill once per user. Each project keeps its own instructions, test commands and approval rules.
+**Agent Harness gives your coding agent a repeatable way to investigate a bug, plan a change and show that the fix works.** Install it once for Codex, Claude Code or Antigravity. Each repository keeps its own rules, test commands and approval decisions.
+
+## What changes in a session?
+
+Imagine a search page that always says “No results”. A test for a missing item passes even if the page never reaches the server. Try giving your agent this task after installation.
+
+> Use Agent Harness to investigate empty search results. Reproduce the bug with a record that should appear. Before changing code, show which step loses it. After the fix, check a matching query, a genuine miss and a failed request.
+
+The [diagnosis procedure](core/skills/diagnose/SKILL.md) asks for a repeatable failure before editing. A [review card](specialists/reviewer/memory/bitter_lessons/empty-result-hides-broken-pipeline.md) asks the reviewer to check a known record. Together they give you a concrete way to tell whether search works and whether a server error still looks like an empty result.
+
+## Why share one installation?
+
+The [original template](https://github.com/MSergW/agent-harness-template) copied the workflow into every project. Each improvement meant updating copies and reconciling shared guidance with local edits. In 2.x the shared procedures live in one checkout. Your project's `AGENTS.md` still decides how to build, test and work safely.
+
+- **Before coding**, a plan critic can challenge an assumption while changing the plan is still cheap.
+- **Before merging**, a fresh reviewer can check the diff against the intended behavior. Agent Harness includes three specialist profiles and 140 searchable cards across four areas — code review, planning, security and UI checks.
+- **Between sessions**, the handoff procedure records decisions and unfinished checks in project files so the next session can pick up the work.
+
+Start with the skill alone. Project hooks and external reviews are optional. See [how we tested reviewer behavior](docs/plans/done/research-k20.md) for a small experiment with 24 reviews.
 
 ## Install 2.1.0
 
