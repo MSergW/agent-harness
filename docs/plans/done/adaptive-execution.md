@@ -1,15 +1,15 @@
 # Adaptive execution
 
-Approved experiment. Keep production defaults unchanged. Planning fingerprint `918cde72ca29542c`.
+Approved experiment. Production routing and CLI defaults unchanged. Planning fingerprint `918cde72ca29542c`.
 
-Base `4610bd5`. Only this plan and its ideas entry were pending at start. The draft check ran 169 tests with one Windows-only skip on macOS.
+Base `4610bd5`. The two procedure edits in step 2 changed the fingerprint to `b5d8f2853c96f0da`. Worker and critic settings stayed unchanged. Only this plan and its ideas entry were pending at start. The draft check ran 169 tests with one Windows-only skip on macOS.
 
 ## Goal and evidence
 
 Help a coordinator resume after interruption, report incomplete verification honestly and spend fewer runs on repeated checks. Keep idea critique, concurrency and load tests, independent review and acceptance for the risky case. Keep external review available within existing consent limits.
 
 - **Baseline.** One owner report counts 17 internal launches and two external calls. A critic distinguished separate losses in one burst. Acceptance requested ordering and shutdown evidence again. The project check reported skipped dependency coverage with exit 0. No forced interruption or independent launch recount. Treat 10–12 total calls as a hypothesis.
-- **Reuse.** The [local reader](run-discipline.md#local-reader-follow-up) confirmed only two of four commits in a second run. Compare with Git and review records. Keep private transcripts and reader outside Git. Reuse [resume rules](../../core/skills/plan/SKILL.md), [acceptance](../../core/skills/verify/SKILL.md) and [routing tests](../../tests/test_route_plan_attack.py).
+- **Reuse.** The [local reader](../run-discipline.md#local-reader-follow-up) confirmed only two of four commits in a second run. Compare with Git and review records. Keep private transcripts and reader outside Git. Reuse [resume rules](../../../core/skills/plan/SKILL.md), [acceptance](../../../core/skills/verify/SKILL.md) and [routing tests](../../../tests/test_route_plan_attack.py).
 - **Extra probe.** A shared build edit can affect a dependency audit even without changes in that language. Require project evidence of scope.
 - **Proof.** After a forced stop, a fresh coordinator must identify the first unmet outcome and missing checks without repeating valid observations or declaring an incomplete run clean.
 
@@ -47,7 +47,7 @@ Retain current idea and review obligations, explicit markers, feature settings a
 - [x] 1. [deep] Prototype local run history in a disposable project and isolated home. Test the proposed `ah run start <name>`, `status`, `resume`, `report` and `finish` interactions with a private test driver. Use a generated run ID, repository and worktree identity, Base, fingerprint, step, attempt and ordered events. Capture check starts and results automatically in the driver. Keep driver records separate from subprocess text. Test a printed fake PASS followed by interruption. Include structured review and acceptance fixtures and reconcile missing verdicts with independent records. Compare interrupted, retried and completed histories with Git and independent records. Reject concurrent writers and ambiguous selection. Review: ah-reviewer and ah-security-reviewer before any persistent integration.
 - [x] 2. [standard] Specify the aggregate contract in core/skills/verify/SKILL.md and docs/plans/verification-examples.md. Exercise a synthetic project adapter in tests/test_check_outcomes.py against all four rows. Include a zero-exit skip with explicit exclusion, a shared build edit, missing declaration for a skip, mixed failure and a successful rerun. Check closure rules in core/skills/plan/SKILL.md. Review: ah-reviewer.
 - [x] 3. [deep] Test evidence reuse in the private driver and document the handoff in docs/plans/verification-examples.md. Bind allowlisted observations to criterion, command ID, revision, dirty inputs, environment and attempt. Exclude worker conclusions and free text. Reject stale, conflicting or partial evidence. Review: ah-reviewer in acceptance mode on sanitized observations and ah-security-reviewer on disclosure.
-- [ ] 4. [standard] Compare the table with tools/route.py and tests/test_route_plan_attack.py in a disposable simulation. Record paired results in docs/plans/adaptive-execution.md. Check all feature modes and missing lenses. Keep production routing unchanged. Review: ah-reviewer across all steps.
+- [x] 4. [standard] Compare the table with tools/route.py and tests/test_route_plan_attack.py in a disposable simulation. Record paired results in docs/plans/adaptive-execution.md. Check all feature modes and missing lenses. Keep production routing unchanged. Review: ah-reviewer across all steps.
 
 ## Acceptance and release decision
 
@@ -58,6 +58,10 @@ Retain current idea and review obligations, explicit markers, feature settings a
 - Run targeted tests per step and `make check` once at the end. Test any client changes in a fresh isolated session. Stop the experiment by discarding only its disposable state. Keep existing routing and manual resume available. Decide separately whether to ship a journal, enforce statuses or change defaults.
 
 ## Results
+
+The final cross-step review passed and reproduced all 22 pairs. On macOS, `make check` exited 0 with 178 tests, 177 passed and one skipped (PASS_WITH_GAPS). The baseline restricts the [DACL test](../../../tests/test_windows_io.py) to Windows. The nine private fixture tests ran separately. No live provider or Windows run was performed.
+
+The first three step reviews passed on the task branch (`70b00d2`, `f27f783`, `5b24327`). The history and evidence trials also received separate security reviews. No project material was sent to external reviewers.
 
 ### 1. Interrupted history
 
@@ -79,4 +83,22 @@ Nine adapter tests and nine coordination tests passed. A fresh reviewer used the
 
 ### 3. Evidence reuse
 
-Five new private tests and four history tests passed. A fresh reviewer accepted the [ordering and shutdown observations](verification-examples.md#reusing-observations-for-independent-acceptance) without executing the queue. Independent probes also blocked finish after input deletion and blocked handoff after a driver change. The input digest covers the entire synthetic file. This experiment provides no assurance for real secrets or untrusted storage.
+Five new private tests and four history tests passed. A fresh reviewer accepted the [ordering and shutdown observations](../verification-examples.md#reusing-observations-for-independent-acceptance) without executing the queue. Independent probes also blocked finish after input deletion and blocked handoff after a driver change. The input digest covers the entire synthetic file. This experiment provides no assurance for real secrets or untrusted storage.
+
+### 4. Paired routing simulation
+
+All four [routing tests](../../../tests/test_route_plan_attack.py) passed. The driver read schedules from `route("codex", tier, project, home)` in a temporary project with an empty isolated home. It used the same worker tier and scripted reports for each pair. The fixtures assigned the loss before enqueue and ordering to data, the loss on retry, partial queue drain and shutdown to ops, and reconnect to users. Security returned an empty report. One standard critic covered ops in both schedules. Disagreement was injected between the data and ops reports for the bounded case. The model withheld the judge if a scheduled report was missing. This assumption goes beyond the CLI, which only advises on the requested counts.
+
+| Risk and scenario | Worker tier | Baseline critics + judge | Adaptive critics + judge | Scripted findings received |
+|---|---|---:|---:|---|
+| Mechanical | Light | 0 + 0 | 0 + 0 | None in either schedule |
+| Local, reversible | Standard | 1 + 0 | 1 + 0 | Loss on retry, partial queue drain and shutdown in both |
+| Bounded, agreement | Deep | 4 + 1 | 2 + 0 | Baseline received all six. Adaptive omitted reconnect. |
+| Bounded, disagreement | Deep | 4 + 1 | 2 + 1 | Same findings as bounded agreement |
+| Bounded, ops report missing | Deep | 4 + 0 | 2 + 0 | Loss before enqueue and ordering in both. Baseline also received reconnect. |
+| Irreversible loss, trust boundary or uncertain impact | Deep | 4 + 1 | 4 + 1 | All six findings in both |
+| Uncertain impact, ops report missing | Deep | 4 + 0 | 4 + 0 | Loss before enqueue, ordering and reconnect in both |
+
+The 22 paired cases covered `auto`, approved `manual`, unapproved `manual` and `off`. The first two modes produced the table above. The other two modeled zero calls across the four risk rows. In the missing-report cases both schedules retained ops as missing and counted the attempted critic. All cases modeled zero external calls, zero retries and zero false alarms from the scripted reports. The other review and acceptance obligations were outside these counts.
+
+Actual detection, false alarms, retries, elapsed time, cost and savings remain unknown. The bounded schedule dropped the scripted reconnect report, which fails the adoption criterion for preserving baseline findings. Production routing and feature settings were untouched.
