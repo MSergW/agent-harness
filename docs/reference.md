@@ -172,7 +172,11 @@ The default transport uses an installed, authenticated CLI. For API access, set 
 | `review` | Changes against `HEAD` or `--base`, including eligible untracked files. `--files` narrows the diff. |
 | `plan-review` | Plan and optional `--files` attachments. The available lenses are `data,ops,users,security`. |
 
-Both review commands include specialist instructions and active cards, support `--context` attachments and require a Git project. **CLI reviews can inspect a filtered project copy beyond the paths in `--files`**, including untracked files. Use `--transport api` to send only the assembled text. Inspect prompts, diffs and file contents before authorizing a request.
+Both review commands include specialist instructions and active cards, support `--context` attachments and require a Git project. The owner task accompanies the review. Inspect the material before granting permission.
+
+- **Default scope.** Both transports omit the checkout. Without `--files`, `review` includes all eligible changes, even concurrent edits. Paths are literal and a directory selects its descendants. Expect three lines of surrounding context, possible function headers and potentially entire new, rewritten or deleted files. Plan attachments and `--context` supply full text. Add specific callers with `--context` if a reviewer needs them.
+- **CLI tools.** Inline reviews do not need project browsing. A large diff or context may require the provider to read a temporary `change.diff`. For this file, Codex needs a shell, Claude needs Read and agy needs read_file. Confirm tool access before approving that request. The API only accepts assembled text and rejects oversized input. Narrow the request if necessary.
+- **Opt-in checkout.** Earlier CLI reviews supplied a filtered project copy automatically. To restore that visibility obtain separate approval for `--full-project`. It adds eligible tracked and untracked files from the current working tree, even with a limited diff or a different base. This includes other workers’ unfinished edits. The API rejects the flag. The pre-launch summary is informational. Zero additional checkout files still allows diff or plan text and attachments. These limits describe what the harness supplies. They do not isolate an installed provider from the operating system.
 
 For additional path exclusions, merge the relevant fields into the project's `.harness/settings.json`.
 
@@ -185,7 +189,7 @@ For additional path exclusions, merge the relevant fields into the project's `.h
 
 These patterns filter paths. They cannot detect secrets embedded in other files or pasted into a question. Use regular UTF-8 project files for attachments and avoid symlinks and `..` path components.
 
-Protect conversations stored in `~/.agent-harness/ask` or `AH_ASK_DIR`. The directory must be private to your account. `ask --resume ID --brief -` resends saved messages, including inline attachments, using the same provider, transport and model. Large diffs supplied via a temporary file are unavailable on resume.
+Protect conversations stored in `~/.agent-harness/ask` or `AH_ASK_DIR`. The directory must be private to your account. `ask --resume ID --brief -` resends saved messages, including inline attachments, using the same provider, transport and model. A temporary diff and checkout are unavailable on resume, but replies may quote them. Require approval for all saved messages, even from earlier versions. Start a new conversation if the scope narrows. CLI reviews and all CLI resumes pass an allowlist of environment variables. Older sessions do not identify their origin, so this also affects ordinary resumed `ask` conversations. Custom variables available to a first `ask` call may be absent on resume.
 
 ### Five ways to ask for a second opinion
 

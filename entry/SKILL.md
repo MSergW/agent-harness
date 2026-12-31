@@ -41,7 +41,7 @@ For functional acceptance give ah-reviewer the criteria and observations, withou
 
 ## External opinions (on request)
 
-Use `"<AH_ROOT>/bin/ah" review <provider> --task "<goal>" --files <paths>`, `plan-review <provider> PLAN` or `ask <provider> "<question>"` with codex, claude or agy. Reviews include full role memory. CLI review can read a filtered project copy even with --files. For text only use --transport api. See README for attachments, --base, lenses and --resume (resends history).
+Use `"<AH_ROOT>/bin/ah" review <provider> --task "<goal>" --files <paths>`, `plan-review <provider> PLAN` or `ask <provider> "<question>"` with codex, claude or agy. Reviews include full role memory. Review sends all eligible changes (including untracked) unless --files limits the diff. Plan review sends the plan and explicit attachments. Only add CLI --full-project with approval for a filtered checkout including concurrent work. Check [scope and temporary file access](../docs/reference.md#external-requests) before consent. --resume requires approval for all history including replies. Start fresh for narrower scope.
 
 ## Specialist memory CLI
 

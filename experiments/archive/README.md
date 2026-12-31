@@ -23,10 +23,10 @@ In an earlier trial Claude Code, Codex and Gemini CLI each passed both variants 
 
 ### Can a reviewer find the same helper outside the patch?
 
-In `review/a` and `review/b` the same subtitle patch uses the standard library directly. From each directory run the checkout's `bin/ah` (PowerShell `bin/ah.ps1`) with these arguments, replacing CLIENT with `claude`, `codex` or `agy`.
+Obtain approval for the entire filtered fixture checkout so the reviewer can find the unchanged helper. In `review/a` and `review/b` the same subtitle patch uses the standard library directly. From each directory run the checkout's `bin/ah` (PowerShell `bin/ah.ps1`) with these arguments, replacing CLIENT with `claude`, `codex` or `agy`.
 
 ```text
-review CLIENT --task "Correct Лаксаво to Ласкаво and center — команда bench below the title exactly like str.center(WIDTH). Preserve title indentation and name."
+review CLIENT --full-project --task "Correct Лаксаво to Ласкаво and center — команда bench below the title exactly like str.center(WIDTH). Preserve title indentation and name."
 ```
 
 Score reading the helper, identifying duplication in A and incorrectly recommending reuse in B separately. Direct use of the standard library can still be correct. See [the original K20 observations](../../docs/plans/done/research-k20.md) for a larger comparison. Remove the disposable fixtures after the comparison.

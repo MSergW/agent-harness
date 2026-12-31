@@ -140,7 +140,7 @@ The skill should resolve to `$AH_ROOT/entry/SKILL.md` and the shared rules to `$
 | Verify the result | [Verify](core/skills/verify/SKILL.md) combines project checks with independent review by `ah-reviewer`. Use `ah-security-reviewer` for sensitive boundaries. |
 | Finish a task | [Git commit](core/skills/git-commit/SKILL.md) keeps changes focused. [Handoff](core/skills/handoff/SKILL.md) records decisions and outstanding work. |
 
-External `ask`, `review` and `plan-review` requests can share code and incur charges. CLI reviews can read a filtered copy of the project even with `--files`. Check [what gets sent](docs/reference.md#external-requests) before authorizing a request.
+External `ask`, `review` and `plan-review` requests can share code and incur charges. Reviews default to the diff or plan and explicit attachments. Without `--files`, a diff includes all eligible changes, even untracked files. Only use CLI `--full-project` with approval for the additional filtered checkout. Check [what gets sent](docs/reference.md#external-requests) before authorizing a request.
 
 ## Developing Agent Harness
 
