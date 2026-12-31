@@ -56,4 +56,6 @@ Give each step to a fresh worker when available with root, plan, step, files, ru
 
 Have a fresh ah-reviewer check interactions across substantive steps from Base, including committed, staged, unstaged and new files. Reuse an independent review covering the same final change if relevant contracts still match, including after rebase. Reopen only affected steps.
 
-Compare each decision and criterion with evidence via verify §4. When applicable, finish independent acceptance on observations before the one full check. After a fix repeat affected observations and reviews, then run the full check on the final state. Report gaps, use handoff when useful and archive only completed plans.
+Compare each decision and criterion with evidence via verify §4. When applicable, finish independent acceptance on observations before the one full check. After a fix repeat affected observations and reviews, then run the full check on the final state.
+
+Use the aggregate project check result from verify §1. `FAIL` and `BLOCKED` keep the plan open and prevent opening its PR. `PASS_WITH_GAPS` permits closure and PR creation under this check when every gap is disclosed. Review, acceptance and Git rules still apply. Use handoff when useful and archive only completed plans.

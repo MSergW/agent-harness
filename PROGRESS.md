@@ -12,6 +12,8 @@ The shared skill, three specialist profiles and six procedures can run without p
 
 GitHub Actions runs the offline suite on Linux, macOS and Windows. New version tags [publish a release](docs/reference.md#publishing-a-release) after the full matrix passes. Run `make check` locally or `python -X utf8 -B -m unittest discover -s tests` on Windows with Node.js on PATH. Use a temporary home for installation tests. Check actual client discovery in a fresh session before relying on an installed profile.
 
+The [adaptive execution experiment](docs/plans/done/adaptive-execution.md) added [aggregate check outcomes](docs/plans/verification-examples.md#aggregating-project-checks) to verification and plan closure. The journal and evidence trials ran locally with synthetic inputs. Production routing and the installed CLI are unchanged.
+
 ## Next
 
 The [2.6.0 task](docs/plans/done/2.6.0.md) limits CLI review inputs and adds [verification examples](docs/plans/verification-examples.md). Provider launch tests use offline doubles. Live provider compatibility, automatic skill discovery and a full autonomous client run remain unverified. The [local reader](docs/plans/run-discipline.md#local-reader-follow-up) remains experimental.

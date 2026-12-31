@@ -23,3 +23,9 @@ Keep proposals, accepted decisions, finished plans and reproducible experiments 
 External requests require permission for the chosen provider and materials. Project automation preferences do not grant sharing permission. Use local stand-ins in the test suite.
 
 The default review supplies a diff or plan and explicit attachments. A selected diff can omit sensitive unchanged sections that a checkout would expose. Keep CLI checkout access opt-in, filter the environment independently and treat old replies as part of any resumed disclosure.
+
+## Incomplete checks
+
+Keep the command exit and individual observations alongside the [aggregate result](plans/verification-examples.md#aggregating-project-checks). A working branch cannot waive its own required audit. Use the approved project scope and disclose each permitted exclusion. The coordinator applies this rule without changing project exit codes or requiring a new configuration file.
+
+Keep experimental history and evidence local. A simulation can compare planned calls but cannot establish whether a smaller group would find the same defects. Keep the existing review schedule until independent trials measure that trade-off.

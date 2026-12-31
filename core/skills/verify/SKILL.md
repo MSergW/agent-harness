@@ -13,6 +13,21 @@ Run the project's documented check command (`make check`, `pytest`, `npm test`, 
 - Between edits run narrow package/module tests; run the full check once on the finished change after any applicable acceptance pass (§4).
 - Never weaken tests, add skips, refresh snapshots blindly, or lower thresholds to pass.
 
+Record the command, inputs, original exit or interruption, and individual `PASS`, `FAIL` and `NOT CHECKED` observations. Use the project's documented check contract to interpret the exit. An ordinary documented check can pass without extra configuration when it completes successfully and there is no evidence of missing or disputed coverage.
+
+When coverage is incomplete or disputed, establish the required checks, scopes and explicit exclusions from project evidence at the approved baseline. Include shared inputs such as build configuration. An unknown scope or a skip without a supported exclusion leaves coverage open. Apply changes to requirements or exclusions only after independent approval. If the branch relies on its own exemption for a required check, coverage remains open.
+
+Use the first matching row for the aggregate result and retain every observed failure and gap with its reason.
+
+| Condition | Result | Closure and PR eligibility under this check |
+| --- | --- | --- |
+| A check failed, as confirmed by an observation or the documented exit contract. | `FAIL` | No |
+| Required evidence is missing, a required tool is unavailable, applicability is uncertain, or execution is ambiguous. | `BLOCKED` | No |
+| All required checks passed, at least one gap remains, and each gap has an explicit nonblocking reason. | `PASS_WITH_GAPS` | Yes, disclose each gap |
+| All required checks passed with complete evidence and no gaps. | `PASS` | Yes |
+
+A zero exit can accompany a skip. A nonzero exit with unclear meaning leaves execution ambiguous unless another observation confirms a failure. Record each attempt separately. Use the latest attempt for the current result, including after an interruption, and retain superseded attempts in history. See the [synthetic examples](../../../docs/plans/verification-examples.md#aggregating-project-checks).
+
 For a defect fix, record the reproduction conditions, expected result and comparable before/after observations. Reuse an existing red/green check or measurement from [diagnose](../diagnose/SKILL.md) when it matches the reported symptom. Without a matching baseline, record the defect as unreproduced and state what evidence is missing. For non-defect work, check the stated completion criterion.
 
 If test sensitivity is in doubt, remove one relevant behavior in a disposable copy with dummy inputs and run the focused test. Require a failure for the intended reason in that copy and a pass on the intact change. A setup failure or a test that stays green supplies no evidence of sensitivity. Keep probe edits out of the working tree.
