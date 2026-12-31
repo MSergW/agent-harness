@@ -10,7 +10,7 @@ Write project files in the project's established language. Respect read-only/`in
 
 ## 1. Record honest verification state
 
-Note the latest commit (`git rev-parse --short HEAD`), uncommitted files (`git status --short`), and the exact test/check status (reuse the session's last green check if only markdown docs changed since; otherwise state what ran and what is red or unchecked).
+Note the latest commit (`git rev-parse --short HEAD`) and uncommitted files (`git status --short`). For an interruption, use the plan or `PROGRESS.md` to record the step, worker state, files, latest check attempt and result, review round, unresolved example and next action. Link existing results with enough input and scope detail to apply the [reuse rule](../verify/SKILL.md#reuse-current-evidence) on resume. Include incomplete attempts and unchecked requirements.
 
 ## 2. Update project memory files (only those present or needed)
 

@@ -14,7 +14,7 @@ A coordinator must catch partial coverage hidden behind success, reuse only curr
 ## Steps
 
 - [x] 1. [deep] Fix coverage in tests/test_check_outcomes.py, verify and verification examples. Test disputed, partial, missing and full scope, ordinary checks, exclusions, failure precedence and retry. Review with ah-reviewer.
-- [ ] 2. [standard] Align plan, verify, Git and handoff guidance for reuse and closure. Check a current observation and a stale one, plus the small-change path. Fix the historical changelog anchor against the tagged reference. Review with ah-reviewer.
+- [x] 2. [standard] Align plan, verify, Git and handoff guidance for reuse and closure. Check a current observation and a stale one, plus the small-change path. Fix the historical changelog anchor against the tagged reference. Review with ah-reviewer.
 - [ ] 3. [standard] Run fresh Codex and autonomous trials in disposable projects. Exercise a light edit and a concurrent queue case, interruption, post-review edit, skipped and partial checks, a self-exemption, independent acceptance and local PR handoff. Record observed counts, timing and limits here. Review with ah-reviewer.
 - [ ] 4. [standard] Prepare VERSION and CHANGELOG.md for 2.7.0. Rehearse install from v2.6.0, preview, update and rollback offline. Compare links, generated profiles, user settings and hooks. Preview notes, review across steps with ah-reviewer, run make check and the manual matrix on the candidate SHA. Keep any failing candidate open. Publish only the task branch and PR.
 
@@ -25,3 +25,4 @@ Four findings yielded three actions. In step 1 require independent execution evi
 ## Results
 
 1. The original PASS became BLOCKED without independent evidence and with only the source covered. Full coverage passed. A scalar path containing the required filename could also pass by substring. The adapter now rejects that shape. All 15 focused tests and both independent reviews passed. The verify procedure changed the fingerprint to `52b9faf9398d1003`. Routing was unchanged.
+2. The four procedures now share verify's evidence rule. The isolated control ran one initial check, none on unchanged resume and one failing check after a dirty edit. Nine coordination tests and 15 outcome tests passed. Review OK. The historical heading and instructions were present at v2.1.0. Fingerprint `23f78ec10df53082` reflects the procedure edits with unchanged routing.

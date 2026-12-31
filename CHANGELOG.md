@@ -60,7 +60,7 @@ This history covers the public Agent Harness releases. The [earlier template](ht
 - Added native Windows support for Git Bash, Windows PowerShell 5.1 and PowerShell 7. A directory junction lets users install on NTFS without symlink privileges or WSL.
 - Added private Windows storage for conversations and temporary review data, Windows file locks and UTF-8 hook output. The command guard recognizes common PowerShell paths.
 - Added offline CI on Linux, macOS and Windows, including separate shell checks.
-- [Upgrading from 2.0.0](docs/reference.md#upgrading-from-200) covers relinking the skill and refreshing generated profiles and optional hooks.
+- [Upgrading from 2.0.0](https://github.com/MSergW/agent-harness/blob/v2.1.0/docs/reference.md#upgrading-from-200) covers relinking the skill and refreshing generated profiles and optional hooks.
 
 ## [2.0.0](https://github.com/MSergW/agent-harness/releases/tag/v2.0.0) — 2026-12-31
 

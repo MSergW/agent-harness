@@ -40,11 +40,11 @@ Before creating a worktree check `git status --short -- AGENTS.md REVIEW.md CLAU
 
 Record the Agent Harness fingerprint from `"<AH_ROOT>/bin/ah" route` at planning. Compare before each step and on resume. If changed, report it and keep the original release when available, otherwise reconcile affected instructions and checks.
 
-On the agreed branch record Base (starting SHA or unborn), dirty paths and baseline failures once. Keep before-copies of overlapping changes as needed. For an interruption record one line in the plan or PROGRESS.md with step, worker status, files, last check, review round, unresolved example and next action. On resume keep Base, check for active workers, reconcile files, commits and checks and continue at the first unmet outcome. Preserve partial work.
+On the agreed branch record Base (starting SHA or unborn), dirty paths and baseline failures once. Keep before-copies of overlapping changes as needed. On interruption use [handoff §1](../handoff/SKILL.md#1-record-honest-verification-state). On resume keep Base, check for active workers, reconcile files and commits, and [reuse current evidence](../verify/SKILL.md#reuse-current-evidence). Preserve partial work and continue at the first unmet outcome.
 
 Use `"<AH_ROOT>/bin/ah" route <claude|codex|agy> <light|standard|deep>` per step. Keep model names out of plans. In Claude pass model=sonnet for light/standard, opus for deep by default. In Codex verify available models and effort before a fresh spawn. In Antigravity use the selected model if supported. When inheritance is unavoidable disclose it before work. Do not silently upgrade or replace a worker. For a locally executed light edit state the coordinator model and reason. Follow entry's progress reporting.
 
-Do the requested step or run the requested sequence without routine pauses. Run steps in order. Only independent steps with disjoint files that the plan marks [parallel] may overlap. During overlap workers edit only declared files and report other affected docs, the coordinator alone edits shared documents and stages, nobody uses stash, checkout, restore or reset, and baseline probes run in a disposable copy. Tell reviewers which paths belong to other steps. Repeat checks whose inputs changed.
+Do the requested step or run the requested sequence without routine pauses. Run steps in order. Only independent steps with disjoint files that the plan marks [parallel] may overlap. During overlap workers edit only declared files and report other affected docs, the coordinator alone edits shared documents and stages, nobody uses stash, checkout, restore or reset, and baseline probes run in a disposable copy. Tell reviewers which paths belong to other steps.
 
 Give each step to a fresh worker when available with root, plan, step, files, rules and expected evidence. Workers leave edits uncommitted. Disclose local fallback.
 
@@ -54,8 +54,8 @@ Give each step to a fresh worker when available with root, plan, step, files, ru
 
 ## Close the plan
 
-Have a fresh ah-reviewer check interactions across substantive steps from Base, including committed, staged, unstaged and new files. Reuse an independent review covering the same final change if relevant contracts still match, including after rebase. Reopen only affected steps.
+Ensure an independent ah-reviewer review covers interactions across substantive steps from Base, including committed, staged, unstaged and new files. Use a fresh reviewer when [existing review evidence](../verify/SKILL.md#reuse-current-evidence) leaves a gap. Reopen only affected steps.
 
-Compare each decision and criterion with evidence via verify §4. When applicable, finish independent acceptance on observations before the one full check. After a fix repeat affected observations and reviews, then run the full check on the final state.
+Compare each decision and criterion with evidence via verify §4, including applicable independent acceptance. Satisfy the final full check in verify §1.
 
 Use the aggregate project check result from verify §1. `FAIL` and `BLOCKED` keep the plan open and prevent opening its PR. `PASS_WITH_GAPS` permits closure and PR creation under this check when every gap is disclosed. Review, acceptance and Git rules still apply. Use handoff when useful and archive only completed plans.
