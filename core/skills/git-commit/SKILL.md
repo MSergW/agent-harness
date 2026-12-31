@@ -7,9 +7,13 @@ description: Atomic task-owned Git staging and Conventional Commits without AI a
 
 ## 1. Check authority
 
-Check the current branch, project rules, default branch (local remote HEAD or repository settings) and worktree ownership. Before editing on main, master, stage, develop, release or protected branches, the default branch or detached HEAD, use a dedicated task branch. Use `git switch -c <task>` when safe or `git worktree add -b <task> <new-directory> HEAD` for isolation. Preserve existing edits. If ownership or default status is unclear, use a new branch. No direct mainline commits.
+Check the current branch, worktree ownership, project rules and repository default (remote HEAD or repository settings). Exclude main, master, stage, develop and every default, shared, release or protected branch regardless of name. From detached HEAD or any branch you cannot verify as your own task branch, create one before editing. Use `git switch -c task/<slug>` when safe or `git worktree add -b task/<slug> <new-directory> HEAD` for isolation. Preserve existing edits. No direct mainline commits.
 
-On your task branch, optional intermediate commits need passing targeted checks. Review substantive changes before delivery. For an agreed plan step get independent `ah-reviewer` OK on the step before committing it. Respect stricter project approval rules. Commit authority never implies push, PR, merge or deployment.
+When the owner requests implementation, commit and push checked task work without asking. Intermediate commits need passing targeted checks. Agreed plan steps also need independent `ah-reviewer` OK before commit. Review substantive changes before delivery. Honor stricter project rules and owner limits. A commit-only request authorizes no push.
+
+Before pushing, verify the current branch and any existing remote counterpart belong to this task. Confirm a single intended push destination, no mirror or ref remapping, and only checked task commits in the outgoing range against the remote tip (intended base for a new branch). If uncertain, stop and ask. Push one literal same-name branch, e.g. `git push --no-follow-tags origin refs/heads/task/retry:refs/heads/task/retry`. Never use a bare push, force, wildcards, extra refs or tags.
+
+Once the entire plan is implemented and all required checks and reviews pass, verify the PR base and published head. Open a PR without asking unless one already exists for that work. Other commits, pushes and PRs need explicit permission. Get explicit owner approval for each PR approval, auto-merge, merge, shared branch update, tag, release or deployment.
 
 ## 2. Isolate task-owned files
 
