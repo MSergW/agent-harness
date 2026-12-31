@@ -4,7 +4,13 @@
 
 This history covers the public Agent Harness releases. The [earlier template](https://github.com/MSergW/agent-harness-template) has its own version history. Dates use UTC.
 
-## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.3.2...main)
+## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.4.0...main)
+
+## [2.4.0](https://github.com/MSergW/agent-harness/releases/tag/v2.4.0) — 2026-12-31
+
+- **New Git defaults.** When you request implementation, the agent can commit checked work and push its own task branch without asking again. Plan steps also require independent review. The agent can open a pull request once the entire plan is implemented and verified.
+- The [Git procedure](core/skills/git-commit/SKILL.md#1-check-authority) requires a verified destination and one matching branch, without force or tags. PR approval, auto-merge, merges, shared branch updates, tags, releases and deployments still require explicit approval.
+- To keep changes local, ask for local commits only or leave the work uncommitted. Stricter project rules still apply. Updating Agent Harness leaves project instructions and client permissions unchanged.
 
 ## [2.3.2](https://github.com/MSergW/agent-harness/releases/tag/v2.3.2) — 2026-12-31
 
