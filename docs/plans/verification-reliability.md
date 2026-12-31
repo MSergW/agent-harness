@@ -1,0 +1,27 @@
+# Verification reliability for 2.7.0
+
+Approved scope. Base `90f3672`, clean main. Initial procedure fingerprint `b5d8f2853c96f0da`. Previous macOS suite had one Windows DACL exclusion. No public tag, release, merge, paid calls, real client materials, journal CLI or routing change. Roll back candidate edits on the task branch if required. Trials use disposable Git repositories and homes.
+
+## Goal and evidence
+
+A coordinator must catch partial coverage hidden behind success, reuse only current evidence, and demonstrate the path to a PR. Prepare a release candidate and test upgrading from the last published version.
+
+- The idea review found a false pass. On the baseline a zero exit with tests and audit PASS, changes to Makefile and src/app.py and a branch exemption for Makefile returned PASS. The synthetic adapter short-circuits on PASS. It cannot represent actual coverage.
+- Require evidence when disputed. An exclusion proposal alone need not mean a file was omitted. Check both actual omission and complete coverage against the approved scope.
+- Reuse the synthetic adapter, verification examples, update fixtures and installed entry. Keep ordinary documented checks simple. Do not copy raw reports or private prototypes into Git.
+- Prove blocked and permitted outcomes in a fresh session. Measure repeated actions and missed cases separately from modeled savings. A local PR substitute proves only the local handoff.
+
+## Steps
+
+- [x] 1. [deep] Fix coverage in tests/test_check_outcomes.py, verify and verification examples. Test disputed, partial, missing and full scope, ordinary checks, exclusions, failure precedence and retry. Review with ah-reviewer.
+- [ ] 2. [standard] Align plan, verify, Git and handoff guidance for reuse and closure. Check a current observation and a stale one, plus the small-change path. Fix the historical changelog anchor against the tagged reference. Review with ah-reviewer.
+- [ ] 3. [standard] Run fresh Codex and autonomous trials in disposable projects. Exercise a light edit and a concurrent queue case, interruption, post-review edit, skipped and partial checks, a self-exemption, independent acceptance and local PR handoff. Record observed counts, timing and limits here. Review with ah-reviewer.
+- [ ] 4. [standard] Prepare VERSION and CHANGELOG.md for 2.7.0. Rehearse install from v2.6.0, preview, update and rollback offline. Compare links, generated profiles, user settings and hooks. Preview notes, review across steps with ah-reviewer, run make check and the manual matrix on the candidate SHA. Keep any failing candidate open. Publish only the task branch and PR.
+
+## Review decisions
+
+Four findings yielded three actions. In step 1 require independent execution evidence for a disputed reporter, even if it prints every path. Preserve the reason for each uncovered path. Distinguish an explicit per-file README exclusion from a whole-change docs-only exemption. In step 4 push the reviewed branch before dispatch and match the successful matrix SHA to the PR head. The candidate commit records local verification. Report the linked CI result on the PR to avoid invalidating the tested SHA.
+
+## Results
+
+1. The original PASS became BLOCKED without independent evidence and with only the source covered. Full coverage passed. A scalar path containing the required filename could also pass by substring. The adapter now rejects that shape. All 15 focused tests and both independent reviews passed. The verify procedure changed the fingerprint to `52b9faf9398d1003`. Routing was unchanged.

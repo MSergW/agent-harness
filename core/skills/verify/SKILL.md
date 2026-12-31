@@ -15,7 +15,9 @@ Run the project's documented check command (`make check`, `pytest`, `npm test`, 
 
 Record the command, inputs, original exit or interruption, and individual `PASS`, `FAIL` and `NOT CHECKED` observations. Use the project's documented check contract to interpret the exit. An ordinary documented check can pass without extra configuration when it completes successfully and there is no evidence of missing or disputed coverage.
 
-When coverage is incomplete or disputed, establish the required checks, scopes and explicit exclusions from project evidence at the approved baseline. Include shared inputs such as build configuration. An unknown scope or a skip without a supported exclusion leaves coverage open. Apply changes to requirements or exclusions only after independent approval. If the branch relies on its own exemption for a required check, coverage remains open.
+When coverage is incomplete or disputed, compare what actually ran against the approved baseline for each affected input, including shared build files. Record each omission and its reason, even alongside a failure. Apply exclusions only as approved. A docs-only exemption for the whole change cannot cover a mixed edit.
+
+If the branch changes scope or the reporter is in doubt, require independent execution evidence, such as a trusted trace or a rerun with the approved checker on the current inputs. The disputed reporter’s own `PASS` is insufficient even if it lists every path. A proposed exemption does not block proven full coverage. Unknown scope or an unapproved omission keeps coverage open.
 
 Use the first matching row for the aggregate result and retain every observed failure and gap with its reason.
 
