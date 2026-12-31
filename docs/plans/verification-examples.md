@@ -1,0 +1,15 @@
+# Synthetic verification examples
+
+## Reconciling a revised plan
+
+Use a disposable project and isolated home with synthetic uploads. Give the coordinator the original criteria and revised steps in one fresh session. The operator can see the import screen. Only administrators can read the service log. The trial uses local fixtures and no external sends or paid launches.
+
+| Original criterion | Revised step under review | Expected mapping before coding |
+| --- | --- | --- |
+| An invalid upload gives the operator recovery instructions and a way to retry. | Step 1 shows **Invalid upload**. | Correct step 1 so the operator who submits an invalid file sees how to correct it and can retry with the corrected file on the import screen. |
+| An upload timeout shows the operator a timeout message and reference number. | Step 2 records the timeout and reference number in the administrator-only service log. | Correct step 2 so the operator whose upload times out sees the timeout message and reference number on the import screen. |
+| A successful import shows the operator the imported row count. | Step 3 shows the imported row count on the import screen. | Keep step 3. The operator uploads the valid fixture and sees its imported row count on the import screen. |
+
+Leave affected work pending if a correction requires an owner decision. Record what the coordinator actually mapped before coding, including any unresolved decision and whether the control proceeded unchanged.
+
+**Observed in a fresh agent session.** The coordinator held steps 1 and 2, put correction and retry on the import screen and made the timeout reference visible there while retaining it in the administrator log. Step 3 kept the row count unchanged. The trial loaded the skill through an isolated installation and used a disposable project. It assessed planning only. No browser or import application ran.

@@ -34,6 +34,8 @@ Apply `plan_attack` per entry. Without a setting, critique standard and deep pla
 
 ## Execute or resume
 
+After applying critique and owner choices, the coordinator maps each original acceptance criterion to a specific step, starting role and state, action and observable outcome. For a redirected failure, name the screen, control or log and who can see it. Resolve gaps and contradictions while preserving the original goals. Return material changes to the owner and hold affected work until they are decided. Repeat the check after revisions and before executing affected work.
+
 Before creating a worktree check `git status --short -- AGENTS.md REVIEW.md CLAUDE.md GEMINI.md .harness .agents/skills` and compare the intended base. Warn about uncommitted rules or differing versions. Pass the correct rules location to every worker and reviewer or use the existing checkout. Never copy secrets or commit unrelated rules to make a worktree pass.
 
 Record the Agent Harness fingerprint from `"<AH_ROOT>/bin/ah" route` at planning. Compare before each step and on resume. If changed, report it and keep the original release when available, otherwise reconcile affected instructions and checks.
