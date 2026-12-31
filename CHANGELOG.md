@@ -6,6 +6,11 @@ This history covers the public Agent Harness releases. The [earlier template](ht
 
 ## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.4.0...main)
 
+- UI checks record the applicable cards and probes before the first browser action.
+- Plans can mark independent steps with disjoint files as `[parallel]`. The coordinator edits shared documents and stages files.
+- Consent to a second opinion can cover a whole plan. It names the provider, material, transport, charges and attempt limit. Stricter project rules still apply.
+- Workers search documents for the behavior they change and report which ones they checked.
+
 ## [2.4.0](https://github.com/MSergW/agent-harness/releases/tag/v2.4.0) — 2026-12-31
 
 - **New Git defaults.** When you request implementation, the agent can commit checked work and push its own task branch without asking again. Plan steps also require independent review. The agent can open a pull request once the entire plan is implemented and verified.

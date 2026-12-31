@@ -20,12 +20,17 @@ The owner accepted these choices before implementation.
 ## Steps
 
 - [ ] 1. [standard] Local transcript reader with synthetic tests. Print only roles, models, times, verdicts, card IDs, check names with outcomes and commit SHAs. Report unknown outcomes as not established. Review: ah-reviewer.
-- [ ] 2. [light] verify §3. Record card IDs and probes before the first navigation or interaction with the tested UI. Review: ah-reviewer.
-- [ ] 3. [light] plan, Execute or resume. Define when steps may overlap and who edits shared files. Review: ah-reviewer.
-- [ ] 4. [light] plan, verify §2 and entry. Include consent in the one decision round and reuse the recorded answer, including a refusal. Review: ah-reviewer.
-- [ ] 5. [light] plan, Execute item 1. Search documents by the changed behavior and names. Separate documents made false by the step from older drift. Review: ah-reviewer.
+  **Open after three blocked reviews.** The last counterexamples: a card load and a browser call in one client message were reported as "cards first", and a refused agent launch was counted as a started agent. Both are fixed with tests in the local copy. The owner decides whether another review is worthwhile.
+- [x] 2. [light] verify §3. Record card IDs and probes before the first navigation or interaction with the tested UI. Review: ah-reviewer.
+- [x] 3. [light] plan, Execute or resume. Define when steps may overlap and who edits shared files. Review: ah-reviewer.
+- [x] 4. [light] plan, verify §2 and entry. Include consent in the one decision round and reuse the recorded answer, including a refusal. Review: ah-reviewer.
+- [x] 5. [light] plan, Execute item 1. Search documents by the changed behavior and names. Separate documents made false by the step from older drift. Review: ah-reviewer.
 
 A trial with a fresh client session needs separate approval because it runs about 20 agents. Until then the effect of steps 2–5 on a live client is NOT CHECKED.
+
+## Status
+
+Steps 2–5 passed independent review in the second round. The third round confirmed the final wording. The first round found two problems in step 4. A recorded consent ignored the transport, and a plan file could be read as permission. Consent now covers only the agreed terms and a new session confirms it once. The procedures grew by 1,194 bytes.
 
 ## Acceptance
 
