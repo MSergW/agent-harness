@@ -22,7 +22,7 @@ Note the latest commit (`git rev-parse --short HEAD`), uncommitted files (`git s
    *(Archive older completed items beyond the latest 5 into `docs/progress/<YYYY>-W<WW>.md` if the repo uses weekly archives.)*
 2. **Active plan in `docs/plans/`:** tick `[x]` completed steps with 1–2 lines of evidence (commit SHA + check/review verdict). Move fully completed plans to `docs/plans/done/` when all steps and acceptance checks are done.
 3. **`docs/decisions.md`:** record non-obvious architectural/product decisions made by the owner in this session (and explicit owner rejections as `## YYYY-MM-DD — Rejected: <topic>` so future sessions don't re-propose them).
-4. **`docs/plans/tech-debt.md`:** add one-line entries for deferred `[note]` review items, pre-existing defects, or deliberate shortcuts.
+4. **`docs/plans/tech-debt.md`:** add one-line entries for deferred `[note]` review items, pre-existing defects, or deliberate shortcuts. For defect debt, record or link to the reproduction conditions, expected result and comparable before/after observations when available. Mark unreproduced defects as open and state what evidence is missing. Use [verify](../verify/SKILL.md) to check a claimed fix or the stated completion criterion for non-defect work.
 5. **`docs/plans/review-misses.md`:** if the owner caught a bug after `ah-reviewer` said `OK`, record what slipped through and why. If it generalizes into a reusable cross-project lesson (no project names, paths, or secrets, `<= 2048` bytes), check for duplicates via `"<AH_ROOT>/bin/ah" memory search`, then show the draft card to the owner for `specialists/<role>/memory/lessons/<slug>.md` before saving.
 
 ## 3. Final reply (3–5 lines)

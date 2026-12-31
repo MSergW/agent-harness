@@ -6,6 +6,10 @@ This history covers the public Agent Harness releases. The [earlier template](ht
 
 ## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.5.0...main)
 
+- CLI `review` and `plan-review` now omit the project copy by default. Supply specific context with `--context` or obtain separate approval for CLI `--full-project`. All CLI resumes now use the review environment allowlist, including older sessions. Check [what gets sent](docs/reference.md#external-requests), especially when reviewing all changes or resuming an old conversation.
+- After critique, the coordinator checks each original acceptance criterion against a concrete step before work starts, including who can see a failure. See the [import example](docs/plans/verification-examples.md).
+- Reviewers check uncertain test coverage in a disposable copy. Closing a defect requires comparable observations before and after the change.
+
 ## [2.5.0](https://github.com/MSergW/agent-harness/releases/tag/v2.5.0) — 2026-12-31
 
 - **One consent for a second opinion.** When `second_opinion` is enabled and may apply, the agent asks once in the [plan decision round](core/skills/plan/SKILL.md#challenge-assumptions). A new session confirms the approval once. The question names the provider, steps, material, transport, charges and attempt limit. Anything outside those terms needs new consent. A refusal holds for the whole plan. Project rules that require consent per run still apply.

@@ -109,16 +109,17 @@ else:
     def test_cli_error_with_verdict_keeps_resumed_history_private(self):
         fake = self.root / "agy"
         fake_provider(fake, '''#!/usr/bin/env python3
-import json, os
-print(json.dumps({"status": os.environ["TEST_STATUS"], "response": os.environ["TEST_RESPONSE"]}))
+from pathlib import Path
+print(Path(__file__).with_suffix(".json").read_text())
 ''')
-        self.env.update(TEST_STATUS="SUCCESS", TEST_RESPONSE="VERDICT: BLOCK")
+        payload = fake.with_suffix(".json")
+        payload.write_text(json.dumps({"status": "SUCCESS", "response": "VERDICT: BLOCK"}))
         first = self.run_ah("agy", "review")
         self.assertEqual(first.stdout.strip(), "VERDICT: BLOCK")
         sid = re.search(r"--resume (\w+)", first.stderr)[1]
         session = self.store / (sid + ".json")
         saved = session.read_bytes()
-        self.env.update(TEST_STATUS="ERROR", TEST_RESPONSE="VERDICT: OK private-marker")
+        payload.write_text(json.dumps({"status": "ERROR", "response": "VERDICT: OK private-marker"}))
         result = self.run_ah("--resume", sid, "continue", ok=False)
         self.assertNotIn("private-marker", result.stdout + result.stderr)
         self.assertIn("agy CLI reported failure", result.stderr)
@@ -134,7 +135,7 @@ print(json.dumps({"status": os.environ["TEST_STATUS"], "response": os.environ["T
             with self.subTest(provider=provider, payload=payload), patch.object(
                 ask.subprocess, "run", return_value=proc
             ), patch.object(ask, "windows_provider", return_value=[provider]), self.assertRaises(ValueError):
-                ask.cli(provider, None, [{"content": "review"}], 5, snapshot=Path.mkdir)
+                ask.cli(provider, None, [{"content": "review"}], 5, prepare_review=lambda folder: (True, False))
 
     def test_refuse_private_or_binary_files(self):
         (self.root / ".env").write_text("not-for-upload")

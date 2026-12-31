@@ -21,3 +21,5 @@ Keep proposals, accepted decisions, finished plans and reproducible experiments 
 ## Explicit external sharing
 
 External requests require permission for the chosen provider and materials. Project automation preferences do not grant sharing permission. Use local stand-ins in the test suite.
+
+The default review supplies a diff or plan and explicit attachments. A selected diff can omit sensitive unchanged sections that a checkout would expose. Keep CLI checkout access opt-in, filter the environment independently and treat old replies as part of any resumed disclosure.
