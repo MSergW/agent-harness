@@ -14,6 +14,8 @@ GitHub Actions runs the offline suite on Linux, macOS and Windows. New version t
 
 ## Next
 
+The [2.6.0 task](docs/plans/done/2.6.0.md) limits CLI review inputs and adds [verification examples](docs/plans/verification-examples.md). Provider launch tests use offline doubles. Live provider compatibility, automatic skill discovery and a full autonomous client run remain unverified. The [local reader](docs/plans/run-discipline.md#local-reader-follow-up) remains experimental.
+
 The [Windows CI trials](docs/plans/done/ci-2.3.2.md#step-3-results) measured a median of 146 seconds with two workers versus 228 seconds with sequential discovery. Windows now uses two workers. See the [CI reference](docs/reference.md#continuous-integration) for timing thresholds and serial diagnostics.
 
 See [ideas](docs/plans/ideas.md), [decisions](docs/decisions.md) and the [research notes](docs/plans/done/research-k20.md). Ideas are proposals, not active assignments.

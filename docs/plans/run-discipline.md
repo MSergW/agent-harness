@@ -20,7 +20,7 @@ The owner accepted these choices before implementation.
 ## Steps
 
 - [ ] 1. [standard] Local transcript reader with synthetic tests. Print only roles, models, times, verdicts, card IDs, check names with outcomes and commit SHAs. Report unknown outcomes as not established. Review: ah-reviewer.
-  **Open after three blocked reviews.** The last counterexamples: a card load and a browser call in one client message were reported as "cards first", and a refused agent launch was counted as a started agent. Both are fixed with tests in the local copy. The owner decides whether another review is worthwhile.
+  **Open for completeness.** The owner approved another local review. See the [follow-up](#local-reader-follow-up) for evidence and remaining limits.
 - [x] 2. [light] verify §3. Record card IDs and probes before the first navigation or interaction with the tested UI. Review: ah-reviewer.
 - [x] 3. [light] plan, Execute or resume. Define when steps may overlap and who edits shared files. Review: ah-reviewer.
 - [x] 4. [light] plan, verify §2 and entry. Include consent in the one decision round and reuse the recorded answer, including a refusal. Review: ah-reviewer.
@@ -38,3 +38,9 @@ Steps 2–5 passed independent review in the second round. The third round confi
 2. Damaged or incomplete input yields "not established" instead of zero or a pass.
 3. The changed rules agree with each other and with the remaining procedures.
 4. `make check` passes and the size limit holds.
+
+## Local reader follow-up
+
+The [2.6.0 experiment](done/2.6.0.md) kept the reader private. Its 23 synthetic tests passed. The reader now uses an inclusive UTC cutoff, separates earlier review rounds from a final verdict and ignores request replays. A check started at 10:01 with a result at 10:09 has an unknown outcome at 10:02. Conflicting results and incomplete rounds remain unknown in either input order.
+
+The original run matched independent launch counts, verdicts and commit order. A second run matched the launch count and all three blocking rounds. Two of four commits had structured identifiers and matched Git in order. The other two were marked unconfirmed. Some reports lacked a unique explicit verdict. A client log alone cannot prove full coverage. Keep the experiment outside the CLI and compare with Git and the review records before relying on its results.
