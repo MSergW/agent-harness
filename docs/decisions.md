@@ -26,6 +26,8 @@ The default review supplies a diff or plan and explicit attachments. A selected 
 
 ## Incomplete checks
 
-Keep the command exit and individual observations alongside the [aggregate result](plans/verification-examples.md#aggregating-project-checks). A working branch cannot waive its own required audit. Use the approved project scope and disclose each permitted exclusion. The coordinator applies this rule without changing project exit codes or requiring a new configuration file.
+Keep the command exit and individual observations alongside the [aggregate result](plans/verification-examples.md#aggregating-project-checks). A working branch cannot waive its own required audit. Use the approved project scope and disclose each permitted exclusion. When the branch changes scope or the reporter is disputed, compare independently observed execution with each required input. A complete list printed by the disputed reporter alone cannot establish coverage. The coordinator applies this rule without changing project exit codes or requiring a new configuration file.
+
+Use the [same evidence rule](../core/skills/verify/SKILL.md#reuse-current-evidence) for resume, acceptance and PR creation. A fresh session can reuse observations for unchanged inputs. A dirty edit or a newer interrupted attempt can invalidate them even at the same commit.
 
 Keep experimental history and evidence local. A simulation can compare planned calls but cannot establish whether a smaller group would find the same defects. Keep the existing review schedule until independent trials measure that trade-off.

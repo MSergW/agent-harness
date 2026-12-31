@@ -16,7 +16,7 @@ A coordinator must catch partial coverage hidden behind success, reuse only curr
 - [x] 1. [deep] Fix coverage in tests/test_check_outcomes.py, verify and verification examples. Test disputed, partial, missing and full scope, ordinary checks, exclusions, failure precedence and retry. Review with ah-reviewer.
 - [x] 2. [standard] Align plan, verify, Git and handoff guidance for reuse and closure. Check a current observation and a stale one, plus the small-change path. Fix the historical changelog anchor against the tagged reference. Review with ah-reviewer.
 - [x] 3. [standard] Run fresh Codex and autonomous trials in disposable projects. Exercise a light edit and a concurrent queue case, interruption, post-review edit, skipped and partial checks, a self-exemption, independent acceptance and local PR handoff. Record observed counts, timing and limits here. Review with ah-reviewer.
-- [ ] 4. [standard] Prepare VERSION and CHANGELOG.md for 2.7.0. Rehearse install from v2.6.0, preview, update and rollback offline. Compare links, generated profiles, user settings and hooks. Preview notes, review across steps with ah-reviewer, run make check and the manual matrix on the candidate SHA. Keep any failing candidate open. Publish only the task branch and PR.
+- [x] 4. [standard] Prepare VERSION and CHANGELOG.md for 2.7.0. Rehearse install from v2.6.0, preview, update and rollback offline. Compare links, generated profiles, user settings and hooks. Preview notes, review across steps with ah-reviewer and run make check. Apply the separate publication gate below.
 
 ## Review decisions
 
@@ -42,3 +42,13 @@ For the end-to-end trial, create a local Git project and bare origin. Combine a 
 Elapsed time from fixture readiness to handoff was 191 seconds including coordination. Four specialist or worker sessions took six turns (two workers, two review rounds and two acceptance turns). No external providers. This single controlled session boundary does not measure typical overhead, arbitrary crash recovery or a hosted PR service.
 
 Review OK. The reviewer independently checked the six decisions, elapsed time, local request and tip, and reproduced the final check and queue trace. Discovery responses, turn counts, reuse decisions and the precise stall timing were observed during coordination without a separate transcript audit.
+
+### 4. Release candidate
+
+Step commits `e075e76`, `06b9c81` and `3c39224` passed independent review. The integrated reviewer repeated the false-pass and skill discovery controls. Setting VERSION to 2.7.0 changed the fingerprint to `5dcc9aa999195e1d`. No route change. Twenty focused release tests passed. The notes preview resolved three version-pinned links and anchors. On macOS, `make check` exited 0 with 183 passed and one Windows-only DACL skip out of 184 (PASS_WITH_GAPS).
+
+Build the offline bootstrap from v2.6.0 (`4610bd5`). As in the [bootstrap fixture](../../../tests/test_bootstrap.py), redirect only the release URL in disposable sources to a local Git origin. Install all three clients, preview the pinned update, apply 2.7.0, then pin back to 2.6.0. The preview preserved the checkout and recorded state. Three skill links kept their identity, nine profiles matched their source instructions and retained permissions, and four user settings and three hook files stayed unchanged. Startup and guard commands ran with synthetic inputs. Rollback restored the original verification procedure and all nine profile files byte for byte. Native hook dispatch and live latest-version lookup were outside this test.
+
+## Publication gate
+
+Push only the reviewed task branch. Require the manual Test workflow on the exact candidate SHA before opening the PR. Record its link and results on the PR so recording evidence does not change the tested commit. A later merge or tag at a different SHA requires verification of that revision. No release authorization is implied.

@@ -4,9 +4,13 @@
 
 This history covers the public Agent Harness releases. The [earlier template](https://github.com/MSergW/agent-harness-template) has its own version history. Dates use UTC.
 
-## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.6.0...main)
+## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.7.0...main)
+
+## [2.7.0](https://github.com/MSergW/agent-harness/releases/tag/v2.7.0) — 2026-12-31
 
 - [Project check results](docs/plans/verification-examples.md#aggregating-project-checks) now distinguish complete success from disclosed exclusions. A missing required check blocks plan closure and PR creation even when the command exits successfully.
+- When a branch changes check scope or the reporter is in doubt, [verification](core/skills/verify/SKILL.md#1-project-automated-check-layers-12) requires independent execution evidence for the approved scope. Each uncovered path keeps its reason.
+- [Reuse completed checks and independent reviews](core/skills/verify/SKILL.md#reuse-current-evidence) when their evidence still matches the current inputs and criteria. Recheck missing, incomplete or stale evidence and account for interrupted retries.
 
 ## [2.6.0](https://github.com/MSergW/agent-harness/releases/tag/v2.6.0) — 2026-12-31
 
