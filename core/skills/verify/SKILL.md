@@ -19,7 +19,7 @@ Use a fresh `ah-reviewer` for substantive code changes. Skip routine review for 
 - Give the goal, changed paths or commit range and unrelated edits to ignore. Leave out the worker's conclusions.
 - For auth, permissions, secrets, crypto or untrusted parsing also use `ah-security-reviewer`. If unavailable load `"<AH_ROOT>/bin/ah" cards security-reviewer "<English terms>"` and disclose the gap.
 - Fix concrete blockers, check sibling paths and the working case, then recheck the fix (max three rounds). Reconsider repeated failures. Record notes and pre-existing issues in docs/plans/tech-debt.md without restarting review. Record confirmed CARD_HIT once via `"<AH_ROOT>/bin/ah" hit <role> <card_id>`.
-- Apply `second_opinion` per entry for deep changes or risks to data, access, money or concurrency, or on request. Use the agreed provider, material and attempt limit. Obtain any missing sharing consent. Normally after native OK, send the same stable revision without prior findings or verdicts. Set --base for committed steps. Check findings locally against that revision and disclose coverage gaps.
+- Apply `second_opinion` per entry for deep changes or risks to data, access, money or concurrency, or on request. Use the agreed provider, material and attempt limit. Obtain any missing sharing consent, including anything outside agreed terms. After a refusal or no answer note "not sent" once and do not ask again for this plan. Normally after native OK, send the same stable revision without prior findings or verdicts. Set --base for committed steps. Check findings locally against that revision and disclose coverage gaps.
 
 For changed public behavior apply `docs_sync` to check relevant documentation against the diff. List unrelated drift separately.
 
@@ -34,6 +34,8 @@ Use the matching project checklist in `.harness/specialists/` (ui-verifier.md, u
    "<AH_ROOT>/bin/ah" cards ui-reviewer --tags ui-verify --limit 0 --compact
    ```
    For a sweep or audit replace everything after ui-reviewer with `--tags ui-sweep --limit 0 --compact` or `--tags ui-audit --limit 0 --compact`.
+
+   Before the first navigation or interaction with the tested UI, the coordinator records the applicable card IDs and a probe for each in the plan step or verification report. A probe without observation is `NOT CHECKED`.
 
    When delegating to a project browser role such as admin-verifier, pass the applicable card IDs and concrete probes in its brief before launch. Ask for the observed outcome of each probe. A text trace with state, actions and probe results is sufficient if the client cannot save screenshots. Report that limitation.
 

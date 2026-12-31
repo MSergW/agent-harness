@@ -25,7 +25,7 @@ Open only the procedure needed for the current task (plus project `.harness/skil
 
 ## Coordination
 
-For planning and verification use `"<AH_ROOT>/bin/ah" route CLIENT TIER` at the project root (or read the settings directly). Apply `.harness/features.toml` for idea_attack, plan_attack, outside (external plan-review), second_opinion, acceptance and docs_sync. Explicit requests win. **auto** runs when applicable after announcing count and model, **manual** proposes the cost and waits for agreement, **off** skips unless asked. Never infer external sharing or paid-run approval from a setting. Follow local restrictions, including .harness/review.json. Without a setting use the skill defaults.
+For planning and verification use `"<AH_ROOT>/bin/ah" route CLIENT TIER` at the project root (or read the settings directly). Apply `.harness/features.toml` for idea_attack, plan_attack, outside (external plan-review), second_opinion, acceptance and docs_sync. Explicit requests win. **auto** runs when applicable after announcing count and model, **manual** proposes the cost and waits for agreement, **off** skips unless asked. Never infer external sharing or paid-run approval from a setting. One consent can cover a whole plan unless project rules require it per run. Follow local restrictions, including .harness/review.json. Without a setting use the skill defaults.
 
 Before each delegation show one short line with step, purpose, role, requested model/effort and count. Report result, actual model if confirmed, or label it inherited/unverified. Include any fallback. Use the native tool directly, passing the selected worker model when supported and available. Respect client override restrictions. Keep a fixed specialist profile separate from worker routing.
 
