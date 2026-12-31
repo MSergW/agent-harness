@@ -22,6 +22,7 @@ from urllib.request import url2pathname
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from executables import git_command
+from language import read_language
 from links import redirected
 
 CLIENTS = ("antigravity", "claude", "codex")
@@ -365,27 +366,6 @@ def check_command(cmd, safe_suffixes, depth=0):
     return None
 
 
-def read_language_summary():
-    path = Path(os.environ.get("AGENT_LANGUAGE_FILE") or (Path.home() / ".config" / "agent-harness" / "language"))
-    if not path.is_file():
-        return None
-    vals = {}
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        k, v = line.split("=", 1)
-        vals[k.strip()] = v.split("#", 1)[0].strip()
-    if not vals.get("reply"):
-        return None
-    parts = [f"reply={vals['reply']}"]
-    if vals.get("notes"):
-        parts.append(f"notes={vals['notes']}")
-    if vals.get("steps"):
-        parts.append(f"steps={vals['steps']}")
-    return ", ".join(parts)
-
-
 def read_progress_slice(root, max_chars=2400):
     prog = root / "PROGRESS.md"
     if not prog.is_file() or redirected(prog):
@@ -429,9 +409,9 @@ def build_session_start(root):
         more = f"\n  ... (+{len(s_lines) - 8} more)" if len(s_lines) > 8 else ""
         lines.append(f"Uncommitted ({len(s_lines)} files — treat pre-existing edits as owner's):\n{shown}{more}")
 
-    lang = read_language_summary()
+    lang = read_language()
     if lang:
-        lines.append(f"Language (~/.config/agent-harness/language): {lang}")
+        lines.append("Language: " + ", ".join(f"{key}={value}" for key, value in lang.items()))
 
     prog = read_progress_slice(root)
     if prog:

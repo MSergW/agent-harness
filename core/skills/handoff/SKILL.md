@@ -27,4 +27,4 @@ Note the latest commit (`git rev-parse --short HEAD`), uncommitted files (`git s
 
 ## 3. Final reply (3–5 lines)
 
-Report in the owner's language: what was done, exact verification/git status, and the immediate next step. Apply git-commit §1 to handoff changes.
+Use the configured reply language to report what was done, exact verification/git status, and the immediate next step. Apply git-commit §1 to handoff changes.

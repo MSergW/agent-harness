@@ -1,6 +1,8 @@
-# Agent Harness 2.1.0
+# Agent Harness 2.2.0
 
 ## Current state
+
+Use [the language guide](docs/language.md) to check preferences with or without hooks. Browse [specialists](specialists/README.md), [memory](docs/specialist-memory.md) and [procedures](core/skills/README.md).
 
 The shared skill, three specialist profiles and six procedures can run without project hooks. The optional CLI provides local memory search and external review tools.
 

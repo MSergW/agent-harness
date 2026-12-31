@@ -20,3 +20,7 @@ $note = "two words & " + [char]0x0416
 if ($LASTEXITCODE) { throw 'Hit failed' }
 $row = Get-Content -Encoding UTF8 "$env:HARNESS_MEMORY_DIR/memory-hits.jsonl" | ConvertFrom-Json
 if ($row.note -cne $note) { throw 'Argument changed' }
+$env:AGENT_LANGUAGE_FILE = Join-Path $root 'language settings'
+Set-Content -Path $env:AGENT_LANGUAGE_FILE -Value 'steps=en' -Encoding UTF8
+$prefs = & $ah language | ConvertFrom-Json
+if ($LASTEXITCODE -or $prefs.steps -ne 'en' -or $prefs.reply) { throw 'Partial language settings failed' }

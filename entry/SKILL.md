@@ -10,6 +10,8 @@ Use `"<AH_ROOT>/bin/ah"` from this checkout for every CLI call. Replace `<AH_ROO
 In PowerShell replace every `"<AH_ROOT>/bin/ah"` prefix below with `& "<AH_ROOT>/bin/ah.ps1"`. If script policy prevents launching it, use `python.exe -I -B -X utf8 "<AH_ROOT>/bin/ah.py"`. In Git Bash use the Bash examples with forward slashes.
 First read `../core/AGENTS.md` (relative to this `SKILL.md`) and the target project's own `AGENTS.md` / `REVIEW.md` if present.
 
+Before your first update, apply the language rules in `../core/AGENTS.md` §2. Use `"<AH_ROOT>/bin/ah" language` when the hook supplied no preferences or the user requests a refresh.
+
 ## Core procedures (`../core/skills/`)
 
 Open only the procedure needed for the current task (plus project `.harness/skills/<name>.md` when present):

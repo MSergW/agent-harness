@@ -4,7 +4,12 @@
 
 This history covers the public Agent Harness releases. The [earlier template](https://github.com/MSergW/agent-harness-template) has its own version history. Dates use UTC.
 
-## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.1.0...main)
+## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.2.0...main)
+
+## [2.2.0](https://github.com/MSergW/agent-harness/releases/tag/v2.2.0) — 2026-12-31
+
+- Configure replies, progress updates and delegated tasks independently. SessionStart now preserves partial preferences even when `reply` is absent. Inspect them without hooks using [`ah language`](docs/language.md).
+- Browse the [specialist catalogue](specialists/README.md), [memory guide](docs/specialist-memory.md) and [six procedures](core/skills/README.md).
 
 - CI replaces superseded branch runs, skips duplicate tag pushes and requests one retry when GitHub confirms it could not assign a runner. Both READMEs show the status of the latest push to main.
 - Added a worked example, project history and [acknowledgements](CREDITS.md).

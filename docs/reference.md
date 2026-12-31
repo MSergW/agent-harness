@@ -5,7 +5,7 @@
 Run project commands from the root of the project you want to inspect. Set `AH` to the launcher in your checkout. The installer leaves your shell's `PATH` unchanged.
 
 ```bash
-AH="$HOME/.local/share/agent-harness/2.1.0/bin/ah"
+AH="$HOME/.local/share/agent-harness/2.2.0/bin/ah"
 "$AH" --version
 "$AH" --help
 ```
@@ -15,7 +15,7 @@ AH="$HOME/.local/share/agent-harness/2.1.0/bin/ah"
 Use a local NTFS checkout with Git for Windows and CPython 3.13+ on PATH. Open a fresh terminal after installation. Git Bash uses the Bash examples. In PowerShell replace `"$AH"` with `& $AH` after setting the launcher path.
 
 ```powershell
-$AH = Join-Path $HOME ".local/share/agent-harness/2.1.0/bin/ah.ps1"
+$AH = Join-Path $HOME ".local/share/agent-harness/2.2.0/bin/ah.ps1"
 & $AH route codex deep
 & $AH cards reviewer "empty result" --compact --no-log
 & $AH install --clients codex --target-home (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
@@ -56,7 +56,15 @@ After launch, open a fresh session and ask the client to resolve the skill link.
 
 ### Upgrading from 2.0.0
 
-Keep the previous checkout until you verify the new one. With a separate 2.1.0 checkout, first check that the existing link and profiles belong to Agent Harness. Preview `install --clients codex --force --dry-run` and inspect the destinations. Back up any customizations before repeating without `--dry-run`. Regenerate optional hooks only in projects that use them. Repeat with the old launcher to roll back.
+Keep the previous checkout until you verify the new one. With a separate 2.2.0 checkout, first check that the existing link and profiles belong to Agent Harness. Preview `install --clients codex --force --dry-run` and inspect the destinations. Back up any customizations before repeating without `--dry-run`. Regenerate optional hooks only in projects that use them. Repeat with the old launcher to roll back.
+
+### Upgrading from 2.1.0
+
+Follow the same preview and relink procedure above. Keep your existing language file. The installer leaves it alone.
+
+## Language preferences
+
+Run `"$AH" language` or `& $AH language` to print the configured fields as JSON. This works without project hooks. See [language preferences](language.md) for examples and precedence.
 
 ## Optional project hooks
 

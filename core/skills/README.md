@@ -1,0 +1,18 @@
+# Choosing a procedure
+
+The installer registers one skill, [agent-harness](../../entry/SKILL.md). Describe your task in chat or name one of the six procedures below. For an independent opinion on an idea, plan or change, see the [read-only specialists](../../specialists/README.md).
+
+| When you need to… | Try asking | Evidence to expect |
+| --- | --- | --- |
+| [Explore an idea](depth/SKILL.md) | “Do we need a retry button for failed imports? Stop before planning.” | A trace of what happens after a timeout, existing retry logic, and the smallest gap, if any. |
+| [Plan a change](plan/SKILL.md) | “Draft a plan for retrying imports without duplicating rows.” | Ordered steps with files, checks and review assignments. An acceptance case shows how to count rows after two attempts. |
+| [Diagnose a bug](diagnose/SKILL.md) | “Find and fix the duplicate rows we get after a timeout.” | A repeatable failure, a probe that isolates the cause, and a regression test that fails before the fix and passes afterward. |
+| [Verify a result](verify/SKILL.md) | “Check retries in the browser as an importer and as a viewer without import rights.” | Check results, review findings and observed outcomes for both roles. Each outcome gets a PASS, FAIL or NOT CHECKED with evidence or a reason. |
+| [Commit a change](git-commit/SKILL.md) | “Commit the retry fix and its test. Leave my layout edits alone.” | The short commit ID and subject, plus confirmation that the layout edits remain unstaged. |
+| [Hand off work](handoff/SKILL.md) | “Record where we stopped so the next session can finish testing retries.” | A checkpoint in `PROGRESS.md` with the current commit, pending edits, last check, untested cases and next action. |
+
+## Scope and approvals
+
+For a known local fix, skip exploration and planning and verify the result. A draft-only request stops at the plan. Optional additions need your agreement. For a read-only handoff, ask for the checkpoint in chat.
+
+Project settings can automate review steps. External sharing and paid runs require your approval. Explicitly request each action you want after a commit, such as pushing, opening a pull request, merging or deploying.

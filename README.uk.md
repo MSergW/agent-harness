@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MSergW/agent-harness/actions/workflows/test.yml/badge.svg?branch=main&event=push)](https://github.com/MSergW/agent-harness/actions/workflows/test.yml?query=branch%3Amain)
 
-[English](README.md) · **Українська** · [Довідник команд](docs/reference.md) · [Ліцензія MIT](LICENSE) · [Встановлення](#встановлення-210) · [Історія змін](CHANGELOG.md) · [Подяки](CREDITS.md)
+[English](README.md) · **Українська** · [Довідник команд](docs/reference.md) · [Ліцензія MIT](LICENSE) · [Встановлення](#встановлення-220) · [Історія змін](CHANGELOG.md) · [Подяки](CREDITS.md)
 
 **Agent Harness допомагає агенту знайти причину помилки, спланувати зміни й показати, що виправлення працює.** Встановіть його один раз для Codex, Claude Code або Antigravity. У кожному репозиторії залишаються власні правила, команди перевірки й порядок погодження дій.
 
@@ -24,15 +24,21 @@
 
 Для початку достатньо навички. Проєктні хуки й зовнішні перевірки необов’язкові. У [досліді з 24 рев’ю](docs/plans/done/research-k20.md) показано, як перевіряли поведінку рецензентів.
 
-## Встановлення 2.1.0
+## Довідники
+
+- [Фахівці](specialists/README.md) і [пам’ять фахівців](docs/specialist-memory.md) — коли залучати рецензента, як шукати картки та як додати власний урок.
+- [Шість процедур](core/skills/README.md) — приклади запитів і результати, які варто перевірити.
+- [Мовні налаштування](docs/language.md) — окремо для відповідей (`reply`), коротких повідомлень про перебіг роботи (`notes`) і завдань для інших агентів (`steps`). Після встановлення перевірте їх командою `./bin/ah language` або `& $AH language` у PowerShell.
+
+## Встановлення 2.2.0
 
 Використовуйте Git і Python 3.9+ з SQLite FTS5. У Windows 10/11 установіть Git for Windows і CPython 3.13+ з командою `python.exe` у PATH. WSL не потрібен. Залиште копію репозиторію на місці, бо на неї вказує посилання на навичку.
 
 ### macOS, Linux, Git Bash
 
 ```bash
-AH_ROOT="$HOME/.local/share/agent-harness/2.1.0"
-git clone --branch v2.1.0 --depth 1 https://github.com/MSergW/agent-harness.git "$AH_ROOT"
+AH_ROOT="$HOME/.local/share/agent-harness/2.2.0"
+git clone --branch v2.2.0 --depth 1 https://github.com/MSergW/agent-harness.git "$AH_ROOT"
 cd "$AH_ROOT"
 ./bin/ah --version
 ./bin/ah install --clients codex --dry-run
@@ -47,8 +53,8 @@ cd "$AH_ROOT"
 ### Windows PowerShell 5.1 / PowerShell 7
 
 ```powershell
-$AH_ROOT = Join-Path $HOME ".local/share/agent-harness/2.1.0"
-git clone --branch v2.1.0 --depth 1 https://github.com/MSergW/agent-harness.git $AH_ROOT
+$AH_ROOT = Join-Path $HOME ".local/share/agent-harness/2.2.0"
+git clone --branch v2.2.0 --depth 1 https://github.com/MSergW/agent-harness.git $AH_ROOT
 $AH = Join-Path $AH_ROOT "bin/ah.ps1"
 & $AH --version
 & $AH install --clients codex --dry-run

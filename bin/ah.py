@@ -7,6 +7,7 @@
   ah memory <index|search|show|audit> ... # inspect specialist memory
   ah install [--clients ...]    # link global skill & generate native ah-* profiles
   ah route <claude|codex|agy> [light|standard|deep] # worker and project preferences
+  ah language    # show configured language preferences as JSON
   ah --version
   ah hooks [--clients ...] [--start-only] [--write DIR]  # print or install minimal SessionStart + shell guard
 """
@@ -27,6 +28,7 @@ COMMANDS = {
     "install": ("install", "global"),
     "hooks": ("install", "hooks"),
     "route": ("route",),
+    "language": ("language",),
 }
 
 

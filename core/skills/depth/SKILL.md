@@ -12,7 +12,7 @@ Skip for a known local fix. For a light plan give the goal and its proof in one 
 3. What can we reuse, simplify or remove? Cite the closest match (path or symbol), its fit or mismatch and the missing behavior. Flag gaps in the search. Measure a baseline before optimizing.
 4. What observable result beyond normal checks will prove it? Include a failure case.
 
-Restate the goal, starting evidence, method and proof in one paragraph. Preserve scope. Use the owner's language.
+Restate the goal, starting evidence, method and proof in one paragraph. Preserve scope. Use the configured reply language for this summary.
 
 ## Idea before plan
 
