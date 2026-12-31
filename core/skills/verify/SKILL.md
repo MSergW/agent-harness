@@ -35,6 +35,8 @@ Use the matching project checklist in `.harness/specialists/` (ui-verifier.md, u
    ```
    For a sweep or audit replace everything after ui-reviewer with `--tags ui-sweep --limit 0 --compact` or `--tags ui-audit --limit 0 --compact`.
 
+   Before the first navigation or interaction with the tested UI, the coordinator records the applicable card IDs and a probe for each in the plan step or verification report. A probe without observation is `NOT CHECKED`.
+
    When delegating to a project browser role such as admin-verifier, pass the applicable card IDs and concrete probes in its brief before launch. Ask for the observed outcome of each probe. A text trace with state, actions and probe results is sufficient if the client cannot save screenshots. Report that limitation.
 
 2. **Use the client's native browser tool** on a disposable local preview / test account (never production data):
