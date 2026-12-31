@@ -74,9 +74,11 @@ def summary(report, elapsed, discovery, passed):
     for _, module, _, duration in rows:
         modules[module] += duration
     counts = Counter(row[2] for row in rows)
+    process = (f" | Cumulative process and import overhead {report['process']:.3f}s"
+               if "process" in report else "")
     lines = ["### Offline suite", "", f"Suite passed {int(passed)} / 1", "",
              f"Elapsed {elapsed:.3f}s | Discovery {discovery:.3f}s | "
-             f"Fixtures and runner overhead {report['overhead']:.3f}s",
+             f"Cumulative fixture and runner overhead {report['overhead']:.3f}s{process}",
              "", f"Tests {report['count']} | " + " | ".join(
                  f"{name} {counts[name]}" for name in sorted(counts)),
              "", "#### Slowest tests", ""]
@@ -89,14 +91,24 @@ def summary(report, elapsed, discovery, passed):
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--jobs", choices=(1, 2, 4), type=int, default=1)
+    parser.add_argument("--timeout", type=int, help="parallel suite deadline in seconds (1-600)")
+    args = parser.parse_args()
+    if args.timeout is not None and (args.jobs == 1 or not 1 <= args.timeout <= 600):
+        parser.error("--timeout requires parallel jobs and a value between 1 and 600")
     started = time.perf_counter()
-    # Match python -m unittest: tests import both siblings and tools.* from the root.
-    sys.path.insert(0, os.getcwd())
-    suite = unittest.TestLoader().discover("tests")
-    expected = [test.id() for test in cases(suite)]
-    discovery = time.perf_counter() - started
-    report = run_suite(suite)
+    if args.jobs == 1:
+        # Match python -m unittest: tests import both siblings and tools.* from the root.
+        sys.path.insert(0, os.getcwd())
+        suite = unittest.TestLoader().discover("tests")
+        expected = [test.id() for test in cases(suite)]
+        discovery = time.perf_counter() - started
+        report = run_suite(suite)
+    else:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from ci_pool import parallel
+        expected, report, discovery = parallel(args.jobs, args.timeout or 600, complete)
     accounted = complete(expected, report)
     passed = accounted and report["success"]
     text = summary(report, time.perf_counter() - started, discovery, passed)

@@ -118,3 +118,121 @@ class SerialRunnerTests(unittest.TestCase):
         self.assertIn("duplicate", result.stderr)
         self.assertIn("redacted", result.stdout)
         self.assertNotIn("private", result.stdout)
+
+
+class ParallelRunnerTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root / "tests").mkdir()
+
+    def module(self, name, source):
+        (self.root / "tests" / f"test_{name}.py").write_text(
+            "import unittest, os, sys, time\nfrom pathlib import Path\n" + textwrap.dedent(source),
+            encoding="utf-8")
+
+    def invoke(self, *args):
+        return subprocess.run([sys.executable, "-IB", str(RUNNER), *args], cwd=self.root,
+                              env=dict(os.environ, GITHUB_STEP_SUMMARY=str(self.root / "summary")),
+                              capture_output=True, encoding="utf-8", timeout=20)
+
+    def test_isolated_whole_modules_overlap_and_keep_output(self):
+        for name in ("left", "right"):
+            self.module(name, """
+                import tempfile
+                def setUpModule():
+                    print("module", __name__, flush=True)
+                    Path(__name__).write_text(tempfile.gettempdir())
+                class Sample(unittest.TestCase):
+                    def test_one(self):
+                        end = time.monotonic() + 8
+                        while not (Path("test_left").exists() and Path("test_right").exists()):
+                            if time.monotonic() > end:
+                                self.fail("no concurrent peer")
+                            time.sleep(.025)
+                    @unittest.skip("private detail")
+                    def test_two(self): pass
+            """)
+        result = self.invoke("--jobs", "2")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Tests 4 | ok 2 | skip 2", result.stdout)
+        self.assertIn("Cumulative process and import overhead", result.stdout)
+        self.assertEqual(result.stderr.count("module test_"), 2)
+        self.assertEqual(len({(self.root / name).read_text() for name in ("test_left", "test_right")}), 2)
+        self.assertEqual((self.root / "summary").read_text(), result.stdout)
+        self.assertNotIn("private detail", result.stdout)
+
+    def test_lost_unexpected_duplicate_and_failed_results(self):
+        for body in ["return", "self.id = lambda: 'other'\n        super().run(result)",
+                     "super().run(result)\n        super().run(result)",
+                     "os._exit(0)", "os._exit(23)", "super().run(result)"]:
+            with self.subTest(body=body):
+                self.module("bad", """class Sample(unittest.TestCase):
+    def test_one(self):
+        if %r == 'super().run(result)': self.fail("broken")
+    def run(self, result):
+        %s
+""" % (body, body))
+                result = self.invoke("--jobs", "4")
+                self.assertNotEqual(result.returncode, 0, result.stderr)
+
+    def test_reject_bad_bounds(self):
+        for args in [("--jobs", "3"), ("--jobs", "2", "--timeout", "601"), ("--timeout", "3")]:
+            with self.subTest(args=args):
+                self.assertEqual(self.invoke(*args).returncode, 2)
+
+    def test_crash_and_deadline_kill_waiting_child(self):
+        # A waiting bootstrap child can outlive a worker. Probe the OS lock it holds.
+        lock = """if os.name == 'nt':
+    import msvcrt
+    msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+else:
+    import fcntl
+    fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+"""
+        child = ("import os, time\nfrom pathlib import Path\nstream = open('lock', 'w+b')\n"
+                 + lock + "Path('ready').touch()\nwhile Path('ready').exists(): time.sleep(.05)")
+        modes = ["crash", "timeout"]
+        if os.name == "posix":
+            modes.append("nested")
+        for mode in modes:
+            with self.subTest(mode=mode):
+                waiting = child
+                if mode == "nested":
+                    waiting = "import signal; signal.signal(signal.SIGTERM, signal.SIG_IGN)\n" + child
+                self.module("wait", f"""
+                    import subprocess
+                    class Sample(unittest.TestCase):
+                        def test_wait(self):
+                            subprocess.Popen([sys.executable, '-IB', '-c', {waiting!r}])
+                            while not Path('ready').exists(): time.sleep(.025)
+                            if {mode!r} == 'crash': os._exit(17)
+                            while Path('ready').exists(): time.sleep(.025)
+                """)
+                location = self.root
+                if mode == "nested":
+                    # The controller in the outer group must retire its own worker
+                    # group, even after the outer group leader has exited.
+                    location = self.root / "nested"
+                    (location / "tests").mkdir(parents=True)
+                    (self.root / "tests/test_wait.py").rename(location / "tests/test_wait.py")
+                    self.module("outer", f"""
+                        import subprocess
+                        class Outer(unittest.TestCase):
+                            def test_wait(self):
+                                subprocess.run([sys.executable, "-IB", {str(RUNNER)!r},
+                                                "--jobs", "2"], cwd="nested", check=True)
+                    """)
+                ready = location / "ready"
+                try:
+                    result = self.invoke("--jobs", "2", "--timeout", "3")
+                    self.assertTrue(ready.exists(), result.stderr)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("test_wait", result.stderr)
+                    self.assertIn("exited with 17" if mode == "crash" else "deadline exceeded",
+                                  result.stderr)
+                    with (location / "lock").open("r+b") as stream:
+                        exec(lock, {"os": os, "stream": stream})
+                finally:
+                    ready.unlink(missing_ok=True)

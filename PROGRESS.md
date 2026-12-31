@@ -14,4 +14,6 @@ GitHub Actions runs the offline suite on Linux, macOS and Windows. New version t
 
 ## Next
 
+[Windows CI performance for 2.3.2](docs/plans/ci-2.3.2.md) covers the local test runner and the pending hosted trials. For local diagnostics run `python3 -B tools/ci_tests.py` from the repository root. Add `--jobs 2` or `--jobs 4` to opt into module-level parallelism. Parallel runs have a default 600-second deadline. Step 3 will compare the modes on Windows after approval. The production workflow still runs native unittest discovery.
+
 See [ideas](docs/plans/ideas.md), [decisions](docs/decisions.md) and the [research notes](docs/plans/done/research-k20.md). Ideas are proposals, not active assignments.
