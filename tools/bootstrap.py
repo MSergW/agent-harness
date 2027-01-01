@@ -1,6 +1,7 @@
 """Install, update or recover a shared Agent Harness checkout. Close clients first."""
 import argparse
 from contextlib import contextmanager
+from decimal import Decimal
 import hashlib
 import json
 import os
@@ -86,6 +87,122 @@ def destinations(clients):
 def identity(path):
     info = path.stat()
     return [info.st_dev, info.st_ino]
+
+
+def single_file(path):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise ValueError(f"expected a regular file without links: {path}")
+    return info.st_dev, info.st_ino, stat.S_IMODE(info.st_mode)
+
+
+def lossless_float(value):
+    number = float(value)
+    if Decimal(str(number)) != Decimal(value):
+        raise ValueError("JSON number cannot round-trip")
+    return number
+
+
+def reject_mac_acl(fd):
+    """macOS reports ENOENT on an open descriptor with no extended ACL."""
+    import ctypes
+    import errno
+
+    libc = ctypes.CDLL(None, use_errno=True)
+    libc.acl_get_fd_np.restype = ctypes.c_void_p
+    ctypes.set_errno(0)
+    acl = libc.acl_get_fd_np(fd, 0x100)  # ACL_TYPE_EXTENDED from sys/acl.h
+    if acl:
+        libc.acl_free(ctypes.c_void_p(acl))
+        raise ValueError("cannot safely replace Antigravity settings with an extended ACL")
+    if ctypes.get_errno() != errno.ENOENT:
+        raise ValueError("could not check Antigravity settings ACL")
+
+
+def antigravity_settings():
+    """Prepare a separate, in-memory change. Never journal the user's config."""
+    settings = HOME / ".gemini/config/config.json"
+    language = HOME / ".config/agent-harness/language"
+    if not str(HOME).isprintable() or re.search(r"[()*?{}\[\]\\]", str(HOME)):
+        raise ValueError("unsafe home path for literal Antigravity permissions")
+    plain_path(language)
+    target = single_file(language)
+    plain_path(settings)
+    directory = settings.parent
+    ancestor = next(p for p in settings.parents if p.exists())
+    anchor = identity(ancestor)
+    owner = (os.geteuid(), directory.stat().st_gid) if ancestor == directory else None
+    name = Path(settings.name)
+
+    def check_file(fd):
+        reject_mac_acl(fd)
+        info = os.fstat(fd)
+        if (info.st_uid, info.st_gid) != (owner or (os.geteuid(), os.stat(".").st_gid)):
+            raise ValueError("cannot preserve Antigravity settings owner or group")
+        return info
+
+    def snapshot():
+        fd = os.open(".", os.O_RDONLY)
+        try:
+            reject_mac_acl(fd)
+        finally:
+            os.close(fd)
+        info = single_file(name)
+        if info is None:
+            return None, None
+        with open(name, "rb", opener=lambda p, flags: os.open(p, flags | os.O_NOFOLLOW | os.O_NONBLOCK)) as f:
+            current = check_file(f.fileno())
+            if (current.st_dev, current.st_ino) != info[:2] or current.st_nlink != 1:
+                raise ValueError("Antigravity settings changed")
+            return (*info, current.st_ctime_ns), f.read()
+
+    before, raw = None, None
+    if directory == ancestor:
+        with transaction._bound(directory, anchor):
+            before, raw = snapshot()
+    try:
+        config = {} if raw is None else json.loads(raw.decode("utf-8"), parse_float=lossless_float,
+                                                   object_pairs_hook=install._unique_settings)
+        user = config.setdefault("userSettings", {})
+        grants = user.setdefault("globalPermissionGrants", {})
+        allow = grants.setdefault("allow", [])
+        if not isinstance(allow, list) or not all(isinstance(item, str) for item in allow):
+            raise ValueError
+        rules = [f"read_file({path})" for path in (language, ROOT / "bin", ROOT / "core", ROOT / "VERSION")]
+        missing = [rule for rule in rules if rule not in allow]
+        allow.extend(missing)
+        data = (json.dumps(config, indent=2, allow_nan=False) + "\n").encode()
+    except (ValueError, AttributeError, RecursionError, ArithmeticError):
+        raise ValueError(f"invalid Antigravity settings or permission list: {settings}") from None
+    if missing:
+        print(f"Planned Antigravity read permissions in {settings}", *missing, sep="\n")
+
+    def publish():
+        # Profile installation creates the config directory on a fresh install.
+        plain_path(directory)
+        parent = identity(directory)
+
+        def recheck():
+            for path in (ROOT / "bin", ROOT / "core", ROOT / "VERSION"):
+                plain_path(path)
+                if not (single_file(path) if path.name == "VERSION" else path.is_dir()):
+                    raise ValueError(f"invalid permission target: {path}")
+            plain_path(directory)
+            plain_path(language)
+            if (identity(ancestor) != anchor or identity(directory) != parent
+                    or single_file(language) != target or snapshot() != (before, raw)):
+                raise ValueError("Antigravity settings or language path changed")
+
+        with transaction._bound(directory, parent):
+            recheck()
+            if missing:
+                transaction._write(name, data, before[2] if before else None,
+                                   check_temp=check_file, recheck=recheck)
+
+    return publish
 
 
 def fingerprint(checkout):
@@ -250,11 +367,12 @@ def run(args):
     if args.command == "recover":
         print("No pending transaction")
         return
+    requested = install.parse_clients(args.clients) if args.command != "update" else []
     old = None
     if args.command == "install":
         if os.path.lexists(STATE):
             raise ValueError("managed state already exists; use update or recover")
-        clients = install.parse_clients(args.clients)
+        clients = requested
     else:
         if not os.path.lexists(STATE):
             raise ValueError("no managed installation; inspect existing snapshots before migration")
@@ -262,14 +380,23 @@ def run(args):
         old = json.loads(STATE.read_bytes(), object_pairs_hook=install._unique_settings)
         clients = old["clients"].copy()
     validate(old)
+    publish = antigravity_settings() if sys.platform == "darwin" and "antigravity" in requested else None
     if args.command == "add":
-        for client in install.parse_clients(args.clients):
+        for client in requested:
             if client not in clients:
                 clients.append(client)
         prepare(args, old, clients, None)
     else:
         with staging(args.dry_run) as stage:
             prepare(args, old, clients, stage)
+    if publish and not args.dry_run:
+        try:
+            publish()
+            print("Antigravity read rules verified in config.json")
+        except (OSError, ValueError, RuntimeError, KeyboardInterrupt) as error:
+            raise ValueError(f"profiles installed but Antigravity permissions unconfirmed: {error}. "
+                             "Close clients, check settings and retry with the current "
+                             "ah-bootstrap.pyz add --clients antigravity") from None
 
 
 def main():
@@ -280,7 +407,9 @@ def main():
         if name != "add":
             command.add_argument("version", nargs="?", default="latest", metavar="latest|X.Y.Z")
         if name != "update":
-            command.add_argument("--clients", required=True, help="all or comma-separated clients")
+            command.add_argument("--clients", required=True, help="all or comma-separated clients. "
+                                 "On macOS, antigravity or all adds global read permissions for "
+                                 "the default language file and managed bin, core and VERSION")
         command.add_argument("--dry-run", action="store_true")
     sub.add_parser("recover")
     args = parser.parse_args()

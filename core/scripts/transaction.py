@@ -77,7 +77,7 @@ def _sync(directory):
             os.close(fd)
 
 
-def _write(path, data, mode=None):
+def _write(path, data, mode=None, *, check_temp=None, recheck=None):
     """Atomic byte publication. New files are private by default."""
     if not path.is_absolute() and os.name != "nt":
         # NamedTemporaryFile would expand the pinned working directory to
@@ -89,11 +89,15 @@ def _write(path, data, mode=None):
     name = Path(tmp.name)
     try:
         with tmp:
+            if check_temp is not None:
+                check_temp(tmp.fileno())
             tmp.buffer.write(data)
             if mode is not None and hasattr(os, "fchmod"):
                 os.fchmod(tmp.fileno(), mode)
             tmp.flush()
             os.fsync(tmp.fileno())
+        if recheck is not None:
+            recheck()
         os.replace(name, path)
         _sync(path.parent)
     finally:

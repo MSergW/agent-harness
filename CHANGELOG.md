@@ -4,7 +4,11 @@
 
 This history covers the public Agent Harness releases. The [earlier template](https://github.com/MSergW/agent-harness-template) has its own version history. Dates use UTC.
 
-## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.8.0...main)
+## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.8.1...main)
+
+## [2.8.1](https://github.com/MSergW/agent-harness/releases/tag/v2.8.1) — 2027-01-01
+
+- On macOS, installing or adding Antigravity now grants [sandbox read access](docs/reference.md#antigravity-on-macos) to the CLI and language preferences. Updates preserve revoked permissions. To repair an existing installation, update to 2.8.1, close Antigravity and run `~/.local/share/agent-harness/bin/ah install --clients antigravity --dry-run` from outside the managed checkout. Review the paths and repeat without `--dry-run`.
 
 ## [2.8.0](https://github.com/MSergW/agent-harness/releases/tag/v2.8.0) — 2027-01-01
 

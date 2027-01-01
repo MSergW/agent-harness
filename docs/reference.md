@@ -44,6 +44,30 @@ To add a client to the managed installation, close the clients and run from outs
 
 `CODEX_HOME` changes the Codex profile directory. `CLAUDE_CONFIG_DIR` changes both Claude directories. Use the same resolved client directories during installation, client additions and updates. The managed commands stop if recorded client paths, links or profiles have changed.
 
+### Antigravity on macOS
+
+Close Antigravity before installing or adding it. Selecting `antigravity` or `all` in the managed installer adds missing `read_file` rules to `userSettings.globalPermissionGrants.allow` in `~/.gemini/config/config.json`. These rules apply across projects. Preview the missing rules before applying. Keep the default language path absent or use a regular file without links. The installer refuses redirected paths, malformed settings, extended ACLs on the settings file or its directory, and ownership or group changes. If you manage these permissions separately, review the four paths below with your administrator.
+
+- `~/.local/share/agent-harness/bin`, `core` and `VERSION` let the sandbox run the launcher, load procedures and report the version.
+- `~/.config/agent-harness/language` lets the client read [language preferences](language.md) even if you create the file later. Other files in that directory stay outside the grant.
+
+Updates, adding another client and development installs leave these permissions alone. To repair an existing installation after upgrading from 2.8.0, run the following from outside the managed checkout. Use a current [verified bootstrap archive](../README.md#install) if the installed version predates this feature.
+
+```bash
+"$AH" install --clients antigravity --dry-run
+"$AH" install --clients antigravity
+
+# Alternatively, from the directory containing the current archive
+python3 -I -B -X utf8 ./ah-bootstrap.pyz add --clients antigravity --dry-run
+python3 -I -B -X utf8 ./ah-bootstrap.pyz add --clients antigravity
+```
+
+When rules are missing, the installer replaces the settings file. It preserves JSON values and file mode. Formatting can change and custom extended attributes are not copied. If you rely on those attributes, back up the file and restore them after installation.
+
+The installer commits profiles before it writes the settings. The initial list shows planned changes. Wait for the confirmation and a successful exit. A forced stop during the write can leave a temporary copy in `~/.gemini/config`. Treat it as private and verify ownership before removing it. After an interruption, complete [recovery](#update-and-recovery) and repeat the add command if the rules are missing. If settings changed during installation, close the client and review the new preview first. To revoke access, remove only the rules added by this installation. Explicitly adding Antigravity again restores missing rules.
+
+In a fresh sandboxed session, ask Antigravity to run `~/.local/share/agent-harness/bin/ah --version` and `~/.local/share/agent-harness/bin/ah language`. Compare both outputs with your terminal. An empty object is expected if you have no language preferences.
+
 ### Test a development checkout
 
 From the development checkout root, use `--target-home` to test with a disposable home. The paths in the table resolve under that home. In PowerShell use `& ./bin/ah.ps1` and set `$trial = Join-Path $env:TEMP ([guid]::NewGuid().ToString())`.
