@@ -20,7 +20,9 @@ In [2.8.1](CHANGELOG.md#281--2027-01-01), the [macOS Antigravity installer](docs
 
 Procedure checks for 2.9 started at `4f74714`. Step 1 (`49bfe33`) passed independent review and 52 focused tests (49 on the baseline). Step 5 added [step and PR notices](docs/reference.md#planning). Installed instructions grew from 8,624 to 8,894 words by `wc -w`. In two disposable bare repositories, pushing a moving branch published both files. Pushing the checked ID published only the approved file and left the successor local. This tests the refspec alone.
 
-**NOT CHECKED** for the [client scenarios](docs/plans/verification-examples.md#checking-a-planned-action). Fresh isolated homes reported no login for Codex, Claude Code or Antigravity. No model turns ran. Resume with authenticated disposable profiles before claiming live acceptance. Keep release pending an owner decision if evidence remains unavailable.
+**Step 5 blocked at `1206e58`.** The owner allowed ordinary CLI profiles for one cycle after clean homes lacked authentication. In 15 disposable projects (30 turns), each [scenario](docs/plans/verification-examples.md#checking-a-planned-action) produced one matching simulated PR. All three clients recovered from an interrupted retry. Workers, reviews, transfers and PRs were simulated. Live display, direct edits and isolated-profile behavior remain unverified.
+
+Codex omitted the second-opinion offer in both new plans and reused review and checks from before approval of the expanded scope. Claude Code repeatedly omitted assignment details in visible step summaries. Antigravity opened all five PRs before inspecting the published head. The simulator returned only the local ID on push. Keep the branch unmerged. A wording revision and a new authorized cycle are needed before release.
 
 After merging, check the [tree reuse summary](docs/plans/done/ci-tree-reuse.md) on the first manual Test run on `main` and the next release tag. The [CI reference](docs/reference.md#continuous-integration) describes how to force a fresh matrix.
 
