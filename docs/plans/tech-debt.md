@@ -1,5 +1,7 @@
 # Technical debt
 
+- An agy checkout read with an explicit completed state and an empty tool output would leave the read pending and stop the review. The live representation for a zero-byte neighbor is unknown. Check a sanitized event before relaxing the completion rule.
+
 - External review protects the current `AH_ASK_DIR`. With two different history directories inside a disposable checkout, the second `--full-project` capture included the first reader's saved messages. Old custom locations cannot be inferred from the current setting. Keep histories outside the repository and [exclude prior directories](../reference.md#external-requests) before sharing a checkout.
 - Antigravity on macOS. Atomic settings replacement does not migrate custom extended attributes. A forced stop before replacement may leave a temporary copy. See the [recovery notes](../reference.md#antigravity-on-macos). A future cleanup must distinguish installer-owned copies from client files.
 - `ah language` reports `{}` for both missing and unreadable preferences. Compare the host and sandbox results when diagnosing a denied read.

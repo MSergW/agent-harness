@@ -144,11 +144,19 @@ A subsequent four-lens review and judge consolidated 12 objections into nine cor
 
 ## Pilot observations
 
-### Step 1
+### Step 1 · `d71646f`
 
 The opt-in path puts the task, original goal and plan before cards. A 119,999-character ordinary request would have spilled to a tool-readable file after a prompt change. The original prompt now stays byte-identical. With 65,000 plan characters and 40,000 context characters the treatments used different tools. Their evidence manifests now differ. Both paths reject conflicting model evidence in the pilot. For a pinned Claude ID a bare minor number changes the model. The tier aliases still expand. A context variant requires separate verification.
 
 Local review and security review exposed the attachment boundary and a pre-existing [history selection risk](tech-debt.md). The separate implementation opinion used one attempt. Rechecked the installed CLI flags, model suffixes and aliases locally. No provider comparison was run. Both native reviewers returned OK after repairs. The last identity check passed all 19 targeted tests.
+
+### Step 3 · read-window observation
+
+Installed help listed JSONL events for Codex CLI 0.180.0 (`exec --json`) and streaming JSON for Claude Code 2.1.358 and agy 1.6.7 (`--output-format stream-json`). Help alone supplied no proof of completed byte ranges. Codex and Claude live file-read events remain unchecked.
+
+The owner separately allowed one synthetic agy call, with no checkout. The probe used a private temporary directory and a 64,851-byte UTF-8 question with three independently generated markers. Two `read_file` steps appeared in the stream. The first omitted an offset and the second specified `ByteOffset=46080`. All three markers returned, including the final one. The reported model matched the requested route. Exit zero and three markers establish delivery of the markers. The captured tool updates did not establish how many bytes reached the reader. Keep `read_telemetry=unobserved` for that run. It warrants a conservative part size below 46,080 bytes. The one-call authorization is spent. The new multipart path has no live result.
+
+The offline check passed 55 ask and external review tests. The question and required temporary context each reconstructed exactly across 16 UTF-8 boundary cases. Missing parts, conflicting tool names and unfinished reads stopped retention. Only synthetic counts proved continuous coverage. Both local reviewers and one separate implementation opinion returned OK. The [empty-neighbor case](tech-debt.md) lacks a live observation.
 
 ## Implementation and evidence
 
@@ -178,7 +186,7 @@ Offline evidence for Steps 1–3 goes in [test_external_review.py](../../tests/t
   | Concurrent addition, transient replacement and restoration, context-only drift, digest mismatch | Reject a detected mismatch against `<preview-digest>` or fixed grant manifest before release with zero launches. A transient edit after dispatch freeze cannot change either delivered copy. Changes observed after launch make the affected result stale. |
   | Invalid second reader, oversized standard treatment, disallowed tool spill, blocked route or unsupported `--effort` | No provider starts, no attempt spent and no conversation saved. Test both reader orders and validate the actual assembled sizes. |
 
-- [ ] 3. [deep] **Establish read coverage.** First record which installed CLI output modes emit file-read events. With authentication and separate one-call approval, probe a synthetic `agy` payload above 46,080 bytes and record the actual read behavior before writing any splitting code. Build numbered-part delivery only if the probe confirms a read window, with parts sized under the measured value. Without the probe or without read events, record `read_telemetry=unobserved` and leave live compatibility unchecked. Record coverage (`verified_eof`, `incomplete` on observed partial reads, or `read_telemetry=unobserved`) separately from exit status. Review: `ah-reviewer`.
+- [x] 3. [deep] **Establish read coverage.** First record which installed CLI output modes emit file-read events. With authentication and separate one-call approval, probe a synthetic `agy` payload above 46,080 bytes and record the actual read behavior before writing any splitting code. Build numbered-part delivery only if the probe confirms a read window, with parts sized under the measured value. Without the probe or without read events, record `read_telemetry=unobserved` and leave live compatibility unchecked. Record coverage (`verified_eof`, `incomplete` on observed partial reads, or `read_telemetry=unobserved`) separately from exit status. Review: `ah-reviewer`.
 
   | Case | Required observation |
   |---|---|

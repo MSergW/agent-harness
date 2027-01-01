@@ -40,8 +40,24 @@ if provider == "codex":
     Path("answer.txt").write_text("OK")
 else:
     data = json.loads(metadata.read_text()) if metadata.exists() else {}
-    data["result" if provider == "claude" else "response"] = "OK"
-    print(json.dumps(data))
+    if "stream-json" in sys.argv:
+        mode = data.pop("reads", None)
+        print(json.dumps({"event": "init", "init": data}))
+        if mode:
+            for i, (name, body) in enumerate(files.items()):
+                if name in ("files.jsonl", "project/contract.md", mode):
+                    continue
+                tool = dict(name="read_file", parameters={"Path": str(Path(name).absolute())})
+                step = dict(step_index=i, tool_name="read_file", tool_info=tool)
+                print(json.dumps({"event": "step_update", "step_update": step}))
+                tool["output"] = "opaque"
+                if mode != "offsets":
+                    tool["bytes_read"] = len(body.encode())
+                print(json.dumps({"event": "step_update", "step_update": step}))
+        print(json.dumps({"event": "result", "result": {"status": "SUCCESS", "response": "OK"}}))
+    else:
+        data["result" if provider == "claude" else "response"] = "OK"
+        print(json.dumps(data))
 '''
 
 
@@ -279,6 +295,7 @@ Path("answer.txt").write_text(json.dumps([prompt,files,os.getenv("UNRELATED_TOKE
             self.assertEqual(argv[argv.index("--effort") + 1], "high")
             self.assertIn(f"requested={model} effort=high", notice)
             self.assertIn(f"reported={reported}", notice)
+            self.assertIn("read_telemetry=unobserved neighbor_reads=unobserved", notice)
         before = set(self.sessions.iterdir())
         metadata.write_text('{"model":"claude-sonnet-5","modelUsage":{"claude-opus-4-7":{}}}')
         _, notice = self.probe("claude", "plan-review", "claude", "contract.md", "--model", "opus",
@@ -292,6 +309,46 @@ Path("answer.txt").write_text(json.dumps([prompt,files,os.getenv("UNRELATED_TOKE
         self.assertIn("reported=conflict", notice)
         self.assertNotIn("PRIVATE_TOKEN", notice)
         self.assertEqual(set(self.sessions.iterdir()), before)
+
+    def test_agy_whole_plan_parts_and_required_spill(self):
+        body = "START" + "🙂" * 13000 + "MIDDLE" + "Ж" * 26000 + "END"
+        (self.repo / "plan").write_text(body, encoding="utf-8")
+        context = "ж" * 41000 + "y" * 45000
+        (self.repo / "context").write_text(context, encoding="utf-8")
+        metadata = self.repo.parent / "metadata"
+        args = ["plan-review", "agy", "plan", "--model", "gemini-pro", "--goal", "contract.md",
+                "--context", "context", "--no-cards"]
+        for mode, expected in (("full", "verified_eof"), ("offsets", "unobserved"),
+                               ("question-2.txt", "incomplete"), ("change-2.diff", "incomplete")):
+            with self.subTest(mode=mode):
+                before = set(self.sessions.iterdir())
+                metadata.write_text(json.dumps({"reads": mode}))
+                call, notice = self.probe("agy", *args, ok=expected != "incomplete")
+                self.assertIn("read_telemetry=" + expected, notice)
+                if expected == "incomplete":
+                    self.assertEqual(set(self.sessions.iterdir()), before)
+                argv = call["argv"]
+                self.assertEqual(argv[argv.index("--output-format") + 1], "stream-json")
+                names = ["question-1.txt", "question-2.txt", "question-3.txt"]
+                self.assertIn(", ".join(names), argv[argv.index("-p") + 1])
+                parts = [call["files"][name] for name in names]
+                self.assertTrue(all(len(part.encode()) < 46080 for part in parts))
+                self.assertIn(body, "".join(parts))
+                self.assertNotIn("MIDDLE", str(argv))
+                diff = ["change-1.diff", "change-2.diff", "change-3.diff"]
+                self.assertEqual(set(call["files"]), set(names + diff))
+                self.assertIn(", ".join(diff), "".join(parts))
+                self.assertIn(context, "".join(call["files"][name] for name in diff))
+                self.assertTrue(all(len(call["files"][name].encode()) < 46080 for name in diff))
+                perms = json.loads(argv[argv.index("--settings") + 1])["permissions"]
+                self.assertCountEqual(perms["allow"], [f"read_file({Path(call['cwd']) / name})"
+                                                      for name in call["files"]])
+
+    def test_agy_whole_plan_observed_neighbors(self):
+        (self.repo.parent / "metadata").write_text('{"reads":"offsets"}')
+        _, notice = self.probe("agy", "plan-review", "agy", "contract.md", "--model", "gemini-pro",
+                               "--full-project", "--no-cards")
+        self.assertIn('neighbor_reads=["src/x.py"]', notice)
 
     def test_invalid_routes_fail_before_launch(self):
         for options in (["--goal", "contract.md"], ["--no-cards"], ["--brief", "contract.md"],

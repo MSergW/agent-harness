@@ -175,6 +175,71 @@ print(Path(__file__).with_suffix(".json").read_text())
             ), patch.object(ask, "windows_provider", return_value=[provider]), self.assertRaises(ValueError):
                 ask.cli(provider, None, [{"content": "review"}], 5, prepare_review=lambda folder: (True, False))
 
+    def test_agy_whole_plan_stream(self):
+        size = len((ask.SYSTEM + "\nreview").encode())
+
+        def read(start=0, count=None, path="question.txt", **extra):
+            params = {"Path": path}
+            if start:
+                params["ByteOffset"] = start
+            info = dict(name="read_file", parameters=params, output="opaque")
+            if count is not None:
+                info["bytes_read"] = count
+            return dict(event="step_update", step_update=dict(step_index=start, tool_info=info, **extra))
+
+        def run(events, expected, *, status="SUCCESS", model="gemini-pro", ok=True):
+            result = dict(status=status, response="START MIDDLE END", model="gemini-pro")
+            rows = [dict(event="init", init=dict(model=model)), *events, dict(event="result", result=result)]
+            proc = subprocess.CompletedProcess([], 0, stdout="\n".join(map(json.dumps, rows)))
+            with patch.object(ask.subprocess, "run", return_value=proc), \
+                    patch.object(ask, "windows_provider", return_value=["agy"]), redirect_stderr(io.StringIO()) as err:
+                args = ("agy", "gemini-pro", [{"content": "review"}], 5, lambda folder: (False, False))
+                if ok:
+                    self.assertEqual(ask.cli(*args, verify_model=True), result["response"])
+                else:
+                    with self.assertRaises(ValueError) as exc:
+                        ask.cli(*args, verify_model=True)
+                    self.assertNotIn("PRIVATE", str(exc.exception) + err.getvalue())
+                self.assertIn("read_telemetry=" + expected, err.getvalue())
+
+        run([read(0, 10), read(10, size - 10)], "verified_eof")
+        running = read(0, size, state="STEP_STATE_RUNNING")
+        run([running, read(0, size, state="STEP_STATE_COMPLETED")], "verified_eof")
+        run([read(), read(10)], "unobserved")
+        run([], "unobserved", status="ERROR", ok=False)
+        run([], "unobserved", model="PRIVATE", ok=False)
+        run([], "incomplete", status="TRUNCATED", ok=False)
+        pending = read(10)
+        del pending["step_update"]["tool_info"]["output"]
+        for events in ([read(0, size - 1)], [read(0, 9), read(10, size - 10)], [read(10)],
+                       [read(0, size + 1)], [read(0, True)], [read(), pending],
+                       [running], [read(state="PENDING")], [read(state="IN_PROGRESS")],
+                       [read(state="STEP_STATE_FAILED")], [read(error="PRIVATE")],
+                       [read(tool_name="command")], [dict(event="step_update", step_update=dict(tool_name="command"))],
+                       [read(), read(path="../PRIVATE/question.txt")], [dict(read(), truncated=True)],
+                       [read(), dict(event="step_update", step_update=dict(state="CANCELED"))]):
+            with self.subTest(events=events):
+                run(events, "incomplete", ok=False)
+
+    def test_agy_whole_plan_bounds_before_launch(self):
+        def prepare(folder):
+            with (folder / "change.diff").open("wb") as out:
+                out.truncate(64 * 46080)
+            return False, True
+
+        with patch.object(ask.subprocess, "run") as client, patch.object(ask, "windows_provider", return_value=["agy"]):
+            for model, stage in (("gemini-pro", prepare), ("g" * 33000, lambda folder: (False, False))):
+                with self.assertRaisesRegex(ValueError, "narrow the inputs"):
+                    ask.cli("agy", model, [{"content": "review"}], 5, stage, verify_model=True)
+            client.assert_not_called()
+
+    def test_claude_whole_plan_rejects_truncation(self):
+        for metadata in ({"stop_reason": "max_tokens"}, {"truncated": True}, {"subtype": "error_max_turns"}):
+            proc = subprocess.CompletedProcess([], 0, stdout=json.dumps(dict(result="OK", **metadata)))
+            with patch.object(ask.subprocess, "run", return_value=proc), redirect_stderr(io.StringIO()), \
+                    patch.object(ask, "windows_provider", return_value=["claude"]), self.assertRaises(ValueError):
+                ask.cli("claude", "opus", [], 5, verify_model=True)
+
     def test_refuse_private_or_binary_files(self):
         (self.root / ".env").write_text("not-for-upload")
         (self.root / "folder").mkdir()
