@@ -75,7 +75,13 @@ Use the matching project checklist in `.harness/specialists/` (ui-verifier.md, u
 
 ## 4. Result against the owner's words
 
-Apply `acceptance` per entry for risky flows or on request. For independent acceptance send a fresh ah-reviewer in acceptance mode the original goal, decisions, criteria and sanitized observations, without the worker’s verdict. Supply live evidence from the browser or integration run. Where relevant include the requested entry point, resulting state, a user without permission, populated data and invalid input.
+Apply `acceptance` per entry for risky flows or on request. For independent acceptance send a fresh ah-reviewer in acceptance mode the original goal, decisions, criteria and sanitized observations, without the worker’s verdict. Link each criterion to its direct evidence or identify the missing observation. Supply live evidence from the browser or integration run. Where relevant include the requested entry point, resulting state, a user without permission, populated data and invalid input.
+
+For a performance claim, compare baseline and candidate under matched inputs, configuration and environment. Alternate their order across pairs when noise may affect the result. Follow the agreed comparison and stopping rules. Record the command, versions, conditions, order and all per-trial observations, including the first run, failed runs, missing output and interruptions. Pair each target measurement with the protected outcomes from that same trial. Report the spread of results, how often a loss occurred and how large it was.
+
+The planned series is one attempt. A separate retry starts a new series and becomes the latest attempt even if interrupted. Retain prior attempts in history. Apply the agreed rule to the latest attempt, with each trial's metrics kept together and any missing evidence recorded. A confirmed violation of a protected outcome or a result meeting the failure rule is `FAIL`. Missing or inconclusive evidence is `NOT CHECKED` unless the observations already establish a failure. `PASS` requires sufficient evidence for both the target and protected outcomes. Record the acceptance result separately from the project check in §1. See the [synthetic examples](../../../docs/plans/verification-examples.md#checking-a-performance-claim).
+
+For independent performance acceptance, include the comparison and stopping rules, paired baseline and candidate observations from the latest attempt, its stopping or completion status, and any relevant earlier failure with its attempt identified.
 
 Compare every observable outcome requested by the owner against real evidence:
 - `PASS` — cite the exact command output, test, or live UI observation.

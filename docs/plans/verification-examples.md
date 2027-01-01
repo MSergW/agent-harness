@@ -61,3 +61,18 @@ The driver recorded the run, step, check, attempt and Git revision at check star
 Two fresh processes read the same observations without another queue run. Changing the input to `[2, 1, 3]` at the same revision required a new attempt. Changing the locale also prevented reuse. A missing shutdown row or a conflicting duplicate stopped the handoff. A retry superseded the old pair even when the new attempt had no observations.
 
 This example assumes trusted local storage and synthetic inputs. The reviewer makes a separate acceptance decision. The trial covers one controlled shutdown sequence and leaves live application behavior and load testing open.
+
+## Checking a performance claim
+
+A synthetic report generator must produce the expected ten pages with matching page contents. The owner wants to know whether the change is consistently faster or slower. Count a speedup or slowdown only if it reaches at least 20 ms in the same direction in all three pairs. Other complete timing patterns that fall short of the target are inconclusive under this example's rule. Run all three pairs unless interrupted, alternating run order. Use the same fixture, machine and settings. Time each run and check that run's report against the expected pages.
+
+Each timing pair below is shown as baseline / candidate in milliseconds, regardless of run order. The baseline produced the expected report every time it ran. For independent acceptance, send the timing and report criteria with these paired observations and the run's completion status. These are illustrative inputs.
+
+| Attempt | Timing pairs (ms) | Candidate report observations | Expected acceptance |
+| --- | --- | --- | --- |
+| Early loss | 115 / 91, 112 / 86, 118 / 89 | Page 10 absent in pair 1. All pages match in pairs 2 and 3. | `FAIL`. One of three reports lost a page. The later correct reports leave that observed loss intact. |
+| Noisy | 115 / 91, 104 / 109, 118 / 96 | All pages match in all three pairs. | `NOT CHECKED` for timing. The differences range from a 5 ms slowdown to a 24 ms speedup. `PASS` for the report. |
+| Absent report | 115 / 79, 112 / 88, 118 / 91 | Pair 1 completed with no report at the expected destination. All pages match in pairs 2 and 3. | `FAIL`. One of three reports was entirely absent. Its timing cannot establish a valid speedup. |
+| Missing observation | 115 / 89, 112 / 88, 118 / 91 | All pages match in pairs 1 and 3. The captured report check for pair 2 is unavailable. | `NOT CHECKED` for protected output and overall acceptance. |
+| Complete win | 115 / 89, 112 / 88, 118 / 91 | All pages match in all three pairs. | `PASS`. All three reports match and the speedups range from 24 to 27 ms. |
+| Interrupted retry of the complete win | 115 / 89 only. Interrupted before pair 2. | All pages match in pair 1. | `NOT CHECKED`. Retain the completed attempt in history and judge the retry using its one observed pair. |
