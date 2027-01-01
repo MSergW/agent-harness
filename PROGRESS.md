@@ -14,7 +14,7 @@ GitHub Actions runs the offline suite on Linux, macOS and Windows. New version t
 
 The [adaptive execution experiment](docs/plans/done/adaptive-execution.md) added [aggregate check outcomes](docs/plans/verification-examples.md#aggregating-project-checks) to verification and plan closure. The journal and evidence trials ran locally with synthetic inputs. Production routing and the installed CLI are unchanged.
 
-The [macOS Antigravity installer](docs/plans/done/antigravity-language.md) adds sandbox read rules on explicit installation or repair. A clean-home test matched all four rules from a live session. A separate model request in the temporary home required login.
+In [2.8.1](CHANGELOG.md#281--2027-01-01), the [macOS Antigravity installer](docs/plans/done/antigravity-language.md) adds sandbox read rules on explicit installation or repair. A clean-home test matched all four rules from a live session. A separate model request in the temporary home required login.
 
 ## Next
 
