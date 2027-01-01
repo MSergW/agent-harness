@@ -29,14 +29,18 @@ def _unique_object(pairs):
 
 
 def _validate(item):
-    if not isinstance(item, dict) or item.keys() != _FIELDS:
+    if not isinstance(item, dict):
+        raise ValueError("Invalid notice fields")
+    marked = item.get("binding") == "marked"
+    if item.keys() != (_FIELDS | {"binding"} if marked else _FIELDS):
         raise ValueError("Invalid notice fields")
     if item["effort"] is not None or any(
         not isinstance(item[key], str) for key in _FIELDS if key != "effort"
     ):
         raise ValueError("Invalid notice field type")
+    pattern = r"(?!ah-plan-)[a-zA-Z][a-zA-Z0-9_-]{0,63}" if marked else "ah-plan-" + _SLUG
     if (not re.fullmatch(_SLUG, item["id"]) or item["role"] == "ah-plan-critic"
-            or not re.fullmatch("ah-plan-" + _SLUG, item["role"])):
+            or not re.fullmatch(pattern, item["role"])):
         raise ValueError("Invalid assignment ID or role")
     if not re.fullmatch(r"[a-f0-9]{64}", item["prompt_sha256"]):
         raise ValueError("Invalid prompt digest")
@@ -52,8 +56,8 @@ def _validate(item):
             raise ValueError("Invalid public notice text")
 
 
-def parse_manifest(data: bytes) -> dict:
-    """Return all assignments by ID or reject the entire UTF-8 manifest."""
+def parse_list(data: bytes) -> list:
+    """Decode a bounded list without duplicate object keys."""
     if not isinstance(data, bytes) or len(data) > MAX_BYTES:
         raise ValueError("Invalid manifest input")
     try:
@@ -62,8 +66,13 @@ def parse_manifest(data: bytes) -> dict:
         raise ValueError("Invalid manifest JSON") from None
     if not isinstance(items, list) or not 1 <= len(items) <= 128:
         raise ValueError("Invalid assignment list")
+    return items
+
+
+def parse_manifest(data: bytes) -> dict:
+    """Return all assignments by ID or reject the entire UTF-8 manifest."""
     assignments = {}
-    for item in items:
+    for item in parse_list(data):
         _validate(item)
         if item["id"] in assignments:
             raise ValueError("Duplicate assignment ID")

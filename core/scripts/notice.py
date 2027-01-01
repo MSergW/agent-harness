@@ -18,11 +18,18 @@ from notice_paths import private_base
 from notice_fields import MAX_BYTES, parse_manifest, render
 
 HOOK = HERE.parent / "hooks" / "notice.py"
-WIRE = {"session", "cwd", "call", "role", "id", "model", "prompt_sha256"}
+WIRE = {"session", "cwd", "call", "role", "id", "model", "prompt_sha256", "expires"}
 
 
 def settings(address):
-    command = shlex.join([sys.executable, "-I", "-B", "-X", "utf8", str(HOOK), str(address)])
+    # Pin the dispatcher in Claude's temporary settings. A mid-session rollback
+    # must not silently restore a dispatcher that ignores marked calls.
+    source = HOOK.read_text(encoding="utf-8")
+    if '\nMARKER = "ah-notice:"\n' not in source:
+        raise ValueError("incompatible notice hook")
+    script = f"__file__ = {str(HOOK)!r}\n" + source
+    compile(script, str(HOOK), "exec")
+    command = shlex.join([sys.executable, "-I", "-B", "-X", "utf8", "-c", script, str(address)])
     handler = {"type": "command", "command": command, "timeout": 8}
     return {"hooks": {"PreToolUse": [{"matcher": "^Agent$", "hooks": [handler]}]}}
 
@@ -88,7 +95,7 @@ def diagnostic(message):
         pass
 
 
-def serve(listener, assignments, session, project, language, deadline):
+def serve(listener, assignments, session, project, language, deadline, fresh=None, panel=None):
     # Serial intake reserves the ID and call together, even across a lost response.
     calls = set()
     failed = False
@@ -103,28 +110,42 @@ def serve(listener, assignments, session, project, language, deadline):
             phase = "validation"
             try:
                 request = receive(conn, min(deadline, time.monotonic() + 0.75))
+                # Count queueing against the hook alarm. Leave time to send EOF.
+                # On macOS Python 3.9 monotonic() has a process-local origin.
+                left = int(request["expires"]) - time.clock_gettime_ns(time.CLOCK_MONOTONIC)
+                end = min(deadline, time.monotonic() + left / 1e9)
                 item = assignments.get(request["id"])
                 if (request["session"] != session or request["cwd"] != project
                         or request["call"] in calls or not request["call"].strip() or not item
                         or any(request[k] != item[k] for k in ("role", "model", "prompt_sha256"))):
                     raise ValueError("mismatch")
+                if fresh and not fresh():
+                    diagnostic("Plan changed or unavailable. Stop and recheck the assignments.")
+                    return 1
                 line = render(item, language)
+                remaining(end)
                 del assignments[item["id"]]
                 calls.add(request["call"])
                 phase = "emission"
-                write_line(sys.stdout.fileno(), line, min(deadline, time.monotonic() + 1))
+                write_line(sys.stdout.fileno(), line, min(end, time.monotonic() + 1))
                 phase = "receipt"
-                conn.settimeout(remaining(deadline))
+                if panel:
+                    budget = min(end - 0.15, time.monotonic() + 0.65)
+                    result = panel.show(line, budget) if budget > time.monotonic() else "queue"
+                    status = "visible" if result == "visible" else "fallback reason=" + result
+                    diagnostic(f"id={item['id']} terminal=written panel={status}")
+                conn.settimeout(remaining(end))
                 conn.sendall(b"RECORDED\n")
                 conn.shutdown(socket.SHUT_WR)
-            except (OSError, ValueError, RecursionError):
+            except (OSError, ValueError, RecursionError, OverflowError):
                 failed = True
                 warning = {
                     "validation": "Request rejected before emission.",
                     "emission": "Emission incomplete or unknown. Do not retry.",
                     "receipt": "Notice written. Receipt unknown. Do not retry.",
                 }
-                diagnostic(warning[phase])
+                prefix = "" if phase == "validation" else f"id={item['id']} "
+                diagnostic(prefix + warning[phase])
                 # Closing without a complete receipt makes the hook deny.
     return int(failed)
 
@@ -132,6 +153,9 @@ def serve(listener, assignments, session, project, language, deadline):
 def main():
     parser = argparse.ArgumentParser(prog="ah notice", description=__doc__)
     parser.add_argument("client", choices=["claude"])
+    parser.add_argument("--plan", type=Path, help="Build assignments from a pending Markdown step and JSON selectors")
+    parser.add_argument("--preview", action="store_true", help="Print private Agent inputs including prompts and exit")
+    parser.add_argument("--panel", action="store_true", help="Also request a macOS notice window")
     parser.add_argument("--language", choices=["en", "ru"])
     parser.add_argument("--timeout", type=int, default=300, help="Session lifetime in seconds (1..3600)")
     args = parser.parse_args()
@@ -142,7 +166,20 @@ def main():
     if sys.stdin.isatty():
         parser.error("provide a JSON assignment list on stdin")
     try:
-        assignments = parse_manifest(sys.stdin.buffer.read(MAX_BYTES + 1))
+        if args.preview and (not args.plan or args.panel):
+            parser.error("--preview requires --plan without --panel")
+        data = sys.stdin.buffer.read(MAX_BYTES + 1)
+        fresh = None
+        if args.plan:
+            from notice_plan import generate
+            assignments, calls, fresh = generate(args.plan, data)
+            if args.preview:
+                print(json.dumps(calls))
+                return 0
+            del calls
+        else:
+            assignments = parse_manifest(data)
+        del data
         project = str(Path.cwd().resolve())
         session = str(uuid.uuid4())
         prefs = read_language()
@@ -159,13 +196,22 @@ def main():
                 listener.listen(32)
                 path.write_text(json.dumps(settings(address)), encoding="utf-8")
                 path.chmod(0o600)
-                deadline = time.monotonic() + args.timeout
-                write_line(sys.stderr.fileno(), json.dumps({"session_id": session, "settings": str(path)}),
-                           min(deadline, time.monotonic() + 1))
-                return serve(listener, assignments, session, project, language, deadline)
+                panel = None
+                if args.panel:
+                    from notice_panel import Panel
+                    panel = Panel(root, language)
+                try:
+                    deadline = time.monotonic() + args.timeout
+                    write_line(sys.stderr.fileno(), json.dumps({"session_id": session, "settings": str(path)}),
+                               min(deadline, time.monotonic() + 1))
+                    return serve(listener, assignments, session, project, language, deadline, fresh, panel)
+                finally:
+                    listener.close()
+                    if panel:
+                        panel.close()
     except KeyboardInterrupt:
         return 130
-    except (OSError, ValueError):
+    except (OSError, ValueError, SyntaxError):
         diagnostic("Cannot start or continue notice session. Check manifest, project and output.")
         return 2
 

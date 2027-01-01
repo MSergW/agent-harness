@@ -21,7 +21,8 @@ FEATURES = ("idea_attack", "plan_attack", "outside", "second_opinion", "acceptan
 def fingerprint():
     root = Path(__file__).resolve().parents[1]
     result = hashlib.sha256()
-    for pattern in ("VERSION", "bin/ah*", "entry/*.md", "core/**/*.md", "core/**/*.py", "tools/*.py", "specialists/*/ROLE.md"):
+    for pattern in ("VERSION", "bin/ah*", "entry/*.md", "core/**/*.md", "core/**/*.py", "core/**/*.m",
+                    "tools/*.py", "specialists/*/ROLE.md"):
         for path in sorted(root.glob(pattern), key=lambda p: p.as_posix()):
             result.update(path.relative_to(root).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
     return result.hexdigest()[:16]
@@ -47,8 +48,8 @@ def features(path):
     return result
 
 
-def route(client, tier, root, home):
-    client = "agy" if client == "antigravity" else client
+def worker_model(client, tier, home):
+    """Resolve a canonical client's model without inspecting the project."""
     model = WORKERS[client][TIERS.index(tier)]
     overrides = home / ".config/agent-harness/models.json"
     source = "default"
@@ -69,9 +70,15 @@ def route(client, tier, root, home):
     name, _, effort = model.partition(" ")
     if effort and client != "codex":
         raise ValueError("only codex accepts a separate effort")
+    return name, effort or None, source
+
+
+def route(client, tier, root, home):
+    client = "agy" if client == "antigravity" else client
+    name, effort, source = worker_model(client, tier, home)
     settings = features(root / ".harness/features.toml")
     enabled = settings.get("plan_attack") != "off"
-    return dict(fingerprint=fingerprint(), client=client, tier=tier, worker=name, source=source, effort=effort or None,
+    return dict(fingerprint=fingerprint(), client=client, tier=tier, worker=name, source=source, effort=effort,
                 features=settings, plan_critics=0 if not enabled or tier == "light" else (4 if tier == "deep" else 1),
                 judge=enabled and tier == "deep")
 

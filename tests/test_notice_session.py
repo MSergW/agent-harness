@@ -110,6 +110,7 @@ class Session(unittest.TestCase):
     def test_disconnect_after_write_consumes_id(self):
         self.start("first", "last")
         data = dict(id="first", session=self.sid, call="u", cwd=str(self.cwd),
+                    expires=str(time.clock_gettime_ns(time.CLOCK_MONOTONIC) + 2_000_000_000),
                     role="ah-plan-reader", model="opus", prompt_sha256=item("first")["prompt_sha256"])
         with socket.socket(socket.AF_UNIX) as sock:
             sock.connect(self.cmd[-1])

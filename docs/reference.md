@@ -179,13 +179,44 @@ claude --session-id '<session_id>' --settings '<settings>' \
   'Call Agent once with exactly {"subagent_type":"ah-plan-reader","description":"read-one","model":"opus","prompt":"Read sample.txt and report the first line."}. No other calls or retries.'
 ```
 
-Use a new ID per assignment, even for the same role and prompt. The case-sensitive ID and the part after `ah-plan-` each start with a lowercase ASCII letter and use up to 32 lowercase letters, digits or hyphens. The built-in role `ah-plan-critic` is excluded and cannot be registered. The description must equal the ID. Include the explicit requested model (`opus`, `sonnet` or `haiku`). Omit effort and other overrides from the call. Only `run_in_background: false` is also accepted. Compute a digest locally with `printf %s 'exact prompt' | shasum -a 256`.
+Use a new ID per assignment, even for the same role and prompt. The case-sensitive ID and the part after `ah-plan-` each start with a lowercase ASCII letter and use up to 32 lowercase letters, digits or hyphens. The built-in role `ah-plan-critic` is excluded and cannot be registered. For these reserved roles the description must equal the ID. Include the explicit requested model (`opus`, `sonnet` or `haiku`). Omit effort and other overrides from the call. Only `run_in_background: false` is also accepted. Compute a digest locally with `printf %s 'exact prompt' | shasum -a 256`.
 
 Provide 1–128 assignments in one UTF-8 array up to 128 KiB. All fields are required. Use only public printable text without pipes or surrounding whitespace for step, scope and purpose (32, 120 and 100 characters respectively). The only supported approval declaration is `owner-approved`. Each offer has its own status, one of `completed`, `declined`, `unanswered` after plan confirmation, `inapplicable`, or `off`. Never classify silence as refusal. An unmet mandatory check still blocks the work. Use `--language ru` for Russian. The default uses the notes preference, falling back to the reply preference. Russian selects `ru`, other languages default to English.
 
 The receiver checks the session, working directory, assignment and call ID. The hook sends a prompt digest over a private Unix socket. Public fields go to stdout. Success means one complete line was written before the hook returned control to Claude. It neither confirms visibility nor grants permission. The hook denies a reserved call when it cannot verify the assignment or receipt. Check the terminal and tool history on failure. Emission may be unknown after a partial write or lost reply. Never resubmit automatically. A consumed ID stays reserved even if writing fails.
 
-The receiver exits after consuming all assignments, on Ctrl-C, or at expiry (1–3600 seconds). Nonzero status indicates an error, rejection, interruption or unused assignments at expiry. Temporary session files are cleaned up on ordinary exit. An empty owner-only directory `/tmp/ah-notice-<uid>` stays in place to protect stale paths. Launch a new client without the temporary options to opt out. Unrelated roles bypass this adapter. It does not cover direct edits, PRs or a client that skips the hook. A missing interpreter, disabled hook or same-user tampering can defeat these checks. Do not rely on this channel as access control. See the [integration plan and limits](plans/procedure-control-2.9-step-2.md).
+#### Assignments from a working plan
+
+For a plan containing `- [ ] 2b. [deep] Verify sample.`, prepare a private JSON file with one selector per worker. Supply the actual approval and offer decisions. Keep prompts and private files out of version control.
+
+```json
+[{
+  "id": "read-one", "step": "2b", "role": "general-purpose",
+  "scope": "sample.txt", "purpose": "Check the first line",
+  "prompt": "Read sample.txt and report the first line.",
+  "approval": "owner-approved", "outside": "declined",
+  "plan_attack": "completed", "second_opinion": "declined"
+}]
+```
+
+```bash
+"$AH" notice claude --plan work.md --preview < selectors.json
+"$AH" notice claude --plan work.md --panel < selectors.json
+```
+
+Preview prints **private tool inputs including prompts** to stdout and exits. Check them against the approved work. Start a fresh Claude session as above using the second command's settings and UUID. Request those exact foreground calls with roles available to that client. Neither command starts an agent. The receiver derives model aliases from the step tier via `ah route claude`, hashes the exact prompt and checks the entire plan digest before each emission. A detected change ends the session. Recheck approval before starting over. There is no file lock or proof of consent.
+
+Use a regular unlinked UTF-8 plan up to 1 MiB, with no symlink components. Use a relative project path or the physical path on macOS. Match a unique top-level pending ID with digits and an optional lowercase suffix, followed by a period and one of `[light]`, `[standard]` or `[deep]`. Checked, duplicate and deferred selectors fail. Fence examples and keep multiline HTML blocks on separate lines. Ambiguous inline block openers can cause rejection. A bare task under an example heading counts as work. This limited checklist reader never executes plan prose.
+
+Ordinary roles use `description` equal to `ah-notice:<id>`. The generator adds this marker. For a hand-built manifest add `"binding":"marked"` to each ordinary assignment. Names begin with an ASCII letter and contain up to 64 ASCII letters, digits, underscores or hyphens. The reserved namespace keeps its earlier rules. **Unmarked ordinary calls bypass the adapter**, including calls where a model drops the marker. Check the actual tool history for omissions.
+
+#### Display and lifecycle
+
+With `--panel`, the terminal remains mandatory. On macOS the receiver builds a temporary AppKit helper using Apple command line tools. Its scrollable window shows the newest notice first and stays available for up to six seconds after the last visible notice at shutdown. Per-ID stderr status `panel=visible` means AppKit reported at least partial visibility after drawing. It proves neither full readability nor that an agent started. `panel=fallback reason=...` reports a terminal-only guarantee, including unsupported POSIX desktops, missing tools, hidden windows and timeouts. If diagnostics are blocked, panel state is unknown. A failed terminal write still denies the call. Windows lacks this session adapter.
+
+The receiver stops after consuming all assignments, on Ctrl-C, expiry (1–3600 seconds) or detected plan drift. Nonzero status indicates an error, rejection, interruption or unused assignments at expiry. Temporary files are cleaned up on ordinary exit. An empty owner-only directory `/tmp/ah-notice-<uid>` stays in place to protect stale paths. Session settings pin the dispatcher independently of project hooks. Stop both processes before updating or rolling back, then regenerate settings. A missing or legacy dispatcher prevents setup. Stale settings cannot reach a stopped receiver. To remove the adapter, close the session and launch without the temporary options. No profile migration is needed.
+
+A missing interpreter, disabled or skipped hook, another client or same-user tampering can bypass this channel. Keep the two [manual boundaries](#planning) separate. Before a direct edit the coordinator reports the approved step, scope, decisions, own model and reason for editing. Before opening or updating a PR it verifies the full range and reports the checked head, files, review, latest check and gaps at the applicable publication point. Neither action runs through this Agent hook. See the [integration plan and limits](plans/procedure-control-2.9-step-2.md).
 
 ## Planning
 

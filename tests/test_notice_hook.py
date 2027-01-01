@@ -6,6 +6,7 @@ from pathlib import Path
 import socket
 import subprocess
 import sys
+import time
 import tempfile
 import unittest
 
@@ -113,7 +114,9 @@ class NoticePeerTests(unittest.TestCase):
         self.assertLessEqual(len(data), 8192)
         self.assertTrue(data.endswith(b"\n"))
         self.assertEqual(data.count(b"\n"), 1)
-        self.assertEqual(json.loads(data), {
+        request = json.loads(data)
+        self.assertGreater(int(request.pop("expires")), time.clock_gettime_ns(time.CLOCK_MONOTONIC))
+        self.assertEqual(request, {
             "session": "session-1", "cwd": "/tmp/пример", "call": "call-2",
             "role": "ah-plan-worker", "id": "change-a", "model": "sonnet",
             "prompt_sha256": hashlib.sha256(PROMPT.encode("utf-8")).hexdigest(),
@@ -149,6 +152,10 @@ class NoticePeerTests(unittest.TestCase):
             dict(EVENT, hook_event_name="PostToolUse"), dict(EVENT, tool_name="Task"),
             dict(EVENT, cwd="я" * 4096), dict(EVENT, tool_input=None),
         ]
+        marked = dict(ARGS, description="ah-notice:change-a")
+        cases.append(dict(EVENT, tool_input={k: v for k, v in marked.items() if k != "subagent_type"}))
+        for role in ("ah-plan-worker", "ah-plan-critic", "bad role"):
+            cases.append(dict(EVENT, tool_input=dict(marked, subagent_type=role)))
         for key in ("session_id", "cwd", "tool_use_id"):
             cases.append({k: v for k, v in EVENT.items() if k != key})
         for key in ("model", "description", "prompt"):
