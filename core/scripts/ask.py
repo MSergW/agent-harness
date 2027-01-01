@@ -84,6 +84,13 @@ def check_identity(provider, model, transport, data, *headers):
         raise ValueError("missing API response model")
 
 
+def incomplete_review(data):
+    return (data.get("truncated") or data.get("is_truncated")
+            or str(data.get("status", "")).strip().upper() in ("TRUNCATED", "INCOMPLETE")
+            or data.get("stop_reason") in ("max_tokens", "model_context_window_exceeded")
+            or str(data.get("subtype", "")).startswith("error"))
+
+
 def api_key(provider):
     names = KEYS[provider]
     for name in names:
@@ -143,6 +150,8 @@ def api(provider, model, messages, timeout, tokens, *, verify_model=False):
         raise ValueError(f"{provider} API HTTP {ex.code}: check {hint}") from None
     if verify_model:
         check_identity(provider, model, "api", data)
+        if incomplete_review(data):
+            raise ValueError(f"{provider} API response incomplete, check context and output limits")
     if provider == "codex":
         if data.get("status") != "completed":
             raise ValueError("OpenAI response incomplete, check token limit")
@@ -291,10 +300,7 @@ def cli(provider, model, messages, timeout, prepare_review=None, resumed=False, 
                 raise ValueError(f"{provider} CLI returned an invalid response")
             if (result.get("is_error") or result.get("error")
                     or result.get("status", "").strip().upper() in ("ERROR", "FAILED", "FAILURE")
-                    or (verify_model and (result.get("truncated") or result.get("is_truncated")
-                        or result.get("status", "").strip().upper() in ("TRUNCATED", "INCOMPLETE")
-                        or result.get("stop_reason") in ("max_tokens", "model_context_window_exceeded")
-                        or str(result.get("subtype", "")).startswith("error")))
+                    or (verify_model and incomplete_review(result))
                     or (stream and result.get("status") != "SUCCESS")):
                 raise ValueError(f"{provider} CLI reported failure.{hint}")
             if verify_model:

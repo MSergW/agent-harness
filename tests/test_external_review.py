@@ -473,6 +473,24 @@ Path("answer.txt").write_text(json.dumps([prompt,files,os.getenv("UNRELATED_TOKE
                 self.assertEqual(files, [])
                 self.assertIsNone(token)
 
+    def test_plan_api_rejects_partial_text_before_history(self):
+        self.addCleanup(os.chdir, Path.cwd())
+        os.chdir(self.repo)
+        args = ["claude", "contract.md", "--goal", "src/x.py", "--model", "claude-opus-4-7",
+                "--transport", "api"]
+        before = set(self.sessions.iterdir())
+        with patch.dict(os.environ, dict(self.env, ANTHROPIC_API_KEY="dummy"), clear=True), \
+                patch("urllib.request.build_opener") as opener, redirect_stderr(io.StringIO()), \
+                redirect_stdout(io.StringIO()) as output:
+            for fields in ({"stop_reason": "model_context_window_exceeded"}, {"truncated": True},
+                           {"is_truncated": True}, {"status": "incomplete"}, {"stop_reason": "max_tokens"}):
+                result = dict(model="claude-opus-4-7", content=[{"type": "text", "text": "partial"}], **fields)
+                opener.return_value.open.return_value = io.BytesIO(json.dumps(result).encode())
+                with self.assertRaises(ValueError):
+                    external_review.run("plan-review", args, ask)
+                self.assertEqual(output.getvalue(), "")
+                self.assertEqual(set(self.sessions.iterdir()), before)
+
     def test_api_receives_same_material_and_rejects_checkout_before_dispatch(self):
         self.addCleanup(os.chdir, Path.cwd())
         os.chdir(self.repo)
