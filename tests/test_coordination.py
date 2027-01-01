@@ -48,6 +48,16 @@ class Coordination(unittest.TestCase):
         self.write(".config/agent-harness/models.json", {"claude":{"standard":"$(unsafe)"}})
         self.cli("route","claude",ok=False)
 
+    def test_feature_modes(self):
+        names = ("idea_attack", "plan_attack", "outside", "second_opinion", "acceptance", "docs_sync")
+        for mode in ("auto", "manual", "off"):
+            with self.subTest(mode=mode):
+                settings = dict.fromkeys(names, mode)
+                self.write("project/.harness/features.toml",
+                           "".join(f'{name} = "{value}"\n' for name, value in settings.items()))
+                route = json.loads(self.cli("route", "codex", "standard"))
+                self.assertEqual(route["features"], settings)
+
     def test_critic_contract(self):
         for name in ("entry/SKILL.md", "core/skills/plan/SKILL.md", "core/agents/plan-critic.md"):
             body = (ROOT / name).read_text().lower()

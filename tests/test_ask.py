@@ -1,4 +1,5 @@
 """Offline checks for ask, with dummy credentials and no external clients."""
+from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
 import os
@@ -105,6 +106,43 @@ else:
                 history = json.loads(session.read_text(encoding="utf-8"))["messages"]
                 self.assertEqual(len(history), 6)
                 self.assertIn("new-attachment", history[4]["content"])
+
+    def test_fresh_cli_does_not_send_saved_conversation(self):
+        fake_provider(self.root / "claude", '''#!/usr/bin/env python3
+import json, sys
+print(json.dumps({"result": sys.stdin.read()}))
+''')
+        marker = "saved-cli-conversation-marker"
+        self.run_ah("claude", marker)
+        session, = self.store.glob("*.json")
+        saved = session.read_bytes()
+        self.assertIn(marker.encode(), saved)
+
+        fresh = self.run_ah("claude", "fresh question").stdout
+        self.assertNotIn(marker, fresh)
+        self.assertEqual(json.loads(fresh.split("\n", 1)[1]),
+                         [{"role": "user", "content": "fresh question"}])
+        self.assertEqual(session.read_bytes(), saved)
+
+    def test_fresh_api_does_not_send_saved_conversation(self):
+        marker = "saved-api-conversation-marker"
+        question = "fresh question"
+        response = b'{"content":[{"type":"text","text":"ok"}]}'
+        with patch.dict(os.environ, self.env, clear=True), patch("urllib.request.build_opener") as opener, \
+                redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            send = opener.return_value.open
+            for prompt in (marker, question):
+                send.return_value = io.BytesIO(response)
+                with patch.object(sys, "argv", ["ask", "claude", prompt, "--transport", "api"]):
+                    ask.main()
+
+        first, fresh = (call.args[0].data for call in send.call_args_list)
+        self.assertIn(marker.encode(), first)
+        self.assertNotIn(marker.encode(), fresh)
+        self.assertEqual(json.loads(fresh)["messages"], [{"role": "user", "content": question}])
+        saved_questions = [json.loads(path.read_bytes())["messages"][0]["content"]
+                           for path in self.store.glob("*.json")]
+        self.assertCountEqual(saved_questions, [marker, question])
 
     def test_cli_error_with_verdict_keeps_resumed_history_private(self):
         fake = self.root / "agy"
