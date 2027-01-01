@@ -4,7 +4,12 @@
 
 This history covers the public Agent Harness releases. The [earlier template](https://github.com/MSergW/agent-harness-template) has its own version history. Dates use UTC.
 
-## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.7.0...main)
+## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.8.0...main)
+
+## [2.8.0](https://github.com/MSergW/agent-harness/releases/tag/v2.8.0) — 2027-01-01
+
+- [Performance checks](docs/plans/verification-examples.md#checking-a-performance-claim) pair each timing with the work completed in that trial. A faster export that drops required records fails even if a later run succeeds. Missing evidence leaves the result unverified unless a failure is already clear.
+- For approved merges with [branch cleanup](core/skills/git-commit/SKILL.md#5-retire-a-merged-task-branch), the agent requests deletion during the initial GitHub merge and checks the remote and local branches separately. If the remote branch remains, a cleanup push requires the original reviewed commit.
 
 ## [2.7.0](https://github.com/MSergW/agent-harness/releases/tag/v2.7.0) — 2026-12-31
 

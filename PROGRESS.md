@@ -16,7 +16,7 @@ The [adaptive execution experiment](docs/plans/done/adaptive-execution.md) added
 
 ## Next
 
-The [2.7.0 candidate](docs/plans/done/verification-reliability.md) checks disputed audit coverage and reuses current observations. Codex CLI discovered the installed skill in a clean home. Fresh workers completed a controlled interruption trial through a local pull request. Unprompted skill selection, hosted end-to-end automation and live provider compatibility remain unverified. The [local reader](docs/plans/run-discipline.md#local-reader-follow-up) remains experimental.
+[2.8.0](CHANGELOG.md#280--2027-01-01) adds [paired performance checks](docs/plans/done/performance-evidence.md) and [branch cleanup verification](core/skills/git-commit/SKILL.md#5-retire-a-merged-task-branch). A fresh Codex session evaluated synthetic exports with the skill explicitly loaded. Automatic skill selection and live provider compatibility remain unverified. The [local reader](docs/plans/run-discipline.md#local-reader-follow-up) remains experimental.
 
 The [Windows CI trials](docs/plans/done/ci-2.3.2.md#step-3-results) measured a median of 146 seconds with two workers versus 228 seconds with sequential discovery. Windows now uses two workers. See the [CI reference](docs/reference.md#continuous-integration) for timing thresholds and serial diagnostics.
 
