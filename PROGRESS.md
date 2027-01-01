@@ -14,6 +14,8 @@ GitHub Actions runs the offline suite on Linux, macOS and Windows. New version t
 
 The [adaptive execution experiment](docs/plans/done/adaptive-execution.md) added [aggregate check outcomes](docs/plans/verification-examples.md#aggregating-project-checks) to verification and plan closure. The journal and evidence trials ran locally with synthetic inputs. Production routing and the installed CLI are unchanged.
 
+The [macOS Antigravity installer](docs/plans/done/antigravity-language.md) adds sandbox read rules on explicit installation or repair. A clean-home test matched all four rules from a live session. A separate model request in the temporary home required login.
+
 ## Next
 
 [2.8.0](CHANGELOG.md#280--2027-01-01) adds [paired performance checks](docs/plans/done/performance-evidence.md) and [branch cleanup verification](core/skills/git-commit/SKILL.md#5-retire-a-merged-task-branch). A fresh Codex session evaluated synthetic exports with the skill explicitly loaded. Automatic skill selection and live provider compatibility remain unverified. The [local reader](docs/plans/run-discipline.md#local-reader-follow-up) remains experimental.

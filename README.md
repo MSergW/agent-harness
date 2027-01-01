@@ -38,6 +38,8 @@ Download [ah-bootstrap.pyz](https://github.com/MSergW/agent-harness/releases/lat
 
 Replace `codex` in both install commands with `claude`, `antigravity` or a comma-separated list. Run the preview first. Apply only if the paths and selected clients are correct. To choose a version, replace `latest` with its bare version number, for example `2.2.0`.
 
+On macOS, close Antigravity first. Selecting `antigravity` or `all` also grants the client [read access to the launcher, rules and language preferences](docs/reference.md#antigravity-on-macos). Review the proposed rules in the preview.
+
 ### macOS, Linux
 
 Use the checksum command for your platform.

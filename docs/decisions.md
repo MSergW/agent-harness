@@ -10,6 +10,10 @@ Transactions stage the new checkout beside the fixed path, keep the old tree unt
 
 Legacy version directories require a separate migration. Keep the whole old tree and verified external entries until fresh sessions and project hook checks pass. Preserve each project's hook mode, timeouts and custom settings. Rehearse the migration and rollback in an isolated home.
 
+## Antigravity permissions
+
+On macOS, only an explicit managed install or add selecting Antigravity grants [sandbox read access](reference.md#antigravity-on-macos). A profile generator runs in a temporary home. The bootstrap applies the rules separately in the real client configuration after committing the profiles. The shared configuration stays outside the managed inventory and recovery journal so that user edits remain independent and ordinary updates preserve revocations.
+
 ## Test the current checkout
 
 A global installation can lag behind a development branch. Work on this repository uses the local entry skill, procedures and CLI. Test generated profiles in isolation before enabling them in a client.

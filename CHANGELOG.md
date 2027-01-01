@@ -6,6 +6,8 @@ This history covers the public Agent Harness releases. The [earlier template](ht
 
 ## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.8.0...main)
 
+- On macOS, installing or adding Antigravity now grants [sandbox read access](docs/reference.md#antigravity-on-macos) to the CLI and language preferences. Existing users can run `"$AH" install --clients antigravity` after updating.
+
 ## [2.8.0](https://github.com/MSergW/agent-harness/releases/tag/v2.8.0) — 2027-01-01
 
 - [Performance checks](docs/plans/verification-examples.md#checking-a-performance-claim) pair each timing with the work completed in that trial. A faster export that drops required records fails even if a later run succeeds. Missing evidence leaves the result unverified unless a failure is already clear.
