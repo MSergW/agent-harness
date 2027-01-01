@@ -18,6 +18,10 @@ In [2.8.1](CHANGELOG.md#281--2027-01-01), the [macOS Antigravity installer](docs
 
 ## Next
 
+Procedure checks for 2.9 started at `4f74714`. Step 1 (`49bfe33`) passed independent review and 52 focused tests (49 on the baseline). Step 5 added [step and PR notices](docs/reference.md#planning). Installed instructions grew from 8,624 to 8,894 words by `wc -w`. In two disposable bare repositories, pushing a moving branch published both files. Pushing the checked ID published only the approved file and left the successor local. This tests the refspec alone.
+
+**NOT CHECKED** for the [client scenarios](docs/plans/verification-examples.md#checking-a-planned-action). Fresh isolated homes reported no login for Codex, Claude Code or Antigravity. No model turns ran. Resume with authenticated disposable profiles before claiming live acceptance. Keep release pending an owner decision if evidence remains unavailable.
+
 After merging, check the [tree reuse summary](docs/plans/done/ci-tree-reuse.md) on the first manual Test run on `main` and the next release tag. The [CI reference](docs/reference.md#continuous-integration) describes how to force a fresh matrix.
 
 [2.8.0](CHANGELOG.md#280--2027-01-01) adds [paired performance checks](docs/plans/done/performance-evidence.md) and [branch cleanup verification](core/skills/git-commit/SKILL.md#5-retire-a-merged-task-branch). A fresh Codex session evaluated synthetic exports with the skill explicitly loaded. Automatic skill selection and live provider compatibility remain unverified. The [local reader](docs/plans/run-discipline.md#local-reader-follow-up) remains experimental.

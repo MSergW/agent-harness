@@ -15,6 +15,8 @@ The installer registers one skill, [agent-harness](../../entry/SKILL.md). Descri
 
 For a known local fix, skip exploration and planning and verify the result. A draft-only request stops at the plan. Optional additions need your agreement. For a read-only handoff, ask for the checkpoint in chat.
 
-When you request implementation, the agent can commit checked work and push its own task branch without asking. Plan steps also need independent review before commit. Once the whole plan is implemented and verified, the agent can open a pull request automatically. Your instructions and stricter project rules take priority. Say “leave changes uncommitted” or “commit locally only” to limit the work.
+Before each planned step, the agent tells you what it will do, what approval covers it and how external review was handled. It names the worker and model or explains why it will edit directly. A notice cannot replace required approval.
+
+When you request implementation, the agent can commit checked work and push its own task branch without asking. Plan steps also need independent review before commit. Before opening or updating a pull request, the agent finishes verification of the whole plan and reports the head, files, review, latest check and any gaps. For an existing PR this happens before the push that updates it. Your instructions and stricter project rules take priority. Say “leave changes uncommitted” or “commit locally only” to limit the work.
 
 PR approval, auto-merge, merges, updates to shared or default branches under any name, tags, releases and deployments each require your explicit approval. Project settings can automate review steps. Sharing with external reviewers and paid runs still require your approval.

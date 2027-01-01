@@ -167,6 +167,12 @@ docs_sync = "manual"
 
 Use `auto` for applicable steps after announcing the model and count, `manual` to wait for approval and `off` to skip unless explicitly requested. A deep plan can use four critics and a judge. Sharing data and incurring charges require separate authorization.
 
+Before delegating or editing a [planned step](../core/skills/plan/SKILL.md#execute-or-resume), the coordinator states the scope, approval basis and applicable external decisions. It identifies the assignment and requested model or explains the direct edit and names its own model. Approving a plan while leaving an optional review offer unanswered allows authorized local work. The coordinator records `not sent (unanswered)` once in Decisions. A mandatory check stays open.
+
+Before each [planned push](../core/skills/git-commit/SKILL.md#1-check-authority), the coordinator compares every commit and file since the intended base with the approved scope and pushes only the checked commit ID. A branch without a PR can receive checked intermediate pushes. Opening or updating a PR requires verification of the whole plan and a notice covering the head, files, review, latest check and gaps. Give this notice before opening a PR or **before pushing** to an existing one. Confirm the resulting head and base.
+
+These are coordinator instructions. They do not intercept native tools or prove live display. Report missed or late notices even after recovery. See the [synthetic cases](plans/verification-examples.md#checking-a-planned-action).
+
 ## Specialist memory
 
 ```bash

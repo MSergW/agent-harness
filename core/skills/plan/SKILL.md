@@ -44,7 +44,11 @@ Record the Agent Harness fingerprint from `"<AH_ROOT>/bin/ah" route` at planning
 
 On the agreed branch record Base (starting SHA or unborn), dirty paths and baseline failures once. Keep before-copies of overlapping changes as needed. On interruption use [handoff §1](../handoff/SKILL.md#1-record-honest-verification-state). On resume keep Base, check for active workers, reconcile files and commits, and [reuse current evidence](../verify/SKILL.md#reuse-current-evidence). Preserve partial work and continue at the first unmet outcome.
 
-Use `"<AH_ROOT>/bin/ah" route <claude|codex|agy> <light|standard|deep>` per step. Keep model names out of plans. In Claude pass model=sonnet for light/standard, opus for deep by default. In Codex verify available models and effort before a fresh spawn. In Antigravity use the selected model if supported. When inheritance is unavoidable disclose it before work. Do not silently upgrade or replace a worker. For a locally executed light edit state the coordinator model and reason. Follow entry's progress reporting.
+Use `"<AH_ROOT>/bin/ah" route <claude|codex|agy> <light|standard|deep>` per step. Keep model names out of plans. In Claude pass model=sonnet for light/standard, opus for deep by default. In Codex verify available models and effort before a fresh spawn. In Antigravity use the selected model if supported. When inheritance is unavoidable disclose it before work. Do not silently upgrade or replace a worker.
+
+Before delegating or editing each planned step, verify approved scope and all due offers (`outside`, manual `plan_attack`, applicable `second_opinion`). Autonomy cannot replace required project confirmation. If the owner approves the plan without answering an offer, record “not sent (unanswered)” once in Decisions. Continue authorized local work without asking again. Silence never waives required checks. Stop for missing prerequisites, cite their sources and group open questions.
+
+Add scope, approval basis and applicable external decisions to entry’s delegation line. Before direct edits give those details, step, coordinator model and reason. Proceed without waiting. Notices grant no authority. Correct known omissions before acting. Disclose later discoveries without repeating actions.
 
 Do the requested step or run the requested sequence without routine pauses. Run steps in order. Only independent steps with disjoint files that the plan marks [parallel] may overlap. During overlap workers edit only declared files and report other affected docs, the coordinator alone edits shared documents and stages, nobody uses stash, checkout, restore or reset, and baseline probes run in a disposable copy. Tell reviewers which paths belong to other steps.
 
@@ -61,3 +65,5 @@ Ensure an independent ah-reviewer review covers interactions across substantive 
 Compare each decision and criterion with evidence via verify §4, including applicable independent acceptance. Satisfy the final full check in verify §1.
 
 Use the aggregate project check result from verify §1. `FAIL` and `BLOCKED` keep the plan open and prevent opening its PR. `PASS_WITH_GAPS` permits closure and PR creation under this check when every gap is disclosed. Review, acceptance and Git rules still apply. Use handoff when useful and archive only completed plans.
+
+In the final response after the last action, including PR creation or update, disclose any missed, incomplete or late notices. Report unknown emission separately. Preserve earlier omissions after recovery.
