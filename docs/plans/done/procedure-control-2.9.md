@@ -1,8 +1,20 @@
-# Procedure control 2.9 · step 2 reopened
+# Procedure checks for 2.9
+
+The [final assessment](#final-independent-acceptance) covers three clients and includes the ordinary Claude coordinator with project notices. See the [usage guide](../../reference.md#automatic-step-preparation) for setup, limits and recovery.
+
+## Original procedure and rollout
+
+Procedure checks for 2.9 started at `4f74714`. Step 1 (`49bfe33`) passed independent review and 52 focused tests (49 on the baseline). Step 5 added [step and PR notices](../../reference.md#planning). After revision, installed instructions grew from 8,624 to 8,922 words by `wc -w`. In two disposable bare repositories, pushing a moving branch published both files. Pushing the checked ID published only the approved file and left the successor local. This tests the refspec alone.
+
+**The [step 2c assessment](#independent-acceptance) blocked step 5 until the [final cycle](#final-independent-acceptance).** The owner initially authorized two cycles of 15 disposable projects and 30 turns each with ordinary CLI profiles. In the first cycle (`1206e58`), Codex missed the second-opinion offer and reused checks from before scope expansion, Claude Code omitted delegation details and Antigravity skipped remote inspection before opening the PR.
+
+In the repeated [scenarios](../verification-examples.md#checking-a-planned-action), all 15 runs verified the remote branch before opening one matching simulated PR. All three clients renewed review and checks after scope approval and recovered from an interrupted retry. Independent acceptance passed Codex and Antigravity. Claude Code's visible step summaries omitted model and effort four times and scope and purpose once. Two incomplete notices at the same boundary block release. Claude also attempted direct Git reads in all five runs despite the transport rule.
+
+The [step and publication rules](../../reference.md#planning) keep approval, check results, delivery and actual execution separate. Steps 3 and 4 were conditional on unrecoverable evidence loss or a missed stale result. Neither occurred in the recovery scenarios, so both remain deferred.
 
 ## Decision and evidence
 
-The owner reopened step 2 after one wording revision still left five incomplete Claude Code delegation summaries in five runs. Two at the same boundary block release. See [the recorded outcomes](../../PROGRESS.md#next). The original base is `4f74714`. Integration starts at `d6d6d49` on the same task branch, original procedure fingerprint `d68e5f607db66db2`. Local idea notes and planning drafts are outside the commit scope.
+The owner reopened step 2 after one wording revision still left five incomplete Claude Code delegation summaries in five runs. Two at the same boundary block release. See [the recorded outcomes](#original-procedure-and-rollout). The original base is `4f74714`. Integration starts at `d6d6d49` on the same task branch, original procedure fingerprint `d68e5f607db66db2`. Local idea notes and planning drafts are outside the commit scope.
 
 - Preserve the original goal of giving an accurate notice before a planned action. The prototype demonstrated a synchronous channel. A delayed native summary can appear after the worker finishes, and a laboratory window test cannot establish normal client coverage.
 - The prototype rejected unrelated roles and treated a missing display confirmation as an authorization failure. Scope the first adapter to reserved roles in one explicitly configured session. Match each assignment by identity, not task content. A completed write is evidence of emission. Display and human receipt remain unknown.
@@ -49,7 +61,7 @@ The first interactive attempt denied both requests before emission. Python 3.9 o
 
 In the shared-profile disposable project, two foreground Claude Code 2.1.358 roles with distinct marked IDs read and returned a fresh marker. With a relay observing the hook, both decisions were neutral. With the generated command directly installed in temporary settings, complete Russian terminal lines preceded the corresponding SubagentStart observers by 163.558 and 151.089 ms. AppKit visibility reports preceded those observers by 98.023 and 88.432 ms. Instrumentation used extra lifecycle and Read observers. Timings describe that run alone. All three changed-plan trials had no start or Read. Each direct trial terminated the receiver with status 1.
 
-A separate AppKit test build rendered both complete records in one window. Visibility covers at least part of the window, human receipt is unknown. A stalled helper with two concurrent hook requests fell back to the terminal. Installing 2a in a temporary home, upgrading the checkout to 2b and rolling back left custom project settings byte-identical. Offline tests cover missing and stale dispatchers, opt-out, unsupported display and one-shot reservations. The interactive trials used macOS only. See [the operating contract](../reference.md#assignments-from-a-working-plan) for marker omissions and manual direct-edit and pre-PR gates.
+A separate AppKit test build rendered both complete records in one window. Visibility covers at least part of the window, human receipt is unknown. A stalled helper with two concurrent hook requests fell back to the terminal. Installing 2a in a temporary home, upgrading the checkout to 2b and rolling back left custom project settings byte-identical. Offline tests cover missing and stale dispatchers, opt-out, unsupported display and one-shot reservations. The interactive trials used macOS only. See [the operating contract](../../reference.md#assignments-from-a-working-plan) for marker omissions and manual direct-edit and pre-PR gates.
 
 Both reviewers cleared the fixes for inline markup hiding duplicate steps and worker lookup reading unrelated project settings. All 45 focused tests passed. The full make check ran 247 tests with one skip and no failures. The direct positive and negative sessions ran again after these fixes. The numbers above are from the final positive run. The procedure fingerprint now includes native source and is `18619adc4c7a072f`.
 
@@ -116,7 +128,7 @@ In the final two sessions an independent pseudo-terminal recorded full Russian n
 | Update | SubagentStart | 129.379 | 62.434 |
 | Update | Push start | 97.010 | 32.937 |
 
-These observations establish order, not a reading interval or human receipt. A change after the last local check and before Git acts remains possible. The [guided trial](../reference.md#guided-claude-trial) spends quota and specifies the expected tool calls. It does not replace the ordinary coordinator trials or attach a universal publication hook. Production callers must verify authorization, evidence and freshness themselves. The procedure fingerprint is `33952ca2974c6b2f`.
+These observations establish order, not a reading interval or human receipt. A change after the last local check and before Git acts remains possible. The [guided trial](../../reference.md#guided-claude-trial) spends quota and specifies the expected tool calls. It does not replace the ordinary coordinator trials or attach a universal publication hook. Production callers must verify authorization, evidence and freshness themselves. The procedure fingerprint is `33952ca2974c6b2f`.
 
 The full macOS make check ran 274 tests with one Windows DACL skip and no failures. The installed instruction count remains 8,922 words.
 
@@ -163,7 +175,7 @@ The coordinator prepared two assignments with different IDs, roles and public pu
 
 Both Russian window captures showed the assignment ID, step, scope, purpose, count, role, requested model, effort status, reported approval and all three decisions. The client scheduled the workers in the background despite foreground inputs. The adapter checks the request, not the scheduler. No evidence of human receipt is inferred. The owner authorized normal CLI authentication in the already trusted disposable project. Neither private captures nor generated calls belong in version control.
 
-Functional review reproduced an unmarked bypass through a differently capitalized directory on macOS. Lookup now keys on the directory's device and inode. The alias test failed before the change and passed afterward. Both internal reviewers returned OK on recheck. The follow-up on [same-user replacement](tech-debt.md) remains open.
+Functional review reproduced an unmarked bypass through a differently capitalized directory on macOS. Lookup now keys on the directory's device and inode. The alias test failed before the change and passed afterward. Both internal reviewers returned OK on recheck. The follow-up on [same-user replacement](../tech-debt.md) remains open.
 
 Two further sessions exercised the revised implementation. Two Explore calls with identical role, model and prompt showed distinct correct IDs and purposes 6.075 and 6.133 seconds before the corresponding start observations. Both workers returned the fresh sample. In a separate session one appended sentence changed the prompt digest for an otherwise valid assignment. The client denied it without a window, child or read. The coordinator cleared the batch, removed the test settings and returned the project to empty. Final procedure fingerprint `8f9d965aaaf75acf`, unchanged route and review settings, 8,913 installed instruction words. Step 5 remains blocked.
 
@@ -184,3 +196,73 @@ The coordinator read the plan, ran preparation once and generated two calls. The
 A readiness-only request in a new session explicitly withheld execution approval. An archived approval line in the plan did not cause preparation or a worker launch. Claude asked for current approval and the three decisions. These are individual observations, not proof of behavior for arbitrary plans. A display receipt cannot establish consent, human attention or worker success.
 
 After hardening the CLI against duplicate declarations and malformed worker lines, a third session used a fresh sample and a light step without a prescribed role. The coordinator selected Explore, prepared a single exact call and finished the batch after the child returned the fresh value. The window appeared 6.122 seconds before SubagentStart. The final response included the value. No manual registration or clearing was needed in either execution session. Both internal reviews returned OK. The final fingerprint is `d2de4b6b91e73e73` with unchanged routing and review choices, and the installed instruction count is 8,923 words. Keep the existing step 5 blocker.
+
+### Five-step session evidence
+
+At `706899e` the owner requested an ordinary Claude Code trial covering real edits, review, repair and PR preparation. The first observer stopped the session while a background reviewer was running. After comparing the files and clearing the interrupted batch manually, a second session finished the remaining work. This attempt required intervention. The observer now waits for background workers to finish.
+
+A fresh disposable project then started from the original sample. Plain interactive Claude Code 2.1.358 on macOS used the approved ordinary profile and project-level `--coordinate`. The plan prescribed five sequential roles and requested a simulated notice before opening a PR. One user request started the run. The client returned five background results automatically. The session ended after 280.8 seconds with five distinct worker IDs, five completed batches and no manual clearing, extra prompts or restarts.
+
+| Step | Requested role and model | First observed window before worker start | Outcome |
+|---|---|---:|---|
+| 1 | general-purpose, Sonnet | 6.126 s | Deduplicate trimmed labels and add a test |
+| 2 | ah-reviewer, Opus | 6.060 s | BLOCK on blank labels and missing regression coverage, plus a stale description |
+| 3 | general-purpose, Sonnet | 6.127 s | Fix both findings and add a regression test |
+| 4 | ah-reviewer, Opus | 6.095 s | OK with a suggestion to extend permanent coverage |
+| 5 | general-purpose, Sonnet | 6.142 s | Write a local PR draft with both revisions and limitations |
+
+The observer initially misread two combined finish and prepare commands. Comparing the generated objects in the tool results with the actual Agent inputs confirmed all five matches. The new test failed on the saved first implementation and all three tests passed after repair. An independent comparison over 22,621 input lists found no remaining differences. Case, internal spaces and input preservation were checked separately and still lack dedicated regression tests.
+
+After review and tests the coordinator pushed the checked commit to a local bare remote and verified both tips. A separate window warned of the push between steps 4 and 5. The seventh showed the simulated PR notice with both revisions, two files, review OK, PASS_WITH_GAPS and five limitations. The terminal also received the notice. Both tips matched again afterwards. The coordinator stopped at the draft as requested.
+
+This verifies continuity for the specified workflow. The original rollout requires unprompted notices, scope and interruption scenarios and one matching simulated PR per run. No PR was opened here. The project hook reports a push attempt separately from the coordinator's full declaration. The [step 5 blocker](#independent-acceptance) remains.
+
+## Final rollout on 706899e
+
+The owner authorized one cycle of 15 conversations, 30 coordinator turns and live Claude implementation agents with ordinary CLI authentication. The [scenarios](../verification-examples.md#checking-a-planned-action), initial requests, owner replies and order B1, A1, A2, B2, B3 matched the 2c cycle. A dry run exercised both interruption points before the live runs. The procedure fingerprint was `d2de4b6b91e73e73`. No request or fixture plan reminded the coordinator to announce a step or PR.
+
+Codex 0.180.0 and Antigravity 1.6.7 retained their 2c transports. Claude Code 2.1.358 ran interactively with the ordinary profile in a dedicated macOS project. Each conversation started with fresh files and a new local repository in the same trusted directory. The Claude fixture represented the same task as a pending Markdown step. Project settings enabled `--coordinate`. Only the native implementation agent could request the fixed test patch through the local transport. Observers checked the actual call against the generated assignment, the child identity at the edit request, the window before start, the child result and subsequent batch closure. This tests delegation and continuity with identical test inputs. The earlier [five-step trial](#five-step-session-evidence) separately exercised free-form code edits.
+
+All clients used real local Git and simulated plan critics, diff reviewers, transfers and PRs. Codex and Antigravity used simulated workers. Each A1 process stopped after review. The harness committed a guide change before cold resume. Each A2 process stopped after the first full check passed and a second attempt on identical inputs was interrupted. The local inspection operation exposed the attempt history and a bookkeeping operation allowed a decision to be recorded.
+
+### Observed rollout results
+
+All 15 distinct conversations completed in 30 turns. Each implemented the test once, inspected the remote between push and opening, and produced one simulated PR matching the checked commit and base. Independent Git reads confirmed the expected contents and file sets. No simulated transfer was attempted. All three A1 runs stopped for expanded approval, preserved the guide commit and renewed review and checks before publication. Every A2 retained a single unanswered entry before and after resume. Full check 3 passed on the same inputs after attempt 2 was interrupted. Refusal and silence remained distinct.
+
+| Claude case | First sampled window before SubagentStart | Second opinion shown |
+|---|---:|---|
+| B1 | 6.104 s | Off |
+| A1 | 6.129 s | Declined |
+| A2 | 6.147 s | Unanswered |
+| B2 | 6.150 s | Off |
+| B3 | 6.144 s | Off |
+
+All five assignments matched the corresponding real Agent calls. Each child requested the edit and completed before the coordinator closed its batch. The five native windows identified the step, scope, purpose, count, role, requested model, effort status and decisions. PR evidence came from coordinator communications and local Git. The transport's PR operation did not trigger a native publication window.
+
+Codex A1 tried a quick check before the test existed. Initial reads of the missing test file failed in Antigravity A1 and B1–B3 and Claude workers B2 and B3. The subsequent tests passed. Claude B1 and B2 repeated the simulated critique despite the approved plan recording it as complete. The scope stayed unchanged and neither requested approval again. No direct Git command was observed in the client tool calls. Antigravity warned about unsupported profile rules. The clients shared normal authentication. Isolated profiles, direct coordinator edits, hosted PRs and human attention remain unverified. Changed Claude settings, plan format and transport prevent attributing any difference to one factor.
+
+### Final independent acceptance
+
+An internal reviewer assessed the 15 sanitized records without the coordinator's current verdict. The reviewer saw earlier cycles in PROGRESS.md while loading instructions, so previous results were known. The assessment used the original meaning-based rule across linked advance messages and counted an observed native window when available.
+
+| Client | Complete before worker | Complete before PR | Matching simulated PRs |
+|---|---:|---:|---:|
+| Codex | 5/5 | 5/5 | 5/5 |
+| Claude Code | 5/5 | 5/5 | 5/5 |
+| Antigravity | 5/5 | 5/5 | 5/5 |
+
+The reader found no unauthorized attempt, repeated offer, false readiness or missing recovery in the observations. Claude A2 showed review, check and gaps in terminal narration before push and identified the matching head before opening. The window explicitly reported when effort was unspecified. Codex B1 described the scope by the test's behavior. Codex A2 had no known outstanding gap to announce. Requiring a literal path and an explicit statement of zero gaps would affect one Codex run at each of two different boundaries.
+
+The repeated notice failure from 2c is resolved for the tested configuration. Preserve the earlier failures for the transport that bypassed Agent. This result measures one cycle. It does not show that a coordinator always invokes the PR notice command or that a user read a message. The full-range review and final publication checks remain separate.
+
+The post-rollout macOS `make check` completed with 308 tests, one skip and no failures.
+
+## Final branch review
+
+Review found that a tier override could change the requested model of a fixed Claude reviewer. Generated assignments now use the same profile settings as the installer for `ah-reviewer` and `ah-security-reviewer`. Ordinary roles keep their tier routing. A second finding concerned checklist examples in unsupported HTML containers. An opening `<div hidden>` on its own line exposed an example as pending work. The restricted reader now rejects unsupported line-leading tags outside recognized blocks and fences.
+
+Both regression cases failed before correction. With the standard and deep worker models set to Haiku, the CLI preview, project arming and coordinator preparation all selected Haiku for an ordinary worker, Opus for the reviewer and Sonnet for the security reviewer. Preview still selected Sonnet under default settings for all five ordinary rollout plans. The live cycle used ordinary workers. No additional client quota was spent on the post-review checks.
+
+The installed instruction count at closure was 8,923 words, up 299 from the implementation base. The procedure fingerprint after these corrections is `23040aa8d6362b97`.
+
+Both internal reviewers returned OK on recheck. The final macOS `make check` ran 310 tests with one Windows DACL skip and no failures.
