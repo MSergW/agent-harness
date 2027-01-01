@@ -11,9 +11,20 @@ Check the current branch, worktree ownership, project rules and repository defau
 
 When the owner requests implementation, commit and push checked task work without asking. Intermediate commits need passing targeted checks. Agreed plan steps also need independent `ah-reviewer` OK before commit. Review substantive changes before delivery. Confirm that [verification evidence](../verify/SKILL.md#reuse-current-evidence) applies to the change being committed. Honor stricter project rules and owner limits. A commit-only request authorizes no push.
 
-Before pushing, verify the current branch and any existing remote counterpart belong to this task. Confirm a single intended push destination, no mirror or ref remapping, and only checked task commits in the outgoing range against the remote tip (intended base for a new branch). If uncertain, stop and ask. Push one literal same-name branch, e.g. `git push --no-follow-tags origin refs/heads/task/retry:refs/heads/task/retry`. Never use a bare push, force, wildcards, extra refs or tags.
+Capture the full task tip ID before verification. Before pushing, confirm task ownership locally and remotely, one intended destination, no mirroring or ref remapping, and only checked task commits since the remote tip (intended base for new branches). Stop and ask if uncertain.
 
-Once the entire plan meets [closure requirements](../plan/SKILL.md#close-the-plan), verify the PR base, published head and that the closure evidence applies to that change. Open a PR without asking unless one already exists for that work. Other commits, pushes and PRs need explicit permission. Get explicit owner approval for each PR approval, auto-merge, merge, shared branch update, tag, release or deployment.
+Before each planned push verify approved scope and applicable checks and review for every commit and file in `<intended-base>..<checked-sha>`, including tests, docs, fixes and bookkeeping. Stop for unrelated work. Preserve it and ask about exclusion (keep a separate local ref) or expansion. **After scope approval renew independent review and rerun the full check before pushing expanded work.**
+
+Defer every planned push updating an open PR until closure and notice. Immediately before publication recheck local, remote and base tips, ownership, destination and PR status. Stop on drift or uncertainty. Push only the checked commit. Substitute the full verified ID for `<checked-sha>` and the verified same-name branch for `task/retry` in `git push --no-follow-tags origin <checked-sha>:refs/heads/task/retry`. Never use a bare push, force, wildcards, extra refs or tags.
+
+After [plan closure](../plan/SKILL.md#close-the-plan), verify review coverage and current checks.
+
+- **New PR** — Push unless the checked head is already published. Independently read back remote head and base. Verify both and the full diff, announce, then open the authorized PR without asking.
+- **Existing PR** — Verify local head, base and full diff, announce, then push.
+
+Announce head, files (count and path summary for large changes), review result, latest check and verification gaps. Correct omissions first. Proceed without waiting. Confirm matching PR head and base. Reconcile mismatches before further publication or completion.
+
+Other commits, pushes and PRs need explicit permission. Get explicit owner approval for each PR approval, auto-merge, merge, shared branch update, tag, release or deployment.
 
 Before running an approved merge, check [branch cleanup](#5-retire-a-merged-task-branch). Check eligibility before passing `--delete-branch` on the first GitHub merge command.
 

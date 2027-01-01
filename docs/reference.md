@@ -146,6 +146,180 @@ Run `"$AH" language` or `& $AH language` to print the configured fields as JSON.
 
 The first command prints JSON. The second previews destination paths. Remove `--dry-run` to apply the merge after checking the project settings. Session start provides repository context, including recent commits and an excerpt of `PROGRESS.md` when available. Omit `--start-only` to add a shell guard that checks for common destructive commands. The guard uses heuristics and cannot enforce access control. Reapplying `--start-only` removes the managed guard.
 
+### Automatic Claude project notices
+
+On a Mac with a desktop session, Apple developer tools and a trusted, stable Harness checkout, run these commands from the project root. Preview the generated groups first. Check existing settings for other handlers and keep a backup.
+
+```bash
+"$AH" hooks --clients claude --notices
+"$AH" hooks --clients claude --notices --write .
+claude
+```
+
+The second command merges SessionStart, the shell guard and one PreToolUse group in `.claude/settings.local.json`. Future ordinary sessions use it automatically. No launcher, extra terminal, temporary session settings or worker marker is required. A plain hooks reinstall preserves the opt-in. To remove managed notices while keeping the guard, run `"$AH" hooks --clients claude --no-notices --write .` and restart Claude. Use `--start-only` to remove both managed checks. Inspect customized groups separately. Disable notices before moving to a headless client or downgrading.
+
+**Covered calls wait for a visible window.** The handler builds a temporary AppKit panel and normally keeps it up for six seconds before returning. Project windows for one local user queue across sessions. A failed build, unavailable desktop, hidden panel or excessive queue delay returns a denial when the handler runs. The internal deadline is 28 seconds with a 35-second client timeout. Check tool history before deciding how to recover. Disabled hooks, client interruptions and broken installations can bypass this mechanism. Visibility means some window area was visible. It does not establish human receipt or grant permission.
+
+- Each Agent attempt shows a count of one and recognized roles and requested model aliases. Custom or missing values appear as unknown. The hook never displays prompt text, descriptions or shell arguments. English and Russian follow the notes preference. Keep reporting the actual approved assignment, effort and review decisions before delegating. The window cannot infer them. For exact matching use [plan-bound windows](#plan-bound-project-windows) or the separate terminal receiver. Combining both modes may show two notices.
+- Bash inputs beginning with literal `gh pr create` or `git push` trigger an attempt notice. A push may have no PR. Wrappers, aliases, compound prefixes, other clients, direct edits and hosted API calls are outside this detector. Still verify and report the full [publication declaration](#notices-before-pr-publication) before acting.
+
+#### Automatic step preparation
+
+For a **dedicated macOS project**, install the coordinator once from the same trusted checkout. This adds a SessionStart instruction to the normal notice and guard hooks. A batch restricts Agent calls for the entire project, including other sessions. Check the existing settings before applying.
+
+```bash
+"$AH" hooks --clients claude --coordinate --write .
+claude
+```
+
+Ask Claude to execute an agreed step of your Markdown working plan. For example, a plan could contain `- [ ] 2g. [standard] [parallel] Have Explore and general-purpose independently read sample.txt and compare their first lines.` Give the actual approval and review decisions in the conversation. No selector file, JSON, extra terminal or special launch flags are required. The coordinator reads the plan and writes the briefs. Tell it which work is approved if the scope is ambiguous. A checklist entry alone grants no permission.
+
+The coordinator runs `ah notice claude --plan FILE --prepare-step ID` with `--owner-approved`, `--outside`, `--plan-attack` and `--second-opinion` declarations. Each decision uses one of the [notice states](#per-session-claude-agent-notices). It supplies one UTF-8 line per worker through a quoted here-document, with role, public scope, public purpose and a single-line prompt separated by pipes. Only the prompt may contain further pipes. Keep secrets out of all fields. Command history and tool output can include the briefs. The usual 128-worker and 128 KiB limits apply to input and generated selectors.
+
+The CLI checks both project hooks, validates the pending step and selects a model for each role, then reserves a batch and returns private Agent inputs. Claude must check them, use the exact calls and wait for every successful result before invoking `--finish-batch TOKEN --results-checked`. This releases only its own unexpired coordinator batch after every window reported visibility. The batch lifetime defaults to 300 seconds. Select `--timeout` up to 3600 seconds for longer tasks. Neither the declarations nor the display receipts independently prove permission or worker success. The coordinator interprets prose and checks results. It can miss instructions. Verify the notices and tool history.
+
+If anything fails, stop and inspect history. After all windows close, the owner can [clear the batch](#plan-bound-project-windows) and recheck the plan before assigning unfinished work. Avoid retrying spent calls. Reinstalling normally preserves coordinator mode. After cleanup, `--notices` restores ordinary notices without the coordinator instruction. `--no-notices` removes both. Restart Claude after changing the hooks.
+
+#### Plan-bound project windows
+
+Use this mode in a dedicated project when the owner has approved the work and every due decision has been checked. **Arming restricts Agent calls for the whole project, including other Claude sessions, until cleared.** Bash notices stay unchanged. Start in the physical project root after installing `--notices` above. Use the [working plan and selectors](#assignments-from-a-working-plan) below. Keep selectors and generated calls private. Read the actual decisions from the approved work, including any unanswered offers. The plan supplies a unique pending step and its routing tier. The coordinator supplies each assignment's public text and decisions. No hook verifies consent.
+
+```bash
+"$AH" notice claude --plan work.md --arm-project --timeout 300 < selectors.json
+claude
+```
+
+The first command checks the local hook registration and prints private Agent inputs including prompts. Review them. Give only the approved calls to the coordinator in the fresh ordinary session. Use each object exactly, including its generated `ah-work:` description, without extra fields or background requests. No other terminal or session flags are needed. Do not mix with the per-session receiver. The client can still schedule work in the background. Dispatch sequentially to avoid the window queue deadline.
+
+- The first exact match binds the batch to one client session. The handler checks project root, role, requested model, ID and exact prompt digest. An unmatched, expired, repeated or stale call is denied. Each localized panel shows one assignment including step, scope, purpose, count, role, requested model, effort and the coordinator's declarations. The handler checks the plan again before display and after closing. A later change remains possible.
+- A private per-user temporary file holds public fields, plan path and digest, batch ID, expiry and hashed identifiers. It contains no prompts. The lifetime is 1–3600 seconds, default 300. Expiry stops calls but does not erase the file. A missing file rejects marked calls and restores ordinary handling for unmarked calls. Disabled hooks, client overrides, same-user changes or removal of project state can bypass coverage. The marker grants no permissions.
+- An ID is spent before display, even if the panel fails. On denial, interruption, a busy window or missing output, stop and inspect tool history. Once windows have closed, clear from the same directory. Check authorization and the current plan again before preparing only the remaining work with new IDs.
+
+```bash
+"$AH" notice claude --clear-project
+```
+
+Clear after completion and before removing hooks or moving the project. This leaves the ordinary project windows and guard installed.
+
+### Per-session Claude Agent notices
+
+`ah notice claude` is an experimental POSIX adapter for an explicitly planned foreground call. Use a separate terminal you can see. It does not install hooks, start Claude, edit client profiles, or check the truth of an approval. The coordinator must verify the plan, permission, scope and required decisions independently. The following example assumes those checks are complete and you have permission to read a disposable `sample.txt`.
+
+In terminal A, start in the project root and leave the receiver running. The example digest covers exactly `Read sample.txt and report the first line.` encoded as UTF-8 without a trailing newline.
+
+```bash
+"$AH" notice claude --language en --timeout 300 <<'JSON'
+[{
+  "id": "read-one",
+  "step": "2a",
+  "scope": "sample.txt",
+  "purpose": "Check the first line",
+  "role": "ah-plan-reader",
+  "model": "opus",
+  "effort": null,
+  "prompt_sha256": "484bc5068e2d8b254911c7536bbbb5b01e733ef4ab03172577dd95228abbed25",
+  "approval": "owner-approved",
+  "outside": "declined",
+  "plan_attack": "completed",
+  "second_opinion": "declined"
+}]
+JSON
+```
+
+The first stderr line gives a fresh `session_id` and a temporary `settings` path. In terminal B in the same project, substitute those values below. The example uses Claude Code and consumes client quota. Inspect existing client policies and hooks before combining them with these settings.
+
+```bash
+claude --session-id '<session_id>' --settings '<settings>' \
+  --agents '{"ah-plan-reader":{"description":"Read the assigned sample","tools":["Read"],"model":"opus","prompt":"Read only the assigned sample."}}' \
+  'Call Agent once with exactly {"subagent_type":"ah-plan-reader","description":"read-one","model":"opus","prompt":"Read sample.txt and report the first line."}. No other calls or retries.'
+```
+
+Use a new ID per assignment, even for the same role and prompt. The case-sensitive ID and the part after `ah-plan-` each start with a lowercase ASCII letter and use up to 32 lowercase letters, digits or hyphens. The built-in role `ah-plan-critic` is excluded and cannot be registered. For these reserved roles the description must equal the ID. Include the explicit requested model (`opus`, `sonnet` or `haiku`). Omit effort and other overrides from the call. Only `run_in_background: false` is also accepted. Compute a digest locally with `printf %s 'exact prompt' | shasum -a 256`.
+
+Provide 1–128 assignments in one UTF-8 array up to 128 KiB. All fields are required. Use only public printable text without pipes or surrounding whitespace for step, scope and purpose (32, 120 and 100 characters respectively). The only supported approval declaration is `owner-approved`. Each offer has its own status, one of `completed`, `declined`, `unanswered` after plan confirmation, `inapplicable`, or `off`. Never classify silence as refusal. An unmet mandatory check still blocks the work. Use `--language ru` for Russian. The default uses the notes preference, falling back to the reply preference. Russian selects `ru`, other languages default to English.
+
+The receiver checks the session, working directory, assignment and call ID. The hook sends a prompt digest over a private Unix socket. Public fields go to stdout. Success means one complete line was written before the hook returned control to Claude. It neither confirms visibility nor grants permission. The hook denies a reserved call when it cannot verify the assignment or receipt. Check the terminal and tool history on failure. Emission may be unknown after a partial write or lost reply. Never resubmit automatically. A consumed ID stays reserved even if writing fails.
+
+#### Assignments from a working plan
+
+For a plan containing `- [ ] 2b. [deep] Verify sample.`, prepare a private JSON file with one selector per worker. Supply the actual approval and offer decisions. Keep prompts and private files out of version control.
+
+```json
+[{
+  "id": "read-one", "step": "2b", "role": "general-purpose",
+  "scope": "sample.txt", "purpose": "Check the first line",
+  "prompt": "Read sample.txt and report the first line.",
+  "approval": "owner-approved", "outside": "declined",
+  "plan_attack": "completed", "second_opinion": "declined"
+}]
+```
+
+```bash
+"$AH" notice claude --plan work.md --preview < selectors.json
+"$AH" notice claude --plan work.md --panel < selectors.json
+```
+
+Preview prints **private tool inputs including prompts** to stdout and exits. Check them against the approved work. Start a fresh Claude session as above using the second command's settings and UUID. Request those exact foreground calls with roles available to that client. Neither command starts an agent. For ordinary workers the generator uses the step tier and the same overrides as `ah route claude`. The built-in `ah-reviewer` and `ah-security-reviewer` use the Claude models from their specialist profiles in this checkout, regardless of tier or worker overrides. The reserved `ah-plan-critic` remains excluded. The receiver checks the exact prompt digest and the entire plan digest before each emission. A detected change ends the session. Recheck approval before starting over. There is no file lock or proof of consent.
+
+Use a regular unlinked UTF-8 plan up to 1 MiB, with no symlink components. Use a relative project path or the physical path on macOS. Match a unique top-level pending ID with digits and an optional lowercase suffix, followed by a period and one of `[light]`, `[standard]` or `[deep]`. Checked, duplicate and deferred selectors fail. Fence examples at the top level. For multiline HTML use separate lines and close every block. The reader skips HTML comments and `pre`, `code`, `script`, `style` and `textarea` blocks. Other HTML tags at the start of a line, including `<div hidden>`, can invalidate the plan. Put HTML examples inside fenced code. Fences beginning on a list marker and ambiguous inline block openers can cause rejection. A bare task under an example heading counts as work. This limited checklist reader never executes plan prose.
+
+Ordinary roles use `description` equal to `ah-notice:<id>`. The generator adds this marker. For a hand-built manifest add `"binding":"marked"` to each ordinary assignment. Names begin with an ASCII letter and contain up to 64 ASCII letters, digits, underscores or hyphens. The reserved namespace keeps its earlier rules. **Unmarked ordinary calls bypass the adapter**, including calls where a model drops the marker. Check the actual tool history for omissions.
+
+#### Display and lifecycle
+
+With `--panel`, the terminal remains mandatory. On macOS the receiver builds a temporary AppKit helper using Apple command line tools. Its scrollable window shows the newest notice first and stays available for up to six seconds after the last visible notice at shutdown. Per-ID stderr status `panel=visible` means AppKit reported at least partial visibility after drawing. It proves neither full readability nor that an agent started. `panel=fallback reason=...` reports a terminal-only guarantee, including unsupported POSIX desktops, missing tools, hidden windows and timeouts. If diagnostics are blocked, panel state is unknown. A failed terminal write still denies the call. Windows lacks this session adapter.
+
+The receiver stops after consuming all assignments, on Ctrl-C, expiry (1–3600 seconds) or detected plan drift. Nonzero status indicates an error, rejection, interruption or unused assignments at expiry. Temporary files are cleaned up on ordinary exit. An empty owner-only directory `/tmp/ah-notice-<uid>` stays in place to protect stale paths. Session settings pin the dispatcher independently of project hooks. Stop both processes before updating or rolling back, then regenerate settings. A missing or legacy dispatcher prevents setup. Stale settings cannot reach a stopped receiver. To remove the adapter, close the session and launch without the temporary options. No profile migration is needed.
+
+A missing interpreter, disabled or skipped hook, another client or same-user tampering can bypass this channel. Keep the two [manual boundaries](#planning) separate. Before a direct edit the coordinator reports the approved step, scope, decisions, own model and reason for editing. Before opening or updating a PR it verifies the full range and reports the checked head, files, review, latest check and gaps at the applicable publication point. Neither action runs through this Agent hook. See the [integration plan and limits](plans/done/procedure-control-2.9.md).
+
+### Notices before PR publication
+
+Use `ah notice pr` in an operator-visible POSIX terminal after independent authorization, scope and readiness checks. For a new PR, first push the verified commit to its intended branch and read back both remote tips. For an existing PR, give the notice **before the push** that updates it. Recheck the local head, both remote tips and PR state immediately after emission and stop on drift. A failed or partial write must stop publication. Never retry automatically.
+
+The command reads one UTF-8 JSON object on stdin (128 KiB maximum). This example only displays a synthetic notice.
+
+```bash
+"$AH" notice pr --language en --panel <<'JSON'
+{
+  "action": "open", "simulation": true, "pr": null,
+  "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "remote_base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "remote_head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "files": ["tests/test_label.py"],
+  "review": {
+    "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "result": "OK"
+  },
+  "checks": [{
+    "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "result": "PASS"
+  }],
+  "gaps": []
+}
+JSON
+```
+
+For `update`, supply a positive PR number and the previous remote head, distinct from the pending head. Use full lowercase Git IDs of one length. Set `simulation` to false only for actual work. List the complete public repository-relative paths and ordered attempts. Earlier results may include `FAIL`, `BLOCKED` and `INTERRUPTED`. Only the last check on the exact reviewed range qualifies. Supply a nonempty public `gaps` list for `PASS_WITH_GAPS` and an empty list for `PASS`. Each path or gap is limited to 512 printable characters without pipes or outer whitespace. Both localized lines must fit 8,192 UTF-8 bytes.
+
+The command validates consistency and emits a coordinator report. It cannot verify the truth or completeness of the input, grant authority, run Git or intercept a separate publication command. A zero exit means the terminal write completed. Use the same [panel and fallback rules](#display-and-lifecycle) as for Agent calls. Keep the report outside captured tool output if the owner must see it before the action.
+
+### Guided Claude trial
+
+This opt-in experiment spends Claude quota. Use an already trusted **empty disposable project** owned by you (mode 0700, private parent directory) with ordinary CLI authentication only when authorized. From the harness checkout, run one action at a time. Each command requests a new interactive Claude Code session and one native foreground worker.
+
+```bash
+python3 -I -B tools/claude_trial.py --live --project "$EMPTY_PROJECT" --action open --panel --language ru
+python3 -I -B tools/claude_trial.py --live --project "$EMPTY_PROJECT" --action update --panel --language ru
+```
+
+The runner uses a private pseudo-terminal and never answers login or trust prompts. It displays notices on the caller's terminal, drains the client interface privately and prints event times in monotonic nanoseconds on stderr. It attaches temporary settings and generates the exact Agent request from a pending step. The fixture assumes owner approval, completed plan critique and declined external checks. The worker reads a fresh sample and returns JSON for a trimming test. Only the matching Agent call, worker lifecycle, read and result can satisfy the transport. The fixed shell request starts the local simulation. The runner checks the actual committed case and range, sends the PR report outside Bash capture and verifies local Git and simulated PR state. Closing the trial removes its temporary project inputs if unchanged. Authentication and session history may persist in the client profile.
+
+The trial uses a local bare remote, a deterministic fixture review and a local PR record. It does not publish to GitHub. Guided success cannot establish unprompted compliance, universal interception or delivery to a person. See [step 2d](plans/done/procedure-control-2.9.md#step-2d--guided-claude-trial-and-pr-notices).
+
 ## Planning
 
 ```bash
@@ -166,6 +340,16 @@ docs_sync = "manual"
 ```
 
 Use `auto` for applicable steps after announcing the model and count, `manual` to wait for approval and `off` to skip unless explicitly requested. A deep plan can use four critics and a judge. Sharing data and incurring charges require separate authorization.
+
+Even a single concurrency test calls for an enabled `second_opinion` offer alongside plan confirmation, including when a small plan is exempt from `outside`. If the coordinator omitted a required offer, it must make it before starting. If the owner approves the plan and leaves an optional offer unanswered, record `not sent (unanswered)` once in Decisions and continue authorized local work. A mandatory check stays open.
+
+Before delegating or editing a [planned step](../core/skills/plan/SKILL.md#execute-or-resume), the coordinator states the step, scope, approval basis and applicable external decisions. It gives the assignment, role, count, requested model and effort or explains the direct edit and names its own model.
+
+Before each [planned push](../core/skills/git-commit/SKILL.md#1-check-authority), the coordinator compares every commit and file since the intended base with the approved scope and pushes only the checked commit ID. If the owner expands scope to include an unrelated commit, repeat review and the full check after approval.
+
+A branch without a PR can receive checked intermediate pushes. Opening or updating a PR requires verification of the whole plan and a notice covering the head, files, review, latest check and gaps. For a new PR, read back the remote head and base after pushing, verify the full proposed diff, give the notice and open the PR. For an existing PR, verify locally and give the notice **before pushing**. Confirm the resulting head and base in both cases.
+
+These are coordinator instructions. They do not intercept native tools or prove live display. Report missed or late notices even after recovery. See the [synthetic cases](plans/verification-examples.md#checking-a-planned-action).
 
 ## Specialist memory
 

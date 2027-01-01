@@ -9,8 +9,16 @@
   ah install [--clients ...]    # link global skill & generate native ah-* profiles
   ah update [latest|X.Y.Z] [--dry-run]    # update the managed installation
   ah route <claude|codex|agy> [light|standard|deep] # worker and project preferences
+  ah notice claude [--plan FILE] [--panel] [--language en|ru] [--timeout SECONDS]
+  ah notice claude --plan FILE --preview    # print private Agent calls including prompts
+  ah notice claude --plan FILE --arm-project [--timeout SECONDS]  # private calls for project windows
+  ah notice claude --plan FILE --prepare-step ID --owner-approved --outside STATE --plan-attack STATE --second-opinion STATE
+  ah notice claude --finish-batch TOKEN --results-checked
+  ah notice claude --clear-project    # remove project assignments
+  ah notice pr [--panel] [--language en|ru]    # emit a checked PR declaration from stdin
   ah language    # show configured language preferences as JSON
   ah --version
+  ah hooks --clients claude [--coordinate | --notices | --no-notices] --write DIR  # project attempt windows on macOS
   ah hooks [--clients ...] [--start-only] [--write DIR]  # print or install minimal SessionStart + shell guard
 """
 from pathlib import Path
@@ -32,6 +40,7 @@ COMMANDS = {
     "hooks": ("install", "hooks"),
     "route": ("route",),
     "language": ("language",),
+    "notice": ("notice",),
 }
 
 
