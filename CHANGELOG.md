@@ -4,7 +4,9 @@
 
 This history covers the public Agent Harness releases. The [earlier template](https://github.com/MSergW/agent-harness-template) has its own version history. Dates use UTC.
 
-## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.8.1...main)
+## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.9.0...main)
+
+## [2.9.0](https://github.com/MSergW/agent-harness/releases/tag/v2.9.0) — 2027-01-01
 
 - [Planned work](docs/reference.md#planning) now includes advance notices before each step and before opening or updating a PR. The Git procedure pins pushes to the checked commit.
 - In dedicated macOS projects, [Claude Code coordination](docs/reference.md#automatic-step-preparation) can prepare assignments from a Markdown plan and show a window before each Agent call. This is opt-in. The coordinator remains responsible for authorization and [PR notices](docs/reference.md#notices-before-pr-publication).

@@ -16,13 +16,15 @@ The [adaptive execution experiment](docs/plans/done/adaptive-execution.md) added
 
 In [2.8.1](CHANGELOG.md#281--2027-01-01), the [macOS Antigravity installer](docs/plans/done/antigravity-language.md) adds sandbox read rules on explicit installation or repair. A clean-home test matched all four rules from a live session. A separate model request in the temporary home required login.
 
-## Next
-
-The 2.9 branch adds [step and PR notices](docs/reference.md#planning), pushes pinned to the checked commit and [optional Claude project windows](docs/reference.md#automatic-claude-project-notices) on macOS. A [five-step trial](docs/plans/done/procedure-control-2.9.md#five-step-session-evidence) covered implementation, review, repair and a local PR draft in one ordinary Claude session.
+[2.9.0](CHANGELOG.md#290--2027-01-01) adds [step and PR notices](docs/reference.md#planning), pushes pinned to the checked commit and [optional Claude project windows](docs/reference.md#automatic-claude-project-notices) on macOS. A [five-step trial](docs/plans/done/procedure-control-2.9.md#five-step-session-evidence) covered implementation, review, repair and a local PR draft in one ordinary Claude session.
 
 The [final rollout](docs/plans/done/procedure-control-2.9.md#final-independent-acceptance) at `706899e` covered 15 conversations in 30 turns. All three clients passed both notice boundaries in all five cases. Five real Claude workers each had an observed assignment window before start. Every simulated PR matched its verified range. The reviewer had seen prior cycle results. Shared profiles, simulated publication and the dedicated Claude project limit the conclusion.
 
-After merging, check the [tree reuse summary](docs/plans/done/ci-tree-reuse.md) on the first manual Test run on `main` and the next release tag. The [CI reference](docs/reference.md#continuous-integration) describes how to force a fresh matrix.
+The [first manual Test on `main`](https://github.com/MSergW/agent-harness/actions/runs/53188374869) reused all four [PR matrix jobs](https://github.com/MSergW/agent-harness/actions/runs/53182724684/attempts/3) because `bc6895a` and `5fa4308` share the same Git tree.
+
+## Next
+
+Check the [tree reuse summary](docs/plans/done/ci-tree-reuse.md) on the next release tag. The [CI reference](docs/reference.md#continuous-integration) describes how to force a fresh matrix.
 
 [2.8.0](CHANGELOG.md#280--2027-01-01) adds [paired performance checks](docs/plans/done/performance-evidence.md) and [branch cleanup verification](core/skills/git-commit/SKILL.md#5-retire-a-merged-task-branch). A fresh Codex session evaluated synthetic exports with the skill explicitly loaded. Automatic skill selection and live provider compatibility remain unverified. The [local reader](docs/plans/run-discipline.md#local-reader-follow-up) remains experimental.
 
