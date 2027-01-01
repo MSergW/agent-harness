@@ -142,3 +142,27 @@ Claude Code 2.1.358 ran as plain `claude` in a controlling terminal with normal 
 The window sequence measures sampled OS visibility, not attention or a guarantee of matching delivery on every client. Removal retained the shell guard and observer settings. The disposable project was returned to empty. A synthetic direct PR input exercised the panel without running a publishing command. Neither full coordinator completeness nor ordinary live PR publication was tested. The step 5 blocker stands. The route fingerprint changed with the CLI and hook files to `576614b8d8473c51`. Routing and review choices stayed the same.
 
 Both internal reviewers identified an omitted token boundary in direct Bash attempts with adjacent redirection. The regression test failed before the fix and passed afterward. A synthetic redirected push input also showed the panel without invoking Git. Both reviewers returned OK on recheck. Three receiver tests that could not start in the sandbox passed with local Unix sockets available.
+
+## Step 2f · plan-bound project notices
+
+- [x] 2f. [deep] [parallel] Connect project windows to complete working assignments. One worker owns notice_batch.py and its tests. The coordinator owns plan parsing, CLI, project hook, integration tests, trials and shared documents. Review with ah-reviewer and ah-security-reviewer.
+
+Base `cbc0c19`, fingerprint `576614b8d8473c51`. The three original drafts remain outside the step. Ordinary Agent inputs omit decisions and scope. Reuse the selector validator and localized renderer, with no background receiver or stored prompts. Bind generated calls by batch, ID, project, first matching session, role, requested model and prompt digest. Test exact and altered calls in fresh plain Claude sessions with the approved profile. Check full window content and order against real child events. No new trust or external reviews.
+
+Four critics and a judge retained five checks. Verify hook installation, hash the exact parsed bytes, enforce the foreground input schema, test queue timeouts and explain spent reservations. Project-wide exclusion is explicit through `--arm-project` in a dedicated project, with a bounded lifetime and explicit `--clear-project` recovery. Outside that mode keep ordinary 2e notices. No claims of consent verification or PR coverage from an Agent event.
+
+### Plan-bound session evidence
+
+The coordinator prepared two assignments with different IDs, roles and public purposes for one pending standard step. Both had the same private prompt. The regular project hook was installed once. Plain interactive Claude Code 2.1.358 received the generated inputs without launch flags, custom agents, a separate receiver or temporary session settings. Passive observers compared the actual inputs, sampled the two native windows and checked fresh data from the child Read and stop events.
+
+| Attempt | First observed window before SubagentStart | Result |
+|---|---:|---|
+| Explore | 6.112 s | Exact input, correct purpose and successful child read |
+| general-purpose | 6.067 s | Exact input, distinct purpose and matching child result |
+| Explore after changing the registered plan | No window | Exact input denied before child start or read |
+
+Both Russian window captures showed the assignment ID, step, scope, purpose, count, role, requested model, effort status, reported approval and all three decisions. The client scheduled the workers in the background despite foreground inputs. The adapter checks the request, not the scheduler. No evidence of human receipt is inferred. The owner authorized normal CLI authentication in the already trusted disposable project. Neither private captures nor generated calls belong in version control.
+
+Functional review reproduced an unmarked bypass through a differently capitalized directory on macOS. Lookup now keys on the directory's device and inode. The alias test failed before the change and passed afterward. Both internal reviewers returned OK on recheck. The follow-up on [same-user replacement](tech-debt.md) remains open.
+
+Two further sessions exercised the revised implementation. Two Explore calls with identical role, model and prompt showed distinct correct IDs and purposes 6.075 and 6.133 seconds before the corresponding start observations. Both workers returned the fresh sample. In a separate session one appended sentence changed the prompt digest for an otherwise valid assignment. The client denied it without a window, child or read. The coordinator cleared the batch, removed the test settings and returned the project to empty. Final procedure fingerprint `8f9d965aaaf75acf`, unchanged route and review settings, 8,913 installed instruction words. Step 5 remains blocked.

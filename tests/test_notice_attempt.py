@@ -36,7 +36,8 @@ class Attempts(unittest.TestCase):
                          description="PRIVATE", run_in_background=background)
             show, denied = self.run_hook(json.dumps(data).encode())
             self.assertFalse(denied)
-            line, lang = show.call_args.args
+            line, lang, observed = show.call_args.args
+            self.assertEqual(observed, data)
             self.assertEqual(lang, "ru")
             for part in ("роль=Explore", "sonnet", "количество=1"):
                 self.assertIn(part, line)

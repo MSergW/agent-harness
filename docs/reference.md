@@ -160,8 +160,29 @@ The second command merges SessionStart, the shell guard and one PreToolUse group
 
 **Covered calls wait for a visible window.** The handler builds a temporary AppKit panel and normally keeps it up for six seconds before returning. Project windows for one local user queue across sessions. A failed build, unavailable desktop, hidden panel or excessive queue delay returns a denial when the handler runs. The internal deadline is 28 seconds with a 35-second client timeout. Check tool history before deciding how to recover. Disabled hooks, client interruptions and broken installations can bypass this mechanism. Visibility means some window area was visible. It does not establish human receipt or grant permission.
 
-- Each Agent attempt shows a count of one and recognized roles and requested model aliases. Custom or missing values appear as unknown. The hook never displays prompt text, descriptions or shell arguments. English and Russian follow the notes preference. Keep reporting the actual approved assignment, effort and review decisions before delegating. The window cannot infer them. Use the separate session mode below for exact plan matching. Combining both modes may show two notices.
+- Each Agent attempt shows a count of one and recognized roles and requested model aliases. Custom or missing values appear as unknown. The hook never displays prompt text, descriptions or shell arguments. English and Russian follow the notes preference. Keep reporting the actual approved assignment, effort and review decisions before delegating. The window cannot infer them. For exact matching use [plan-bound windows](#plan-bound-project-windows) or the separate terminal receiver. Combining both modes may show two notices.
 - Bash inputs beginning with literal `gh pr create` or `git push` trigger an attempt notice. A push may have no PR. Wrappers, aliases, compound prefixes, other clients, direct edits and hosted API calls are outside this detector. Still verify and report the full [publication declaration](#notices-before-pr-publication) before acting.
+
+#### Plan-bound project windows
+
+Use this mode in a dedicated project when the owner has approved the work and every due decision has been checked. **Arming restricts Agent calls for the whole project, including other Claude sessions, until cleared.** Bash notices stay unchanged. Start in the physical project root after installing `--notices` above. Use the [working plan and selectors](#assignments-from-a-working-plan) below. Keep selectors and generated calls private. Read the actual decisions from the approved work, including any unanswered offers. The plan supplies a unique pending step and its routing tier. The coordinator supplies each assignment's public text and decisions. No hook verifies consent.
+
+```bash
+"$AH" notice claude --plan work.md --arm-project --timeout 300 < selectors.json
+claude
+```
+
+The first command checks the local hook registration and prints private Agent inputs including prompts. Review them. Give only the approved calls to the coordinator in the fresh ordinary session. Use each object exactly, including its generated `ah-work:` description, without extra fields or background requests. No other terminal or session flags are needed. Do not mix with the per-session receiver. The client can still schedule work in the background. Dispatch sequentially to avoid the window queue deadline.
+
+- The first exact match binds the batch to one client session. The handler checks project root, role, requested model, ID and exact prompt digest. An unmatched, expired, repeated or stale call is denied. Each localized panel shows one assignment including step, scope, purpose, count, role, requested model, effort and the coordinator's declarations. The handler checks the plan again before display and after closing. A later change remains possible.
+- A private per-user temporary file holds public fields, plan path and digest, batch ID, expiry and hashed identifiers. It contains no prompts. The lifetime is 1–3600 seconds, default 300. Expiry stops calls but does not erase the file. A missing file rejects marked calls and restores ordinary handling for unmarked calls. Disabled hooks, client overrides, same-user changes or removal of project state can bypass coverage. The marker grants no permissions.
+- An ID is spent before display, even if the panel fails. On denial, interruption, a busy window or missing output, stop and inspect tool history. Once windows have closed, clear from the same directory. Check authorization and the current plan again before preparing only the remaining work with new IDs.
+
+```bash
+"$AH" notice claude --clear-project
+```
+
+Clear after completion and before removing hooks or moving the project. This leaves the ordinary project windows and guard installed.
 
 ### Per-session Claude Agent notices
 

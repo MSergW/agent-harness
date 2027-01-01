@@ -95,12 +95,12 @@ def _steps(raw):
     return steps
 
 
-def generate(path: Path, data: bytes):
-    """Return assignments, matching foreground tool inputs and a freshness check."""
+def snapshot(path: Path, data: bytes):
+    """Bind the plan digest to the same bytes used for routing."""
     selectors = parse_list(data)
     path = path.absolute()
     raw = _read_plan(path)
-    digest = hashlib.sha256(raw).digest()
+    digest = hashlib.sha256(raw).hexdigest()
     steps = _steps(raw)
     models, items, calls = {}, [], []
     for selector in selectors:
@@ -129,9 +129,17 @@ def generate(path: Path, data: bytes):
                           prompt=prompt, model=item["model"]))
     assignments = parse_manifest(json.dumps(items, ensure_ascii=False).encode("utf-8"))
 
+    return assignments, calls, digest
+
+
+def generate(path: Path, data: bytes):
+    """Return assignments, matching foreground tool inputs and a freshness check."""
+    path = path.absolute()
+    assignments, calls, digest = snapshot(path, data)
+
     def fresh():
         try:
-            return hashlib.sha256(_read_plan(path)).digest() == digest
+            return hashlib.sha256(_read_plan(path)).hexdigest() == digest
         except (OSError, ValueError):
             return False
 

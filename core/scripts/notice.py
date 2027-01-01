@@ -14,7 +14,7 @@ import uuid
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from language import read_language
-from notice_paths import private_base
+from notice_paths import exclusive, private_base
 from notice_fields import MAX_BYTES, parse_manifest, render
 
 HOOK = HERE.parent / "hooks" / "notice.py"
@@ -193,14 +193,66 @@ def report_pr(data, language, window):
     return 0
 
 
+def project_calls(base, project, plan, data, ttl):
+    from install import _notice_group
+    from notice_batch import MARKER, arm
+    from notice_plan import _read_plan, snapshot
+
+    # Check the on-disk registration only. Client policy may still skip hooks.
+    settings_path = project / ".claude/settings.local.json"
+    settings = json.loads(_read_plan(settings_path).decode("utf-8"), object_pairs_hook=unique)
+    groups = settings["hooks"]["PreToolUse"]
+    if (not isinstance(groups, list) or groups.count(_notice_group()) != 1
+            or settings.get("disableAllHooks", False) is not False):
+        raise ValueError
+    plan = plan.absolute()
+    if project not in plan.parents or ".." in plan.parts:
+        raise ValueError
+    assignments, calls, digest = snapshot(plan, data)
+    token = arm(base, project, plan, digest, assignments, ttl)
+    for key, call in zip(assignments, calls):
+        call["description"] = f"{MARKER}{token}:{key}"
+    return calls
+
+
+def project_command(args):
+    from notice_batch import clear
+    try:
+        project = Path.cwd().resolve(strict=True)
+        base = private_base(create=True)
+        if args.clear_project:
+            with exclusive(base, wait=False):
+                clear(base, project)
+            return 0
+        data = sys.stdin.buffer.read(MAX_BYTES + 1)
+        ttl = args.timeout or 300
+        with exclusive(base, wait=False):
+            calls = project_calls(base, project, args.plan, data, ttl)
+        print(f"Project-wide Agent restriction active. Calls expire in {ttl}s. "
+              "Use a fresh Claude session. Check history before recovery. "
+              "Run ah notice claude --clear-project even after expiry.", file=sys.stderr)
+        print(json.dumps(calls))
+        return 0
+    except BlockingIOError:
+        diagnostic("Notice window busy. Wait until it closes and check project state.")
+    except (OSError, ValueError, RuntimeError, TypeError, KeyError, OverflowError):
+        diagnostic("Project notice operation failed. Check project hooks, plan, assignments and "
+                   "existing batch. Check history before using --clear-project.")
+    return 2
+
+
 def main():
-    parser = argparse.ArgumentParser(prog="ah notice", description=__doc__)
+    parser = argparse.ArgumentParser(prog="ah notice", description=__doc__, allow_abbrev=False)
     parser.add_argument("client", choices=["claude", "pr"])
     parser.add_argument("--plan", type=Path, help="Build assignments from a pending Markdown step and JSON selectors")
     parser.add_argument("--preview", action="store_true", help="Print private Agent inputs including prompts and exit")
     parser.add_argument("--panel", action="store_true", help="Also request a macOS notice window")
     parser.add_argument("--language", choices=["en", "ru"])
     parser.add_argument("--timeout", type=int, help="Claude session lifetime in seconds (1..3600, default 300)")
+    project = parser.add_mutually_exclusive_group()
+    project.add_argument("--arm-project", action="store_true",
+                         help="Restrict project Agent calls to this plan until --clear-project (macOS)")
+    project.add_argument("--clear-project", action="store_true", help="Remove this project's assignments")
     args = parser.parse_args()
     if os.name != "posix" or not hasattr(socket, "AF_UNIX"):
         parser.error("notice requires POSIX Unix sockets")
@@ -208,6 +260,13 @@ def main():
         parser.error("--plan, --preview and --timeout are Claude session options")
     if args.timeout is not None and not 1 <= args.timeout <= 3600:
         parser.error("timeout must be 1..3600 seconds")
+    if args.arm_project or args.clear_project:
+        if (args.client != "claude" or args.preview or args.panel or args.language
+                or (args.clear_project and (args.plan or args.timeout is not None))):
+            parser.error("project options require claude and cannot combine with session options")
+        if args.arm_project and (sys.platform != "darwin" or not args.plan or sys.stdin.isatty()):
+            parser.error("--arm-project requires macOS, --plan and selectors on stdin")
+        return project_command(args)
     if sys.stdin.isatty():
         parser.error("provide notice JSON on stdin")
     try:

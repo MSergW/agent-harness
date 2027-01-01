@@ -1,5 +1,6 @@
 """Synchronous project notice for an observed Claude Code tool attempt."""
 import json
+import os
 from pathlib import Path
 import re
 import signal
@@ -9,9 +10,9 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from notice import preferred_language
-from notice_fields import _unique_object
+from notice_fields import _unique_object, render
 from notice_panel import Panel
-from notice_paths import private_base
+from notice_paths import exclusive, private_base
 
 LIMIT = 1024 * 1024
 ROLES = ("Explore", "Plan", "general-purpose", "ah-plan-critic", "ah-reviewer",
@@ -23,7 +24,7 @@ DENY = {"hookSpecificOutput": {
     "permissionDecision": "deny",
     "permissionDecisionReason": (
         "Agent Harness could not confirm the project notice. "
-        "Check the desktop and project hooks. Do not retry automatically."
+        "Check the desktop, project hooks, plan and assignment history. Do not retry automatically."
     ),
 }}
 
@@ -63,23 +64,29 @@ def notice(event, language):
             "approval and review decisions.")
 
 
-def present(line, language):
-    import fcntl
-    import os
-
-    # Concurrent workers would otherwise cover one another in the same corner.
+def present(line, language, event):
     base = private_base(create=True)
-    fd = os.open(base, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
+    with exclusive(base):
+        verify = None
+        if event["tool_name"] == "Agent":
+            from notice_batch import claim
+            project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path.cwd()).resolve(strict=True)
+            match = claim(base, project, event)
+            if match:
+                assignment, verify = match
+                label = "Попытка запуска Agent" if language == "ru" else "Agent launch attempt"
+                line = label + " | " + render(assignment, language)
         with tempfile.TemporaryDirectory(dir=base, prefix="attempt-") as tmp:
             panel = Panel(Path(tmp), language)
             try:
-                return panel.show(line, time.monotonic() + 2) == "visible"
+                if verify:
+                    verify()
+                visible = panel.show(line, time.monotonic() + 2) == "visible"
             finally:
                 panel.close()
-    finally:
-        os.close(fd)
+        if verify:
+            verify()
+        return visible
 
 
 def expired(*_):
@@ -96,9 +103,9 @@ def main():
         event = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object)
         language = preferred_language(None)
         line = notice(event, language)
-        if line is None or present(line, language):
+        if line is None or present(line, language, event):
             return
-    except (OSError, ValueError, TypeError, KeyError, RecursionError, ImportError):
+    except (OSError, ValueError, TypeError, KeyError, RuntimeError, OverflowError, ImportError):
         pass
     finally:
         signal.alarm(0)
