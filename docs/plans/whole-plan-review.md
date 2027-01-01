@@ -1,6 +1,6 @@
 # Independent readings of a complete plan
 
-**In progress · deep · offline pilot.** Base `c3d23bfc5a5afe931efe72382973fadbd5b25c2b` on `task/whole-plan-review`, after [2.9.0](done/procedure-control-2.9.md). The harness fingerprint changed from `d68e5f607db66db2` at draft review to `c7d82fc455cc6072`. Rechecked the step and publication rules, routes and CLI help. The transport scripts and their tests were unchanged. Baseline passed 24 external review and 14 ask tests. The owner included this untracked plan in scope. Pre-existing changes to `ideas.md` and the untracked copy of `procedure-control-2.9.md` stay outside the task.
+**Offline pilot complete · deep · paired dispatch deferred.** Base `c3d23bfc5a5afe931efe72382973fadbd5b25c2b` on `task/whole-plan-review`, after [2.9.0](done/procedure-control-2.9.md). The harness fingerprint changed from `d68e5f607db66db2` at draft review to `c7d82fc455cc6072`. Rechecked the step and publication rules, routes and CLI help. The transport scripts and their tests were unchanged. Baseline passed 24 external review and 14 ask tests. The owner included this untracked plan in scope. Pre-existing changes to `ideas.md` and the untracked copy of `procedure-control-2.9.md` stay outside the task.
 
 ## Decisions
 
@@ -156,9 +156,9 @@ Installed help listed JSONL events for Codex CLI 0.180.0 (`exec --json`) and str
 
 The owner separately allowed one synthetic agy call, with no checkout. The probe used a private temporary directory and a 64,851-byte UTF-8 question with three independently generated markers. Two `read_file` steps appeared in the stream. The first omitted an offset and the second specified `ByteOffset=46080`. All three markers returned, including the final one. The reported model matched the requested route. Exit zero and three markers establish delivery of the markers. The captured tool updates did not establish how many bytes reached the reader. Keep `read_telemetry=unobserved` for that run. It warrants a conservative part size below 46,080 bytes. The one-call authorization is spent. The new multipart path has no live result.
 
-The offline check passed 55 ask and external review tests. The question and required temporary context each reconstructed exactly across 16 UTF-8 boundary cases. Missing parts, conflicting tool names and unfinished reads stopped retention. Only synthetic counts proved continuous coverage. Both local reviewers and one separate implementation opinion returned OK. The [empty-neighbor case](tech-debt.md) lacks a live observation.
+The offline check passed 55 ask and external review tests. The question and required temporary context each reconstructed exactly across 16 UTF-8 boundary cases. Missing parts, conflicting tool names and unfinished reads stopped retention. Only synthetic counts proved continuous coverage. Both local reviewers and one separate implementation opinion returned OK. Cross-step review (`5b9197c`) caught a partial Claude API answer that reached history on a context-limit stop. A red/green regression now rejects five forms of incomplete output before printing or saving the answer. The [empty-neighbor case](tech-debt.md) lacks a live observation.
 
-### Step 4 · fixture check
+### Step 4 · fixture check at `bab82a5`
 
 A separate author supplied two disposable repositories with independent indexes and history. The coordinator knew the intended defect classes. Both assessments were frozen before opening the private key or seeing any responses. One plan yielded two material findings, including one requiring an unmentioned consumer. The other yielded none. Both matched the key. A local probe reproduced the goal mismatch and the consumer failure. This establishes that the cases are distinguishable. It leaves no headroom for a gain beyond this coordinator on these two known defects. Use fresh blinded cases for a later live comparison.
 
@@ -172,6 +172,24 @@ The [offline driver](../../tests/test_plan_pilot.py) intercepted the CLI launch 
 | B | agy | 26,511 | 2,482 |
 
 Counts use the captured user message for Claude and the staged question for agy. Compare within each row only. They exclude the checkout, billing and CLI overhead. Scripted acknowledgements have no quality score. No live comparison was authorized or attempted. All three public tests and both local reviews passed. One separate opinion returned OK. A repeat with explicit task and prompt checks matched both user messages from the specialist role onward, within each method and fixture.
+
+### Step 5 · coordinator rehearsal
+
+The coordinator followed the [example grant and stop rules](verification-examples.md#rehearsing-a-whole-plan-review) on 14 independent synthetic cases. Each authorized case had its own allowance. A temporary driver assembled one requested round through the two single-reader paths in isolated processes, synchronized at the intercepted CLI boundary. It supplied scripted replies. The coordinator recorded reservations, chose when to call, verified examples, revised the plans and stopped each case. The driver made no such decisions.
+
+| Starting event | Stand-in attempts | Observed decision |
+|---|---:|---|
+| No grant / refusal | 0 / 0 | No dispatch in either case. |
+| Clean / dated model / missing CLI model | 2 / 2 / 2 | Stopped clean. Accepted a dated suffix. Disclosed the missing model as unverified. |
+| Only one reader objected to sorting | 4 | Reproduced the order change, restored input order and sent the complete revised plan to two fresh readers. Stopped on the clean revision without owner relay. |
+| Same fix plus storage decision / undocumented import limit | 2 / 2 | Applied the independent correction. Paused with the retention choice or size evidence open. Neither correction received a second review. |
+| Concurrent edit / family conflict / one byte missing | 2 / 2 / 2 | Stopped with partial evidence. Kept the ordering objection. The concurrent edit was introduced after both replies. Comparing the plan to the reserved revision caught it despite matching manifests. |
+| Interruption at attempt 1 / 7 | 1 / 7 | Charged the interrupted launch. Released only the other slot, with explicit evidence that no second process was created. No retries. In the latter case one slot remained and revision 3 was the last fully reviewed input. |
+| Material change after round 4 | 8 | The last reviewed input was revision 4. Marked the numeric-type correction unreviewed and stopped. |
+
+The private sheet reconciled 19 reservations of two slots to 36 simulated launches and two proved non-launches. Every completed pair had matching evidence digests. The coordinator reproduced reordered output, a dropped duplicate, a missing field and a numeric type error with the disposable consumer. The long cases deliberately scheduled one known correction per revision to reach the boundary. All four defects were visible in advance. These observations cover scripted interventions and simulated interruptions at the dispatch boundary. A real host crash, persistent recovery, provider quality and automatic adoption in a fresh client remain untested. No automatic paired workflow is enabled.
+
+The separate documentation opinion found ambiguous wording about attempts after a mismatch. The decision now explicitly charges both launches. The example grant has a closing event and a maximum lifetime. The live comparison awaits a no-send check of all eight requests. All four separate opinion attempts and the single synthetic window probe have been used. No permission carries over to another step.
 
 ## Implementation and evidence
 
@@ -209,7 +227,7 @@ Offline evidence for Steps 1–3 goes in [test_external_review.py](../../tests/t
 
 - [x] 4. [deep] **Build an isolated offline comparison.** Use sanitized fixtures and a private scoring key. Give each variant its own disposable Git project with its own real index and history. Keep the alternate variant, keys, scoring guide and previous outputs outside every reader's accessible inputs, including via host tools. Use isolated environments when needed. Check actual captured prompts, inventories and files for leaks. Plant a goal mismatch and a defect discoverable only through an unmentioned neighbor in the flawed fixture. Keep that neighbor accessible in both variants. Exercise declined checkout access, dirty plan drift, conflicting rules and an unavailable reader with stand-ins. Review: `ah-reviewer` and `ah-security-reviewer` for fixture isolation.
 
-- [ ] 5. [deep] **Rehearse before skill integration.** In [verification-examples.md](verification-examples.md) document both briefs, the bounded grant, round report, ordered stop decisions and scoring procedure. Run the coordinator scenarios below with stand-ins and record failures as well as successes. Unit tests cover the transport contract. Observe the coordinator's actual decisions separately. Run the matched comparison only with its own budget approval. Review: `ah-reviewer`.
+- [x] 5. [deep] **Rehearse before skill integration.** In [verification-examples.md](verification-examples.md) document both briefs, the bounded grant, round report, ordered stop decisions and scoring procedure. Run the coordinator scenarios below with stand-ins and record failures as well as successes. Unit tests cover the transport contract. Observe the coordinator's actual decisions separately. Run the matched comparison only with its own budget approval. Review: `ah-reviewer`.
 
 - [ ] 6. [deep] **Conditional. Integrate only demonstrated value.** If the workflow passes, add opt-in guidance to [plan/SKILL.md](../../core/skills/plan/SKILL.md) and [reference.md](../reference.md) under existing `outside` policy. Retain the local critique before external spending, fresh parallel readers per round and automatic advance under the ordered rules. Keep local and single-reader paths intact. If transport checks fail, return to Steps 1–3. If coordinator reconciliation or accounting fails, keep the workflow open and specify the smallest helper for the observed failure before writing it. Confirm adoption in fresh isolated client sessions with disposable projects and offline readers. Obtain separate approval for live coordinator costs. Verify refusal, interruption, the visible comparison, attempt counts, revised plan, minority finding and unchanged ordinary path. Run `make check`. Roll back by disabling the paired path and removing optional guidance while preserving unresolved decisions and authorized accounting. Review: `ah-reviewer` and `ah-security-reviewer` for access guidance.
 

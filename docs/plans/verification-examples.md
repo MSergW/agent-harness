@@ -104,3 +104,49 @@ These synthetic cases describe **expected decisions only**. They have not been e
 | The remote head or base changes around PR creation. | Stop and reconcile before claiming completion or merging. |
 | Consent covers one step and saved history covers more. | Start fresh with approved material only. Omit prior messages and replies. |
 | An edit is unplanned or the request ends at a draft. | No planned-step notice or registration is due. Existing permission rules still apply. |
+
+## Rehearsing a whole-plan review
+
+Use disposable Git projects and offline readers. Keep the scoring key and previous responses outside every reader's inputs. A trusted stand-in can acknowledge a captured prompt and inventory in memory without executing a provider. The [pilot tests](../../tests/test_plan_pilot.py) exercise this boundary. They cannot establish that an installed CLI is confined to its working directory.
+
+### Example grant
+
+An owner approves the original goal, one plan and the surrounding project rules. One coordinator may run up to four rounds of two fresh stand-ins, eight attempts total and zero network transfers. Use the same language and treatment for both readers. The approved trial uses two distinct CLI layouts, explicit deep models and efforts from the project routes, a 240-second timeout per reader and no enforceable CLI output cap. Simulate a filtered read-only checkout only where expressly allowed. Inspect eligible dirty and untracked paths first. Reject an unapproved tool or temporary attachment before launch.
+
+Keep the fixed inputs and access rules unchanged. Allow only plan revisions and a short neutral summary of changes. Start each reader with a new private home and history outside the project. Destroy trial copies and histories on completion or handled failure. Reconcile any abandoned copies and uncertain attempts after interruption. This example grant expires when the coordinator closes the case or after 24 hours, whichever comes first. Reconcile interrupted launches before closing. On expiry cancel unused slots and remove the private sheet after recording sanitized totals. A real request needs separate approval covering recipients, model IDs, data, host access, storage, charges and the attempt limit.
+
+### Two assignments
+
+For both treatments use a short approved task, the original request in `--goal FILE`, the full plan and the same permitted context. In the **standard** treatment keep all four lenses and active cards. The reader first challenges the premise, then reports numbered defects with a trigger, consequence, remedy and evidence. It separates owner choices from technical fixes.
+
+For the **open** treatment add `--brief - --no-cards` and supply this assignment on stdin.
+
+> Read the entire plan against the owner's goal, recorded decisions and the repository files it touches or should touch.
+> 1. Challenge unnecessary scope, state or ceremony not justified by observed failures.
+> 2. Trace scenarios, state transitions, interruptions and scoring or acceptance tables end-to-end: show how the plan could pass its own checks while violating the goal, or leave an outcome without a rule.
+> 3. Verify exact insertion points, neighboring unedited rules, omitted docs or tests, platform limits and stated numeric budgets (recount words, turns or limits directly).
+> Report only substantive defects with a concrete trigger → wrong outcome, propose exact replacement text, separate true owner trade-offs from technical fixes, and list what you could not verify (or state that no material issues remain).
+
+In later rounds include the following sentence in the open brief or the standard task. Keep settled decisions and the neutral revision summary in the plan.
+
+> Focus on the whole updated plan and on whether the latest edits introduced regressions, cross-section contradictions or budget overruns. Do not reopen settled `Decisions` without a concrete counterexample showing a broken constraint.
+
+### Round report and stop order
+
+Freeze the coordinator's assessment before reading replies. Reserve both slots and record revision, input digests, permissions and allowance before dispatch. Compare both manifests, actual delivery, model reports and the current source. Single commands can detect drift after both attempts have been spent. They cannot promise joint validation before either launch.
+
+A sample report reads “Round 1, revision A, two of eight attempts used. Both readers received A. Only reader 2 noticed that a retry could reuse an old pass. Check R1 reproduced it. The revised test now starts with a pass and interrupts the retry on unchanged inputs. No open decision remains. Send the entire revised plan to two fresh readers.”
+
+Keep the original reader, item number, passage, counterexample, impact, proposed edit and evidence for each finding. Merge common causes and preserve distinct examples. Mark each item `ACCEPT`, `REJECT`, `OWNER` or `UNVERIFIED`, with a reason and follow-up. Later silence cannot close an open item. Test the strongest counterexample before editing. Apply the first matching rule, including after round four.
+
+1. Stop on missing authority, unreliable accounting, changed inputs, incomplete coverage, reader failure or model conflict. Report usable findings and missing coverage. Charge uncertain launches. Release a reservation only with evidence of no launch.
+2. Pause on an owner decision or material missing evidence. An unrelated fix leaves that blocker open.
+3. Stop when both readers and the coordinator covered the current substantive revision and no material issue or later material edit remains. Supported dismissals alone need no repeat.
+4. Stop at four rounds or with fewer than two attempts left. Identify the last fully reviewed revision and every subsequent unreviewed correction.
+5. After verified material fixes with no blockers, prepare the full revised plan for both readers under the same grant. Otherwise stop unresolved.
+
+### Scoring the separate comparison
+
+Freeze an uninformed assessment for each of two fixtures before opening the key. Use a corrected control and a flawed case with an unmentioned but readable dependency. For each fixture, pair reader A standard with B open, then A open with B standard. Match each reader's route, effort, context, timeout, tools and output limits across methods. A live trial requires its own eight-request grant. Wait for a no-send check that validates all eight prepared requests before spending any attempt. The single-reader pilot cannot provide that guarantee. A leak ends the trial. Missing answers, inaccessible evidence, unmatched conditions or incomplete delivery make the comparison inconclusive. An overlooked accessible file is a miss.
+
+Remove identities, method labels, card references and revealing headings. Give an independent scorer the anonymized proposals and reference evidence. Publish all eight results including gaps, verified causes, blockers, unique additions, false fixes on the control, unresolved claims, checking time and cost. Compare each method's union with the same coordinator findings added. Retain standard on ties or any lost blocker. Recommend open only for a material coverage gain or a saving defined before the trial at equal coverage, within budget, with zero unauthorized transfers and no additional control errors. Use coverage gains alone when no saving threshold was agreed. The owner selects the method. A single run per cell leaves uncertainty about repeatability.

@@ -24,6 +24,8 @@ The [first manual Test on `main`](https://github.com/MSergW/agent-harness/action
 
 ## Next
 
+The [whole-plan pilot](docs/plans/whole-plan-review.md#pilot-observations) on `task/whole-plan-review` exercised two separate readers offline. Steps 1, 3, 4 and 5 are implemented. The standard assignment remains the default. Paired dispatch and procedure integration are deferred. The live window probe covered one unsplit agy request. Multipart delivery and the quality comparison remain unverified. Any additional external request requires fresh approval.
+
 Check the [tree reuse summary](docs/plans/done/ci-tree-reuse.md) on the next release tag. The [CI reference](docs/reference.md#continuous-integration) describes how to force a fresh matrix.
 
 [2.8.0](CHANGELOG.md#280--2027-01-01) adds [paired performance checks](docs/plans/done/performance-evidence.md) and [branch cleanup verification](core/skills/git-commit/SKILL.md#5-retire-a-merged-task-branch). A fresh Codex session evaluated synthetic exports with the skill explicitly loaded. Automatic skill selection and live provider compatibility remain unverified. The [local reader](docs/plans/run-discipline.md#local-reader-follow-up) remains experimental.

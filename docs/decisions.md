@@ -28,6 +28,10 @@ External requests require permission for the chosen provider and materials. Proj
 
 The default review supplies a diff or plan and explicit attachments. A selected diff can omit sensitive unchanged sections that a checkout would expose. Keep CLI checkout access opt-in, filter the environment independently and treat old replies as part of any resumed disclosure.
 
+## Whole-plan pilot
+
+Start with two independent single-reader commands and [rehearse offline](plans/verification-examples.md#rehearsing-a-whole-plan-review). Compare shared evidence digests and check routes, treatment and permissions separately. A difference discovered after dispatch invalidates the comparison and stops the round. Both launched attempts remain charged. Count an uncertain launch as spent. Defer paired dispatch until the pilot demonstrates a need. Keep the standard assignment unless a separate matched comparison supports a change and the owner selects it.
+
 ## Incomplete checks
 
 Keep the command exit and individual observations alongside the [aggregate result](plans/verification-examples.md#aggregating-project-checks). A working branch cannot waive its own required audit. Use the approved project scope and disclose each permitted exclusion. When the branch changes scope or the reporter is disputed, compare independently observed execution with each required input. A complete list printed by the disputed reporter alone cannot establish coverage. The coordinator applies this rule without changing project exit codes or requiring a new configuration file.
