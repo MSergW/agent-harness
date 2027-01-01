@@ -31,3 +31,7 @@ Keep the command exit and individual observations alongside the [aggregate resul
 Use the [same evidence rule](../core/skills/verify/SKILL.md#reuse-current-evidence) for resume, acceptance and PR creation. A fresh session can reuse observations for unchanged inputs. A dirty edit or a newer interrupted attempt can invalidate them even at the same commit.
 
 Keep experimental history and evidence local. A simulation can compare planned calls but cannot establish whether a smaller group would find the same defects. Keep the existing review schedule until independent trials measure that trade-off.
+
+## Performance comparisons
+
+Treat the planned series of matched measurements as one [verification attempt](../core/skills/verify/SKILL.md#reuse-current-evidence). A fast result can hide lost work. Keep timing and completed work together for each run, including the first pair. A later pair cannot erase a loss. A separate retry follows the usual evidence rules.

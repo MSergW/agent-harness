@@ -19,6 +19,8 @@ Use the project template or write docs/plans/<topic>.md in the project language:
 - Decisions with evidence, open choices and rollback for risky writes. If critique materially changes a decision, capture the original choice → counterexample → revision → proof in one line. Acceptance covers starting role/state → action → visible result, including failures.
 - Ordered testable steps with files and checks. Example: `- [ ] 1. [deep] Preserve rows in db.py. Upgrade an old fixture twice in tests/test_upgrade.py and compare values and counts. Review: ah-reviewer before commit.`
 
+For a performance claim, record the target metric and threshold, representative workload, baseline, matched conditions, comparison rule and stopping rule before measuring. State how many trials to run and what counts as a pass, failure or inconclusive result. Name the user-visible outcomes that must be preserved and use only owner-approved tolerances for loss. See [verify §4](../verify/SKILL.md#4-result-against-the-owners-words).
+
 ## Challenge assumptions
 
 Use standard depth by default, [light] for mechanical work, [deep] for migrations, money, permissions, secrets, external contracts or major architecture. Add a browser scenario for [ui]. Honor agreed [browser], [security], [critic], [second-review], [full-check] and [parallel] markers.

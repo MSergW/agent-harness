@@ -25,6 +25,8 @@ If a probe needs scratch edits or files, run it strictly in an isolated temporar
 
 For a claimed defect fix, check the reproduction conditions, expected result and comparable before/after observations. If test sensitivity is unclear, use the [focused probe in verify](skills/verify/SKILL.md#1-project-automated-check-layers-12) and report any evidence gap.
 
+For a performance claim in the diff, check the agreed rules against comparable baseline and candidate observations, including protected outcomes from the timed trials. Look for omitted failures, missing outputs and results combined across attempts. Report evidence gaps under `Not checked`.
+
 ## 3. Pre-existing issues vs diff findings
 
 Defects in untouched code are **not** findings on this diff:
