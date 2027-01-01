@@ -1,4 +1,4 @@
-"""One foreground receiver for an explicitly selected Claude Code session."""
+"""Report a pending PR action or receive planned Claude Code calls."""
 import argparse
 import json
 import os
@@ -95,7 +95,24 @@ def diagnostic(message):
         pass
 
 
-def serve(listener, assignments, session, project, language, deadline, fresh=None, panel=None):
+def display(panel, key, line, end):
+    if panel:
+        budget = min(end - 0.15, time.monotonic() + 0.65)
+        result = panel.show(line, budget) if budget > time.monotonic() else "queue"
+        status = "visible" if result == "visible" else "fallback reason=" + result
+        diagnostic(f"id={key} terminal=written panel={status}")
+
+
+def emit_pr(item, language, panel=None):
+    """Return only after emission. The caller still owns publication and freshness."""
+    from notice_pr import render_pr
+    line = render_pr(item, language)
+    write_line(sys.stdout.fileno(), line, time.monotonic() + 1)
+    display(panel, "pr-" + item["action"], line, time.monotonic() + 1)
+
+
+def serve(listener, assignments, session, project, language, deadline, fresh=None, panel=None,
+          on_emit=None):
     # Serial intake reserves the ID and call together, even across a lost response.
     calls = set()
     failed = False
@@ -129,11 +146,9 @@ def serve(listener, assignments, session, project, language, deadline, fresh=Non
                 phase = "emission"
                 write_line(sys.stdout.fileno(), line, min(end, time.monotonic() + 1))
                 phase = "receipt"
-                if panel:
-                    budget = min(end - 0.15, time.monotonic() + 0.65)
-                    result = panel.show(line, budget) if budget > time.monotonic() else "queue"
-                    status = "visible" if result == "visible" else "fallback reason=" + result
-                    diagnostic(f"id={item['id']} terminal=written panel={status}")
+                display(panel, item["id"], line, end)
+                if on_emit:
+                    on_emit(request["call"])
                 conn.settimeout(remaining(end))
                 conn.sendall(b"RECORDED\n")
                 conn.shutdown(socket.SHUT_WR)
@@ -150,25 +165,57 @@ def serve(listener, assignments, session, project, language, deadline, fresh=Non
     return int(failed)
 
 
+def preferred_language(language):
+    if language:
+        return language
+    prefs = read_language()
+    notes = (prefs.get("notes") or prefs.get("reply", "")).lower().split("-")[0].split("_")[0]
+    return "ru" if notes in ("ru", "russian", "русский") else "en"
+
+
+def report_pr(data, language, window):
+    from notice_pr import parse_pr
+    item = parse_pr(data)
+    try:
+        if window:
+            from notice_panel import Panel
+            with tempfile.TemporaryDirectory(prefix="s-", dir=private_base(create=True)) as tmp:
+                panel = Panel(Path(tmp), language)
+                try:
+                    emit_pr(item, language, panel)
+                finally:
+                    panel.close()
+        else:
+            emit_pr(item, language)
+    except OSError:
+        diagnostic("PR notice emission incomplete or unknown. Stop. Do not retry automatically.")
+        return 1
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(prog="ah notice", description=__doc__)
-    parser.add_argument("client", choices=["claude"])
+    parser.add_argument("client", choices=["claude", "pr"])
     parser.add_argument("--plan", type=Path, help="Build assignments from a pending Markdown step and JSON selectors")
     parser.add_argument("--preview", action="store_true", help="Print private Agent inputs including prompts and exit")
     parser.add_argument("--panel", action="store_true", help="Also request a macOS notice window")
     parser.add_argument("--language", choices=["en", "ru"])
-    parser.add_argument("--timeout", type=int, default=300, help="Session lifetime in seconds (1..3600)")
+    parser.add_argument("--timeout", type=int, help="Claude session lifetime in seconds (1..3600, default 300)")
     args = parser.parse_args()
     if os.name != "posix" or not hasattr(socket, "AF_UNIX"):
         parser.error("notice requires POSIX Unix sockets")
-    if not 1 <= args.timeout <= 3600:
+    if args.client == "pr" and (args.plan or args.preview or args.timeout is not None):
+        parser.error("--plan, --preview and --timeout are Claude session options")
+    if args.timeout is not None and not 1 <= args.timeout <= 3600:
         parser.error("timeout must be 1..3600 seconds")
     if sys.stdin.isatty():
-        parser.error("provide a JSON assignment list on stdin")
+        parser.error("provide notice JSON on stdin")
     try:
         if args.preview and (not args.plan or args.panel):
             parser.error("--preview requires --plan without --panel")
         data = sys.stdin.buffer.read(MAX_BYTES + 1)
+        if args.client == "pr":
+            return report_pr(data, preferred_language(args.language), args.panel)
         fresh = None
         if args.plan:
             from notice_plan import generate
@@ -182,9 +229,7 @@ def main():
         del data
         project = str(Path.cwd().resolve())
         session = str(uuid.uuid4())
-        prefs = read_language()
-        notes = (prefs.get("notes") or prefs.get("reply", "")).lower().split("-")[0].split("_")[0]
-        language = args.language or ("ru" if notes in ("ru", "russian", "русский") else "en")
+        language = preferred_language(args.language)
         # A short private path avoids the small Unix socket path limit on macOS.
         with tempfile.TemporaryDirectory(prefix="s-", dir=private_base(create=True)) as tmp:
             root = Path(tmp).resolve()
@@ -201,7 +246,7 @@ def main():
                     from notice_panel import Panel
                     panel = Panel(root, language)
                 try:
-                    deadline = time.monotonic() + args.timeout
+                    deadline = time.monotonic() + (args.timeout or 300)
                     write_line(sys.stderr.fileno(), json.dumps({"session_id": session, "settings": str(path)}),
                                min(deadline, time.monotonic() + 1))
                     return serve(listener, assignments, session, project, language, deadline, fresh, panel)

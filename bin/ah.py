@@ -11,6 +11,7 @@
   ah route <claude|codex|agy> [light|standard|deep] # worker and project preferences
   ah notice claude [--plan FILE] [--panel] [--language en|ru] [--timeout SECONDS]
   ah notice claude --plan FILE --preview    # print private Agent calls including prompts
+  ah notice pr [--panel] [--language en|ru]    # emit a checked PR declaration from stdin
   ah language    # show configured language preferences as JSON
   ah --version
   ah hooks [--clients ...] [--start-only] [--write DIR]  # print or install minimal SessionStart + shell guard

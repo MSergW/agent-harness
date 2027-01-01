@@ -17,8 +17,8 @@ static void buildPanel(NSScreen *screen) {
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable |
                   NSWindowStyleMaskResizable | NSWindowStyleMaskNonactivatingPanel
         backing:NSBackingStoreBuffered defer:NO];
-    panel.title = russian ? @"Agent Harness · Планируемые поручения" :
-                            @"Agent Harness · Planned delegations";
+    panel.title = russian ? @"Agent Harness · Предстоящие действия" :
+                            @"Agent Harness · Planned actions";
     panel.releasedWhenClosed = NO;
     panel.restorable = NO;
     panel.hidesOnDeactivate = NO;

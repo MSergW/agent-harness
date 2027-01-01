@@ -218,6 +218,53 @@ The receiver stops after consuming all assignments, on Ctrl-C, expiry (1–3600 
 
 A missing interpreter, disabled or skipped hook, another client or same-user tampering can bypass this channel. Keep the two [manual boundaries](#planning) separate. Before a direct edit the coordinator reports the approved step, scope, decisions, own model and reason for editing. Before opening or updating a PR it verifies the full range and reports the checked head, files, review, latest check and gaps at the applicable publication point. Neither action runs through this Agent hook. See the [integration plan and limits](plans/procedure-control-2.9-step-2.md).
 
+### Notices before PR publication
+
+Use `ah notice pr` in an operator-visible POSIX terminal after independent authorization, scope and readiness checks. For a new PR, first push the verified commit to its intended branch and read back both remote tips. For an existing PR, give the notice **before the push** that updates it. Recheck the local head, both remote tips and PR state immediately after emission and stop on drift. A failed or partial write must stop publication. Never retry automatically.
+
+The command reads one UTF-8 JSON object on stdin (128 KiB maximum). This example only displays a synthetic notice.
+
+```bash
+"$AH" notice pr --language en --panel <<'JSON'
+{
+  "action": "open", "simulation": true, "pr": null,
+  "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "remote_base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "remote_head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "files": ["tests/test_label.py"],
+  "review": {
+    "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "result": "OK"
+  },
+  "checks": [{
+    "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "result": "PASS"
+  }],
+  "gaps": []
+}
+JSON
+```
+
+For `update`, supply a positive PR number and the previous remote head, distinct from the pending head. Use full lowercase Git IDs of one length. Set `simulation` to false only for actual work. List the complete public repository-relative paths and ordered attempts. Earlier results may include `FAIL`, `BLOCKED` and `INTERRUPTED`. Only the last check on the exact reviewed range qualifies. Supply a nonempty public `gaps` list for `PASS_WITH_GAPS` and an empty list for `PASS`. Each path or gap is limited to 512 printable characters without pipes or outer whitespace. Both localized lines must fit 8,192 UTF-8 bytes.
+
+The command validates consistency and emits a coordinator report. It cannot verify the truth or completeness of the input, grant authority, run Git or intercept a separate publication command. A zero exit means the terminal write completed. Use the same [panel and fallback rules](#display-and-lifecycle) as for Agent calls. Keep the report outside captured tool output if the owner must see it before the action.
+
+### Guided Claude trial
+
+This opt-in experiment spends Claude quota. Use an already trusted **empty disposable project** owned by you (mode 0700, private parent directory) with ordinary CLI authentication only when authorized. From the harness checkout, run one action at a time. Each command requests a new interactive Claude Code session and one native foreground worker.
+
+```bash
+python3 -I -B tools/claude_trial.py --live --project "$EMPTY_PROJECT" --action open --panel --language ru
+python3 -I -B tools/claude_trial.py --live --project "$EMPTY_PROJECT" --action update --panel --language ru
+```
+
+The runner uses a private pseudo-terminal and never answers login or trust prompts. It displays notices on the caller's terminal, drains the client interface privately and prints event times in monotonic nanoseconds on stderr. It attaches temporary settings and generates the exact Agent request from a pending step. The fixture assumes owner approval, completed plan critique and declined external checks. The worker reads a fresh sample and returns JSON for a trimming test. Only the matching Agent call, worker lifecycle, read and result can satisfy the transport. The fixed shell request starts the local simulation. The runner checks the actual committed case and range, sends the PR report outside Bash capture and verifies local Git and simulated PR state. Closing the trial removes its temporary project inputs if unchanged. Authentication and session history may persist in the client profile.
+
+The trial uses a local bare remote, a deterministic fixture review and a local PR record. It does not publish to GitHub. Guided success cannot establish unprompted compliance, universal interception or delivery to a person. See [step 2d](plans/procedure-control-2.9-step-2.md#step-2d--guided-claude-trial-and-pr-notices).
+
 ## Planning
 
 ```bash

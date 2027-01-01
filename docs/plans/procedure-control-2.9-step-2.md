@@ -92,3 +92,30 @@ In Codex A2 the question text was available but the raw question tool arguments 
 Keep step 5 open and the task branch unmerged. This cycle tested the existing coordinator instructions. A claim about automatic Claude coverage would require a separately agreed test in which actual calls reach the opt-in adapter and bypasses remain observable. The Agent adapter does not cover PR notices. No additional quota or release approval is implied.
 
 Both internal diff reviews cleared their blockers. All 49 focused notice tests passed. The final macOS make check ran 251 tests with one Windows DACL skip and no failures. This project check does not override the failed rollout.
+
+## Step 2d · guided Claude trial and PR notices
+
+- [x] 2d. [deep] The owner requested automatic notice attachment with real interactive Claude workers and a separate pre-PR notice. Start at `7a6a176`, fingerprint `05239f8a36573085`. Use the existing authentication exception in an empty trusted project, with no change to global profiles, no new trust, no external review and no hosted publication. Keep the existing release blocker.
+- [parallel] Add a strict, localized PR notice contract in `core/scripts/notice_pr.py` and focused tests. Bind review and the latest check to the intended range. Reject invalid or incomplete declarations.
+- [parallel] Add the disposable Git transport in `tools/trial_git.py` and focused tests. Derive fields from observations, verify result, recheck both tips and simulated PR state after delivery. Simulate creation after push and readback, or update at push. Exercise drift and failed delivery.
+- [parallel] Coordinator integrates CLI, synchronous output, native Agent observation, live runner and docs. Match the actual worker and result, with fresh test data, before accepting the lab request. Inspect a separate terminal and AppKit evidence before start and publication. Test blocked writes and panel fallback. Use independent functional and security review and the full suite.
+- The four plan lenses and judge retained six checks covering native execution, trusted evidence, advance visibility, output failure, late drift and the limits of guided trials. This evaluation is separate from step 2c. A notice cannot authorize real publication.
+
+### Step 2d evidence
+
+Five interactive Claude Code 2.1.358 sessions in the same disposable project each called one real foreground Agent. The runner generated the call from the fixture plan and installed session-only hooks. The worker read a fresh sample and returned the test vector. A controller outside the client matched the call, worker ID, read, stop result and returned tool content. It committed only the validated vector to a local repository. No worker code was executed. The review and check were deterministic fixture operations. No GitHub PR was created or updated.
+
+Two initial positive sessions covered opening and updating. In a third session the test closed the receiver's output pipe after the assignment. The review and check completed, the PR notice failed and the update never reached push. Independent review identified a stale-plan and late-rejection race during delivery. Regression tests now stop both paths, and the runner checks the private directory's owner and permissions. Both reviewers cleared the fixes.
+
+In the final two sessions an independent pseudo-terminal recorded full Russian notices and the AppKit visibility status. Times below are milliseconds before the listed observer or dispatch point in those sessions, using the same system monotonic clock. For creation the remote was read back before the notice. For update the notice preceded the push itself. The panel test build also showed both entries together.
+
+| Session | Boundary | Complete terminal line | Partial window visibility reported |
+|---|---|---:|---:|
+| Open | SubagentStart | 127.430 | 60.618 |
+| Open | Local PR creation start | 96.687 | 32.702 |
+| Update | SubagentStart | 129.379 | 62.434 |
+| Update | Push start | 97.010 | 32.937 |
+
+These observations establish order, not a reading interval or human receipt. A change after the last local check and before Git acts remains possible. The [guided trial](../reference.md#guided-claude-trial) spends quota and specifies the expected tool calls. It does not replace the ordinary coordinator trials or attach a universal publication hook. Production callers must verify authorization, evidence and freshness themselves. The procedure fingerprint is `33952ca2974c6b2f`.
+
+The full macOS make check ran 274 tests with one Windows DACL skip and no failures. The installed instruction count remains 8,922 words.
