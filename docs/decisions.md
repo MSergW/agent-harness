@@ -39,3 +39,7 @@ Keep experimental history and evidence local. A simulation can compare planned c
 ## Performance comparisons
 
 Treat the planned series of matched measurements as one [verification attempt](../core/skills/verify/SKILL.md#reuse-current-evidence). A fast result can hide lost work. Keep timing and completed work together for each run, including the first pair. A later pair cannot erase a loss. A separate retry follows the usual evidence rules.
+
+## CI after a merge
+
+The offline matrix checks the files in the checkout. For a two-parent merge on `main`, the same tree on the second parent and a verified manual Test attempt can satisfy that check. GitHub run and job records provide the evidence. A tag that follows a reused result checks the original attempt again. Keep [a forced full run](reference.md#continuous-integration) available for environment changes. Revisit tree reuse before adding tests that depend on the commit, branch, history or event.
