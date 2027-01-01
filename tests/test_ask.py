@@ -209,6 +209,52 @@ print(Path(__file__).with_suffix(".json").read_text())
                 self.assertIn("prior", str(wire[1]))
                 self.assertIn("next", str(wire[2]))
 
+    def test_api_whole_plan_model_identity(self):
+        cases = {
+            "codex": ("gpt-6", "model", {"status": "completed", "output": [
+                {"content": [{"type": "output_text", "text": "OK"}]}]}),
+            "claude": ("opus", "model", {"content": [{"type": "text", "text": "OK"}]}),
+            "agy": ("gemini-pro", "modelVersion", {"candidates": [
+                {"finishReason": "STOP", "content": {"parts": [{"text": "OK"}]}}]}),
+        }
+        for provider, (model, key, body) in cases.items():
+            with self.subTest(provider=provider), patch.dict(os.environ, self.env), \
+                    patch("urllib.request.build_opener") as opener, redirect_stderr(io.StringIO()) as notice:
+                def send(metadata):
+                    response = json.dumps({**body, **metadata}).encode()
+                    opener.return_value.open.return_value = io.BytesIO(response)
+                    return ask.api(provider, model, [], 5, 120, verify_model=True)
+
+                reported = {"claude": "claude-opus-5", "codex": "gpt-6-20270101", "agy": model}[provider]
+                self.assertEqual(send({key: reported}), "OK")
+                self.assertIn(f"reported={reported}", notice.getvalue())
+                for bad in ({}, {key: model + "-mini"}, {key: "mismatch"}, {key: reported, "family": "other"}):
+                    with self.assertRaises(ValueError):
+                        send(bad)
+
+    def test_pinned_claude_id_and_tier_aliases(self):
+        for alias in ("haiku", "fable", "opusplan", "default"):
+            with self.assertRaises(ValueError):
+                ask.validate_route("claude", alias, "cli", None)
+        with redirect_stderr(io.StringIO()):
+            for suffix in ("", "-20270101", "-2027-01-01", "-v2.1", "-001"):
+                ask.check_identity("claude", "claude-opus-4", "cli", {"model": "claude-opus-4" + suffix})
+            for requested, reported in (("claude-opus-4", "claude-opus-4-7"),
+                                        ("claude-opus-4-7", "claude-opus-4"),
+                                        ("opus", "claude-opus-4-7[1m]")):
+                with self.assertRaisesRegex(ValueError, "model conflict"):
+                    ask.check_identity("claude", requested, "cli", {"modelUsage": {reported: {}}})
+
+    def test_model_usage_conflicts_and_unverified_cli(self):
+        for data in ({"modelUsage": {"claude-haiku-3": {}}}, {"modelUsage": []},
+                     {"model": "claude-opus-4", "modelFamily": "gemini"},
+                     {"model": "opus", "modelVersion": "claude-sonnet-5"}):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                ask.check_identity("claude", "opus", "cli", data)
+        with redirect_stderr(io.StringIO()) as notice:
+            ask.check_identity("agy", "gemini-pro", "cli", {})
+        self.assertIn("reported=unverified", notice.getvalue())
+
     def test_credential_error_is_actionable_without_echo(self):
         error = {"error":{"message":"private input", "details":[{"reason":"API_KEY_INVALID"}]}}
         with patch.dict(os.environ,self.env), patch("urllib.request.build_opener") as opener:

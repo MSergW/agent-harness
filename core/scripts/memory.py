@@ -262,7 +262,8 @@ def _catalog_lines(cards):
     return lines
 
 
-def select_cards(base, role, *, query="", tags=(), include=(), limit=8, all_cards=False, enforce_budget=True, compact=False):
+def select_cards(base, role, *, query="", tags=(), include=(), limit=8, all_cards=False,
+                 enforce_budget=True, compact=False, include_method=True):
     method, active = load_role_cards(base, role, include_archive=False)
     included_cards = [resolve_card_ref(active, ref) for ref in include]
     mandatory = [c for c in active if c["mandatory"]]
@@ -293,7 +294,7 @@ def select_cards(base, role, *, query="", tags=(), include=(), limit=8, all_card
                 selected_ids.add(c["id"])
 
     catalog = [c for c in remaining if c["id"] not in selected_ids]
-    parts = [method]
+    parts = [method] if include_method else []
     if compact:
         parts.append(f"Memory: loaded={len(mandatory)+len(selected)}/{len(active)} "
                      f"mandatory={len(mandatory)} matched={matched if matched is not None else 'n/a'}")

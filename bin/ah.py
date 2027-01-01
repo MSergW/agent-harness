@@ -2,6 +2,7 @@
   ah ask <codex|claude|agy> "question" [--transport cli|api] [--files ...]
   ah review <provider> [--base main] [--files path ...] [--context file ...] [--transport cli|api] [--full-project]
   ah plan-review <provider> PLAN [--files path ...] [--context file ...] [--transport cli|api] [--full-project]
+      [--model ID [--goal FILE] [--brief FILE|-] [--no-cards] [--effort LEVEL]]
   Reviews omit the checkout by default. CLI --full-project requires separate checkout approval.
   ah cards <role> [query] [--tags a,b] [--compact]    # 1-shot methodology + matching memory cards
   ah hit <role> <card_id> [--note ...]    # record a card hit
