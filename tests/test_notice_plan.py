@@ -108,6 +108,35 @@ class NoticePlanTest(unittest.TestCase):
             with self.subTest(token=token), self.assertRaises(ValueError):
                 generate(self.plan, encode(selector()))
 
+    def test_list_fences_cannot_hide_a_checked_duplicate(self):
+        for marker in ("- ```", "1. ~~~", "* ```python", "+ ~~~"):
+            close = "  " + ("```" if "`" in marker else "~~~")
+            text = f"{STEP}\n\n{marker}\n  test\n{close}\n\n- [x] 2b. [deep] Done"
+            self.plan.write_bytes(text.encode())
+            with self.subTest(marker=marker), self.assertRaises(ValueError):
+                generate(self.plan, encode(selector()))
+
+    def test_unclosed_blocks_reject_the_plan(self):
+        for marker in ("```", "~~~", "<!--", "<pre>"):
+            self.plan.write_bytes(f"{STEP}\n{marker}\n".encode())
+            with self.subTest(marker=marker), self.assertRaises(ValueError):
+                generate(self.plan, encode(selector()))
+
+    def test_multiline_html_tag_cannot_supply_a_step(self):
+        for name in ("pre", "code", "script", "textarea", "style"):
+            block = f'<{name}\n class="example">\n{STEP}\n</{name}>\n'
+            self.plan.write_bytes(block.encode())
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                generate(self.plan, encode(selector()))
+            self.plan.write_bytes((block + STEP).encode())
+            self.assertIn("read", generate(self.plan, encode(selector()))[0])
+
+    def test_incomplete_html_close_cannot_expose_an_example(self):
+        for close in ("</pre", "</PRE ", "</pre text"):
+            self.plan.write_bytes(f"<pre>\n{close}\n{STEP}\n</pre>\n".encode())
+            with self.subTest(close=close), self.assertRaises(ValueError):
+                generate(self.plan, encode(selector()))
+
     def test_worker_lookup_skips_project_features_and_fingerprint(self):
         with patch("route.features", side_effect=AssertionError), patch("route.fingerprint", side_effect=AssertionError):
             generate(self.plan, encode(selector()))

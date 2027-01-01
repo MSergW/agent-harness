@@ -9,6 +9,7 @@ import subprocess as sp
 import tempfile
 import unittest
 
+from cli_support import test_env
 from test_notice_session import PROMPT, item
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +28,8 @@ class Installation(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         home = Path(tmp.name).resolve()
-        self.env = dict(os.environ, HOME=str(home))
+        # Never pass profile overrides such as CLAUDE_CONFIG_DIR to the installer.
+        self.env = test_env(dict(HOME=str(home), PATH=os.environ["PATH"]))
         self.project = home / "project"
         self.project.mkdir()
         self.root = home / "owner's install"
@@ -81,6 +83,10 @@ class Installation(unittest.TestCase):
         for _ in range(2):
             for args in (["install"], ["hooks", "--write", "."]):
                 sp.check_output([self.ah, *args, "--clients", "claude"], cwd=self.project, env=self.env)
+        profile = Path(self.env["HOME"]) / ".claude"
+        self.assertEqual((profile / "skills/agent-harness").resolve(), self.root / "entry")
+        self.assertEqual({p.name for p in (profile / "agents").iterdir()},
+                         {"ah-plan-critic.md", "ah-reviewer.md", "ah-security-reviewer.md"})
         original = cfg.read_bytes()
         self.assertIn(custom, json.loads(original)["hooks"]["PreToolUse"])
         hook = self.hook.read_bytes()

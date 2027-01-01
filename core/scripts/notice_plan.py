@@ -23,7 +23,8 @@ STEP = re.compile(r" {0,3}[-*+]\s+\[[^]]*\]\s+([0-9]+[a-z]?)\.(?=\s|$)")
 PENDING = re.compile(r"- \[ \] [0-9]+[a-z]?\. \[(light|standard|deep)\] "
                      r"(?:\[(?:ui|browser|security|critic|second-review|full-check|parallel)\] )*"
                      r"[^\s\[].*")
-BLOCK = re.compile(r"<!--|-->|<(/?)(pre|code|script|style|textarea)(?=[\s>])", re.I)
+BLOCK = re.compile(r"<!--|-->|<(/?)(pre|code|script|style|textarea)(?=[\s>]|$)", re.I)
+LIST_FENCE = re.compile(r"[ \t]*(?:(?:[-+*]|[0-9]{1,9}[.)])[ \t]+)+(?:`{3,}|~{3,})")
 
 
 def _read_plan(path):
@@ -62,6 +63,10 @@ def _steps(raw):
                 fence = None
             continue
         if not end_block:
+            # A list item's closing fence can look like a top-level opener.
+            # This restricted reader does not track Markdown list indentation.
+            if LIST_FENCE.match(line):
+                raise ValueError("Nested plan fence")
             opening = re.match(r" {0,3}(`{3,}|~{3,})", line)
             if opening:
                 fence = opening[1]
@@ -76,6 +81,8 @@ def _steps(raw):
         for token in BLOCK.finditer(line):
             if end_block:
                 if token[0].lower() == end_block:
+                    if token[1] and not re.match(r"[ \t]*>", line[token.end():]):
+                        raise ValueError("Incomplete HTML block close")
                     end_block = None
             elif token[0] == "<!--":
                 end_block = "-->"
@@ -83,6 +90,8 @@ def _steps(raw):
                 end_block = "</" + token[2].lower()
         if end_block and (not block_line or "`" in line):
             raise ValueError("Ambiguous multiline plan markup")
+    if fence or end_block:
+        raise ValueError("Unclosed plan block")
     return steps
 
 
