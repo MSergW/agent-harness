@@ -146,6 +146,47 @@ Run `"$AH" language` or `& $AH language` to print the configured fields as JSON.
 
 The first command prints JSON. The second previews destination paths. Remove `--dry-run` to apply the merge after checking the project settings. Session start provides repository context, including recent commits and an excerpt of `PROGRESS.md` when available. Omit `--start-only` to add a shell guard that checks for common destructive commands. The guard uses heuristics and cannot enforce access control. Reapplying `--start-only` removes the managed guard.
 
+### Per-session Claude Agent notices
+
+`ah notice claude` is an experimental POSIX adapter for an explicitly planned foreground call. Use a separate terminal you can see. It does not install hooks, start Claude, edit client profiles, or check the truth of an approval. The coordinator must verify the plan, permission, scope and required decisions independently. The following example assumes those checks are complete and you have permission to read a disposable `sample.txt`.
+
+In terminal A, start in the project root and leave the receiver running. The example digest covers exactly `Read sample.txt and report the first line.` encoded as UTF-8 without a trailing newline.
+
+```bash
+"$AH" notice claude --language en --timeout 300 <<'JSON'
+[{
+  "id": "read-one",
+  "step": "2a",
+  "scope": "sample.txt",
+  "purpose": "Check the first line",
+  "role": "ah-plan-reader",
+  "model": "opus",
+  "effort": null,
+  "prompt_sha256": "484bc5068e2d8b254911c7536bbbb5b01e733ef4ab03172577dd95228abbed25",
+  "approval": "owner-approved",
+  "outside": "declined",
+  "plan_attack": "completed",
+  "second_opinion": "declined"
+}]
+JSON
+```
+
+The first stderr line gives a fresh `session_id` and a temporary `settings` path. In terminal B in the same project, substitute those values below. The example uses Claude Code and consumes client quota. Inspect existing client policies and hooks before combining them with these settings.
+
+```bash
+claude --session-id '<session_id>' --settings '<settings>' \
+  --agents '{"ah-plan-reader":{"description":"Read the assigned sample","tools":["Read"],"model":"opus","prompt":"Read only the assigned sample."}}' \
+  'Call Agent once with exactly {"subagent_type":"ah-plan-reader","description":"read-one","model":"opus","prompt":"Read sample.txt and report the first line."}. No other calls or retries.'
+```
+
+Use a new ID per assignment, even for the same role and prompt. The case-sensitive ID and the part after `ah-plan-` each start with a lowercase ASCII letter and use up to 32 lowercase letters, digits or hyphens. The built-in role `ah-plan-critic` is excluded and cannot be registered. The description must equal the ID. Include the explicit requested model (`opus`, `sonnet` or `haiku`). Omit effort and other overrides from the call. Only `run_in_background: false` is also accepted. Compute a digest locally with `printf %s 'exact prompt' | shasum -a 256`.
+
+Provide 1–128 assignments in one UTF-8 array up to 128 KiB. All fields are required. Use only public printable text without pipes or surrounding whitespace for step, scope and purpose (32, 120 and 100 characters respectively). The only supported approval declaration is `owner-approved`. Each offer has its own status, one of `completed`, `declined`, `unanswered` after plan confirmation, `inapplicable`, or `off`. Never classify silence as refusal. An unmet mandatory check still blocks the work. Use `--language ru` for Russian. The default uses the notes preference, falling back to the reply preference. Russian selects `ru`, other languages default to English.
+
+The receiver checks the session, working directory, assignment and call ID. The hook sends a prompt digest over a private Unix socket. Public fields go to stdout. Success means one complete line was written before the hook returned control to Claude. It neither confirms visibility nor grants permission. The hook denies a reserved call when it cannot verify the assignment or receipt. Check the terminal and tool history on failure. Emission may be unknown after a partial write or lost reply. Never resubmit automatically. A consumed ID stays reserved even if writing fails.
+
+The receiver exits after consuming all assignments, on Ctrl-C, or at expiry (1–3600 seconds). Nonzero status indicates an error, rejection, interruption or unused assignments at expiry. Temporary session files are cleaned up on ordinary exit. An empty owner-only directory `/tmp/ah-notice-<uid>` stays in place to protect stale paths. Launch a new client without the temporary options to opt out. Unrelated roles bypass this adapter. It does not cover direct edits, PRs or a client that skips the hook. A missing interpreter, disabled hook or same-user tampering can defeat these checks. Do not rely on this channel as access control. See the [integration plan and limits](plans/procedure-control-2.9-step-2.md).
+
 ## Planning
 
 ```bash

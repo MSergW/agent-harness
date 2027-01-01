@@ -9,6 +9,7 @@
   ah install [--clients ...]    # link global skill & generate native ah-* profiles
   ah update [latest|X.Y.Z] [--dry-run]    # update the managed installation
   ah route <claude|codex|agy> [light|standard|deep] # worker and project preferences
+  ah notice claude [--language en|ru] [--timeout SECONDS]    # listen for planned Agent notices
   ah language    # show configured language preferences as JSON
   ah --version
   ah hooks [--clients ...] [--start-only] [--write DIR]  # print or install minimal SessionStart + shell guard
@@ -32,6 +33,7 @@ COMMANDS = {
     "hooks": ("install", "hooks"),
     "route": ("route",),
     "language": ("language",),
+    "notice": ("notice",),
 }
 
 

@@ -24,6 +24,8 @@ Procedure checks for 2.9 started at `4f74714`. Step 1 (`49bfe33`) passed indepen
 
 In the repeated [scenarios](docs/plans/verification-examples.md#checking-a-planned-action), all 15 runs verified the remote branch before opening one matching simulated PR. All three clients renewed review and checks after scope approval and recovered from an interrupted retry. Independent acceptance passed Codex and Antigravity. Claude Code's visible step summaries omitted model and effort four times and scope and purpose once. Two incomplete notices at the same boundary block release. Claude also attempted direct Git reads in all five runs despite the transport rule.
 
+The owner reopened step 2 after that failure. The [first integration slice](docs/plans/procedure-control-2.9-step-2.md) adds an [opt-in Claude session receiver](docs/reference.md#per-session-claude-agent-notices). It covers explicit reserved Agent calls. The macOS window, ordinary role integration, direct-edit and PR coverage and a new acceptance cycle remain open. This does not change the step 5 verdict.
+
 Keep the branch unmerged pending an owner decision. Workers, reviews, transfers and PRs were simulated. Terminal replay confirms historical content only. Live display timing, direct edits and isolated-profile behavior remain unverified.
 
 After merging, check the [tree reuse summary](docs/plans/done/ci-tree-reuse.md) on the first manual Test run on `main` and the next release tag. The [CI reference](docs/reference.md#continuous-integration) describes how to force a fresh matrix.
