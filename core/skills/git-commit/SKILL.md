@@ -15,6 +15,8 @@ Before pushing, verify the current branch and any existing remote counterpart be
 
 Once the entire plan meets [closure requirements](../plan/SKILL.md#close-the-plan), verify the PR base, published head and that the closure evidence applies to that change. Open a PR without asking unless one already exists for that work. Other commits, pushes and PRs need explicit permission. Get explicit owner approval for each PR approval, auto-merge, merge, shared branch update, tag, release or deployment.
 
+Before running an approved merge, check [branch cleanup](#5-retire-a-merged-task-branch). Check eligibility before passing `--delete-branch` on the first GitHub merge command.
+
 ## 2. Isolate task-owned files
 
 1. Run `git status --short`, `git diff --cached --stat`, and `git log --oneline -5`.
@@ -39,10 +41,11 @@ Run `git commit -m "..."` (never `--no-verify` unless the owner explicitly reque
 
 ## 5. Retire a merged task branch
 
-When the owner or project requests cleanup, make it part of finishing the approved merge. Limit cleanup to the branch used for this task.
+When the owner or project requests cleanup, include it in the approved merge. This grants no separate permission to merge or push.
 
-1. Record the branch name and exact reviewed tip. Confirm the merge target and remote. Exclude default, protected, shared and release branches. Keep all tags.
-2. Refresh the target from its remote. Verify the recorded tip is an ancestor of the published target with `git merge-base --is-ancestor <tip> <target>`. For local-only work check the local target. If ancestry is unclear after a squash or rebase, keep the branch and report why.
-3. Check `git status` and `git worktree list`. Switch the clean task checkout to the target. Preserve unrelated worktrees, changed tips and unmerged work.
-4. If the task branch was published, verify the remote tip matches the recorded tip and use a deletion lease that requires that exact SHA. Stop if it changed. For the matching local branch use `git branch -d <branch>`. Never force-delete a branch after a refusal.
-5. Check the refs again and report what was deleted or retained. This procedure grants no separate permission to merge or push changes.
+1. **Before merging**, verify the PR number, target, source repository, remote, task branch and full reviewed head SHA. Check `git status` and `git worktree list`. Match both published and local tips, where present, to that SHA. Only retire this task’s own unchanged branch. Preserve dirty or unrelated worktrees, shared, default, protected and release branches, and all tags.
+2. **On GitHub**, include `--delete-branch` in the command that actually merges the eligible same-repository PR. For example, with an approved merge commit, use `gh pr merge <number> --merge --match-head-commit <sha> --delete-branch`. Respect the selected merge method. The head check guards the merge. It cannot guard a later deletion. Repeating `gh pr merge --delete-branch` on an already merged PR can leave the remote branch intact.
+3. **Confirm the merge** on the intended target. A queued or pending merge is unfinished. Refresh the target from its remote and check `git merge-base --is-ancestor <sha> <target>` against the refreshed remote-tracking ref. For local-only work check the local target. If ancestry is unclear after a squash or rebase, still check the remote, preserve any remaining refs and report why.
+4. **Verify GitHub directly** for every published task branch, including an already merged PR. Run `git ls-remote --exit-code --refs <remote> refs/heads/<branch>` against the verified source repository. Exit 2 means the branch is absent. Exit 0 means inspect the exact ref and SHA. Any other exit means verification failed. A local deletion, stale tracking ref or successful merge command cannot prove remote deletion.
+5. **If the branch remains**, stop on a changed tip or uncertain ownership. For the same verified merged tip, when cleanup is authorized and project rules permit, use `git push --no-follow-tags --force-with-lease=refs/heads/<branch>:<sha> <remote> :refs/heads/<branch>` with the original reviewed SHA. Repeat the remote check after the attempt. Never override a refusal or retry with a newer SHA. If the branch remains or the check fails, report cleanup as incomplete.
+6. **Check local state separately.** Switch a clean task checkout to the target if needed. If the matching merged local branch remains, use `git branch -d <branch>`. Recheck local refs and report the merge, local cleanup and remote verification separately.
