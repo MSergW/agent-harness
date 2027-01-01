@@ -22,6 +22,7 @@ else:
 MARKER = "ah-work:"
 _MAX_BYTES = 256 * 1024
 _FIELDS = {"project", "plan", "digest", "token", "created", "ttl", "items", "session", "spent"}
+_COORDINATOR_FIELDS = _FIELDS | {"coordinator", "displayed"}
 _INPUT = {"subagent_type", "description", "prompt", "model"}
 
 
@@ -75,7 +76,7 @@ def _digest(value):
 
 
 def _validate(state, project):
-    if (not isinstance(state, dict) or state.keys() != _FIELDS
+    if (not isinstance(state, dict) or state.keys() not in (_FIELDS, _COORDINATOR_FIELDS)
             or not _same_project(project, state["project"]) or not isinstance(state["plan"], str)
             or not _digest(state["digest"]) or not isinstance(state["token"], str)
             or not re.fullmatch("[0-9a-f]{32}", state["token"])
@@ -92,19 +93,30 @@ def _validate(state, project):
             or not (_digest(state["session"]) if spent else state["session"] is None)):
         raise ValueError("Invalid notice reservations")
 
-    def verify():
-        try:
-            digest = hashlib.sha256(_read_plan(plan)).hexdigest()
-        except OSError:
-            raise ValueError("Plan unavailable") from None
-        if digest != state["digest"] or not 0 <= time.time_ns() - state["created"] < state["ttl"] * 10**9:
-            raise ValueError("Stale notice batch")
-
-    verify()
-    return items, verify
+    if "coordinator" in state:
+        displayed = state["displayed"]
+        if (state["coordinator"] is not True or not isinstance(displayed, dict)
+                or not displayed.items() <= spent.items()):
+            raise ValueError("Invalid notice receipts")
+    return items
 
 
-def arm(base, project, plan, digest, assignments, ttl):
+def _check_age(state):
+    if not 0 <= time.time_ns() - state["created"] < state["ttl"] * 10**9:
+        raise ValueError("Stale notice batch")
+
+
+def _verify(state):
+    try:
+        digest = hashlib.sha256(_read_plan(Path(state["plan"]))).hexdigest()
+    except OSError:
+        raise ValueError("Plan unavailable") from None
+    if digest != state["digest"]:
+        raise ValueError("Stale notice batch")
+    _check_age(state)
+
+
+def arm(base, project, plan, digest, assignments, ttl, *, coordinator=False):
     path = _path(base, project)
     try:
         path.lstat()
@@ -114,13 +126,53 @@ def arm(base, project, plan, digest, assignments, ttl):
         raise ValueError("Clear the existing notice batch first")
     state = dict(project=str(project), plan=str(plan), digest=digest, token=secrets.token_hex(16),
                  created=time.time_ns(), ttl=ttl, items=list(assignments.values()), session=None, spent={})
+    if coordinator:
+        state.update(coordinator=coordinator, displayed={})
     _validate(state, project)
+    _verify(state)
     _write(path, state)
     return state["token"]
 
 
 def clear(base, project):
     _path(base, project).unlink(missing_ok=True)
+
+
+def _unchanged(path, info):
+    after = path.lstat()
+    if not os.path.samestat(info, after) or info.st_ctime_ns != after.st_ctime_ns:
+        raise ValueError("Notice batch replaced")
+
+
+def _load(path, info):
+    if (info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o600
+            or info.st_size > _MAX_BYTES):
+        raise ValueError("Unsafe notice batch")
+    # Use the same regular-file, link and replacement checks as the plan.
+    try:
+        data = _read_plan(path)
+        _unchanged(path, info)
+        return json.loads(data.decode("utf-8"), object_pairs_hook=_unique_object)
+    except (OSError, RecursionError):
+        raise ValueError("Unreadable notice batch") from None
+
+
+def finish(base, project, token):
+    """Release a completed coordinator batch after the caller has checked results."""
+    path = _path(base, project)
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        raise ValueError("Missing notice batch") from None
+    state = _load(path, info)
+    items = _validate(state, project)
+    # Workers may have updated the plan since the last visible window.
+    _check_age(state)
+    if (not state.get("coordinator") or token != state["token"]
+            or state["displayed"].keys() != items.keys()):
+        raise ValueError("Incomplete or mismatched coordinator batch")
+    _unchanged(path, info)
+    path.unlink()
 
 
 def claim(base, project, event):
@@ -136,19 +188,9 @@ def claim(base, project, event):
         if isinstance(description, str) and description.startswith(MARKER):
             raise ValueError("Missing notice batch") from None
         return None
-    if (info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o600
-            or info.st_size > _MAX_BYTES):
-        raise ValueError("Unsafe notice batch")
-    # Use the same regular-file, link and replacement checks as the plan.
-    try:
-        data = _read_plan(path)
-        after = path.lstat()
-        if not os.path.samestat(info, after) or info.st_ctime_ns != after.st_ctime_ns:
-            raise ValueError("Notice batch replaced")
-        state = json.loads(data.decode("utf-8"), object_pairs_hook=_unique_object)
-    except (OSError, RecursionError):
-        raise ValueError("Unreadable notice batch") from None
-    items, verify = _validate(state, project)
+    state = _load(path, info)
+    items = _validate(state, project)
+    _verify(state)
     prefix = MARKER + state["token"] + ":"
     if (event.get("hook_event_name") != "PreToolUse" or event.get("tool_name") != "Agent"
             or not _same_project(project, event.get("cwd")) or not isinstance(description, str)
@@ -164,5 +206,15 @@ def claim(base, project, event):
         raise ValueError("Notice mismatch or replay")
     state["session"] = session
     state["spent"][key] = call
+    _unchanged(path, info)
     _write(path, state)
+    reserved = path.lstat()
+
+    def verify(*, displayed=False):
+        _verify(state)
+        _unchanged(path, reserved)
+        if displayed and state.get("coordinator"):
+            state["displayed"][key] = call
+            _write(path, state)
+
     return item, verify

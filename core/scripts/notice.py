@@ -193,7 +193,28 @@ def report_pr(data, language, window):
     return 0
 
 
-def project_calls(base, project, plan, data, ttl):
+def worker_rows(data, args):
+    """Turn coordinator-authored briefs into selectors. Never interpret plan prose."""
+    if len(data) > MAX_BYTES:
+        raise ValueError
+    rows = data.decode("utf-8").replace("\r\n", "\n").removesuffix("\n").split("\n")
+    if not 1 <= len(rows) <= 128:
+        raise ValueError
+    items = []
+    for index, row in enumerate(rows, 1):
+        if not row.isprintable():
+            raise ValueError
+        role, scope, purpose, prompt = (part.strip() for part in row.split("|", 3))
+        if not prompt:
+            raise ValueError
+        items.append(dict(id=f"worker-{index}", role=role, scope=scope, purpose=purpose,
+                          prompt=prompt, step=args.prepare_step, approval="owner-approved",
+                          outside=args.outside, plan_attack=args.plan_attack,
+                          second_opinion=args.second_opinion))
+    return json.dumps(items, ensure_ascii=False).encode("utf-8")
+
+
+def project_calls(base, project, plan, data, ttl, *, coordinator=False):
     from install import _notice_group
     from notice_batch import MARKER, arm
     from notice_plan import _read_plan, snapshot
@@ -205,14 +226,19 @@ def project_calls(base, project, plan, data, ttl):
     if (not isinstance(groups, list) or groups.count(_notice_group()) != 1
             or settings.get("disableAllHooks", False) is not False):
         raise ValueError
+    if coordinator:
+        from install import _coordinate_group
+        starts = settings["hooks"]["SessionStart"]
+        if not isinstance(starts, list) or starts.count(_coordinate_group()) != 1:
+            raise ValueError
     plan = plan.absolute()
     if project not in plan.parents or ".." in plan.parts:
         raise ValueError
     assignments, calls, digest = snapshot(plan, data)
-    token = arm(base, project, plan, digest, assignments, ttl)
+    token = arm(base, project, plan, digest, assignments, ttl, coordinator=coordinator)
     for key, call in zip(assignments, calls):
         call["description"] = f"{MARKER}{token}:{key}"
-    return calls
+    return dict(calls=calls, finish_token=token) if coordinator else calls
 
 
 def project_command(args):
@@ -220,14 +246,26 @@ def project_command(args):
     try:
         project = Path.cwd().resolve(strict=True)
         base = private_base(create=True)
+        if args.finish_batch is not None:
+            from notice_batch import finish
+            with exclusive(base, wait=False):
+                finish(base, project, args.finish_batch)
+            print("Coordinator batch finished.")
+            return 0
         if args.clear_project:
             with exclusive(base, wait=False):
                 clear(base, project)
             return 0
         data = sys.stdin.buffer.read(MAX_BYTES + 1)
+        preparing = args.prepare_step is not None
+        if preparing:
+            data = worker_rows(data, args)
         ttl = args.timeout or 300
         with exclusive(base, wait=False):
-            calls = project_calls(base, project, args.plan, data, ttl)
+            calls = project_calls(base, project, args.plan, data, ttl, coordinator=preparing)
+        if preparing:
+            print(json.dumps(calls, ensure_ascii=False))
+            return 0
         print(f"Project-wide Agent restriction active. Calls expire in {ttl}s. "
               "Use a fresh Claude session. Check history before recovery. "
               "Run ah notice claude --clear-project even after expiry.", file=sys.stderr)
@@ -237,14 +275,23 @@ def project_command(args):
         diagnostic("Notice window busy. Wait until it closes and check project state.")
     except (OSError, ValueError, RuntimeError, TypeError, KeyError, OverflowError):
         diagnostic("Project notice operation failed. Check project hooks, plan, assignments and "
-                   "existing batch. Check history before using --clear-project.")
+                   "existing batch. Stop. Inspect history and wait for windows to close before owner recovery with --clear-project.")
     return 2
+
+
+class Once(argparse.Action):
+    """Refuse conflicting declarations instead of quietly using the last one."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest) is not None:
+            parser.error(f"provide {option_string} only once")
+        setattr(namespace, self.dest, values)
 
 
 def main():
     parser = argparse.ArgumentParser(prog="ah notice", description=__doc__, allow_abbrev=False)
     parser.add_argument("client", choices=["claude", "pr"])
-    parser.add_argument("--plan", type=Path, help="Build assignments from a pending Markdown step and JSON selectors")
+    parser.add_argument("--plan", type=Path, action=Once, help="Use a pending Markdown plan step")
     parser.add_argument("--preview", action="store_true", help="Print private Agent inputs including prompts and exit")
     parser.add_argument("--panel", action="store_true", help="Also request a macOS notice window")
     parser.add_argument("--language", choices=["en", "ru"])
@@ -253,6 +300,12 @@ def main():
     project.add_argument("--arm-project", action="store_true",
                          help="Restrict project Agent calls to this plan until --clear-project (macOS)")
     project.add_argument("--clear-project", action="store_true", help="Remove this project's assignments")
+    project.add_argument("--prepare-step", metavar="ID", action=Once, help="Prepare coordinator worker lines for this step")
+    project.add_argument("--finish-batch", metavar="TOKEN", action=Once, help="Finish this coordinator batch after checking results")
+    parser.add_argument("--results-checked", action="store_true")
+    parser.add_argument("--owner-approved", action="store_true")
+    for flag in ("--outside", "--plan-attack", "--second-opinion"):
+        parser.add_argument(flag, metavar="STATE", action=Once)
     args = parser.parse_args()
     if os.name != "posix" or not hasattr(socket, "AF_UNIX"):
         parser.error("notice requires POSIX Unix sockets")
@@ -260,12 +313,22 @@ def main():
         parser.error("--plan, --preview and --timeout are Claude session options")
     if args.timeout is not None and not 1 <= args.timeout <= 3600:
         parser.error("timeout must be 1..3600 seconds")
-    if args.arm_project or args.clear_project:
+    preparing = args.prepare_step is not None
+    finishing = args.finish_batch is not None
+    decisions = (args.outside, args.plan_attack, args.second_opinion)
+    if preparing:
+        if not args.owner_approved or not all(decisions):
+            parser.error("--prepare-step requires --owner-approved and all three decision states")
+    elif args.owner_approved or any(value is not None for value in decisions):
+        parser.error("approval and review flags require --prepare-step")
+    if args.results_checked != finishing:
+        parser.error("--finish-batch and --results-checked must be used together")
+    if args.arm_project or args.clear_project or preparing or finishing:
         if (args.client != "claude" or args.preview or args.panel or args.language
-                or (args.clear_project and (args.plan or args.timeout is not None))):
+                or ((args.clear_project or finishing) and (args.plan or args.timeout is not None))):
             parser.error("project options require claude and cannot combine with session options")
-        if args.arm_project and (sys.platform != "darwin" or not args.plan or sys.stdin.isatty()):
-            parser.error("--arm-project requires macOS, --plan and selectors on stdin")
+        if (args.arm_project or preparing) and (sys.platform != "darwin" or not args.plan or sys.stdin.isatty()):
+            parser.error("project preparation requires macOS, --plan and assignments on stdin")
         return project_command(args)
     if sys.stdin.isatty():
         parser.error("provide notice JSON on stdin")

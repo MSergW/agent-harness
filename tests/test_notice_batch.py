@@ -30,8 +30,8 @@ class NoticeBatch(unittest.TestCase):
             self.items, calls, self.digest = snapshot(self.plan, data)
         self.calls = dict(zip(self.items, calls))
 
-    def arm(self, ttl=300):
-        self.token = batch.arm(self.base, self.project, self.plan, self.digest, self.items, ttl)
+    def arm(self, ttl=300, **options):
+        self.token = batch.arm(self.base, self.project, self.plan, self.digest, self.items, ttl, **options)
         self.path, = self.base.iterdir()
 
     def event(self, key="read", **changes):
@@ -42,6 +42,78 @@ class NoticeBatch(unittest.TestCase):
 
     def claim(self, event):
         return batch.claim(self.base, self.project, event)
+
+    def assert_unfinished(self, token):
+        before = self.path.read_bytes()
+        with self.assertRaises(ValueError):
+            batch.finish(self.base, self.project, token)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_finish_requires_coordinator_token_and_all_displays(self):
+        self.arm(coordinator=True)
+        self.assert_unfinished(self.token)
+        for key in self.items:
+            _, verify = self.claim(self.event(key))
+            verify()
+            self.assert_unfinished(self.token)
+            verify(displayed=True)
+        self.assert_unfinished("0" * 32)
+        # A coordinator may update the checklist after checking the workers.
+        self.plan.write_bytes(b"- [x] 2f. [deep] Check input\n")
+        batch.finish(self.base, self.project, self.token)
+        self.assertFalse(self.path.exists())
+        with self.assertRaises(ValueError):
+            batch.finish(self.base, self.project, self.token)
+
+    def test_manual_batches_still_require_explicit_clear(self):
+        self.arm()
+        for key in self.items:
+            _, verify = self.claim(self.event(key))
+            verify(displayed=True)
+        self.assertNotIn("displayed", json.loads(self.path.read_bytes()))
+        self.assert_unfinished(self.token)
+
+    def test_expired_or_inconsistent_receipts_cannot_finish(self):
+        with patch.object(batch.time, "time_ns", return_value=0):
+            self.arm(ttl=1, coordinator=True)
+            for key in self.items:
+                _, verify = self.claim(self.event(key))
+                verify(displayed=True)
+        with patch.object(batch.time, "time_ns", return_value=10**9):
+            self.assert_unfinished(self.token)
+        state = json.loads(self.path.read_bytes())
+        with patch.object(batch.time, "time_ns", return_value=0):
+            for changes in (dict(coordinator=1), dict(spent={"read": state["spent"]["read"]}),
+                            dict(displayed=dict(state["displayed"], read=state["spent"]["next"]))):
+                self.path.write_text(json.dumps(dict(state, **changes)), encoding="utf-8")
+                self.assert_unfinished(self.token)
+
+    def test_interrupted_display_cannot_replace_new_batch(self):
+        self.arm(coordinator=True)
+        old = self.token
+        _, verify = self.claim(self.event())
+        batch.clear(self.base, self.project)
+        self.arm(coordinator=True)
+        for key in self.items:
+            _, current = self.claim(self.event(key))
+            current(displayed=True)
+        before = self.path.read_bytes()
+        with self.assertRaises(ValueError):
+            verify(displayed=True)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assert_unfinished(old)
+        batch.finish(self.base, self.project, self.token)
+
+    def test_unsaved_receipt_remains_spent(self):
+        self.arm(coordinator=True)
+        _, verify = self.claim(self.event())
+        with patch.object(os, "replace", side_effect=OSError), self.assertRaises(OSError):
+            verify(displayed=True)
+        with self.assertRaises(ValueError):
+            self.claim(self.event())
+        _, verify = self.claim(self.event("next"))
+        verify(displayed=True)
+        self.assert_unfinished(self.token)
 
     def test_only_exact_foreground_match_binds_session(self):
         self.arm()

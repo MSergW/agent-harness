@@ -353,25 +353,40 @@ def _notice_group():
     }
 
 
-def _check_notice_options(clients, start_only, notices):
-    if notices is not None and tuple(clients) != ("claude",):
-        raise ValueError("--notices and --no-notices require --clients claude")
-    if notices and start_only:
-        raise ValueError("--notices conflicts with --start-only")
-    if notices and sys.platform != "darwin":
+def _coordinate_group():
+    script = _double_quoted_path(HOME_KERNEL / "core/hooks/coordinate.py")
+    return {
+        "hooks": [{
+            "type": "command",
+            "command": f'/usr/bin/python3 -I -B -X utf8 "{script}"',
+            "timeout": 5,
+        }],
+    }
+
+
+def _check_notice_options(clients, start_only, notices, coordinate):
+    if (coordinate or notices is not None) and tuple(clients) != ("claude",):
+        raise ValueError("--coordinate, --notices and --no-notices require --clients claude")
+    if coordinate and notices is not None:
+        raise ValueError("--coordinate conflicts with --notices and --no-notices")
+    if (coordinate or notices) and start_only:
+        raise ValueError("--coordinate and --notices conflict with --start-only")
+    if (coordinate or notices) and sys.platform != "darwin":
         raise ValueError("Claude notices require macOS. Use --clients claude --no-notices to remove them.")
 
 
-def render_hook_config(client, start_only=False, *, notices=None):
-    _check_notice_options([client], start_only, notices)
+def render_hook_config(client, start_only=False, *, notices=None, coordinate=False):
+    _check_notice_options([client], start_only, notices, coordinate)
     cfg = _full_hooks(client)
     if start_only:
         if client == "antigravity":
             del cfg["agent-harness-guard"]
         else:
             del cfg["hooks"]["PreToolUse"]
-    elif notices:
+    elif coordinate or notices:
         cfg["hooks"]["PreToolUse"].append(_notice_group())
+        if coordinate:
+            cfg["hooks"]["SessionStart"].append(_coordinate_group())
     return cfg
 
 
@@ -430,13 +445,30 @@ def _unique_settings(pairs):
     return settings
 
 
-def merge_hooks(dst, client, start_only, *, notices=None):
+def _remove_generated(hooks, event, template):
+    groups = hooks.get(event)
+    if not isinstance(groups, list):
+        return False  # The merge validates event types before writing.
+    hooks[event] = [group for group in groups if not _generated_group(group, template)]
+    return len(hooks[event]) != len(groups)
+
+
+def merge_hooks(dst, client, start_only, *, notices=None, coordinate=False):
     if dst.is_symlink():
         raise ValueError(f"refusing to overwrite symlink: {dst}")
     data = json.loads(dst.read_text(encoding="utf-8"), object_pairs_hook=_unique_settings) if dst.exists() else {}
     if not isinstance(data, dict):
         raise ValueError(f"expected settings object: {dst}")
-    cfg = render_hook_config(client, start_only, notices=notices)
+    if client == "claude" and isinstance(data.get("hooks"), dict):
+        had_coordinate = _remove_generated(data["hooks"], "SessionStart", _coordinate_group())
+        had_notices = _remove_generated(data["hooks"], "PreToolUse", _notice_group())
+        if notices is None and not coordinate and not start_only:
+            # A normal reinstall refreshes both paths without changing the project's opt-in.
+            if had_coordinate:
+                coordinate = True
+            elif had_notices:
+                notices = True
+    cfg = render_hook_config(client, start_only, notices=notices, coordinate=coordinate)
     if client == "antigravity":
         key = "agent-harness-start"
         if key in data:
@@ -468,17 +500,8 @@ def merge_hooks(dst, client, start_only, *, notices=None):
         if not isinstance(groups, list):
             raise ValueError(f"expected {event} list: {dst}")
         if event == "SessionStart":
-            managed = [start_template(groups, managed[0])]
-            cfg["hooks"][event] = managed
+            cfg["hooks"][event][0] = start_template(groups, managed[0])
         keep = [group for group in groups if not _generated_group(group, managed[0])]
-        if client == "claude" and event == "PreToolUse":
-            notice = _notice_group()
-            others = [group for group in keep if not _generated_group(group, notice)]
-            if notices is None and not start_only and len(others) != len(keep):
-                # A normal reinstall refreshes the path without changing the project's opt-in.
-                _check_notice_options([client], start_only, True)
-                cfg["hooks"][event].append(notice)
-            keep = others
         keep.extend(cfg["hooks"].get(event, []))
         if keep:
             hooks[event] = keep
@@ -487,8 +510,8 @@ def merge_hooks(dst, client, start_only, *, notices=None):
     return data
 
 
-def install_project_hooks(project_dir, clients, *, dry_run=False, start_only=False, notices=None):
-    _check_notice_options(clients, start_only, notices)
+def install_project_hooks(project_dir, clients, *, dry_run=False, start_only=False, notices=None, coordinate=False):
+    _check_notice_options(clients, start_only, notices, coordinate)
     root = Path(project_dir).expanduser().resolve()
     if not root.is_dir():
         raise ValueError(f"project directory does not exist: {root}")
@@ -498,7 +521,7 @@ def install_project_hooks(project_dir, clients, *, dry_run=False, start_only=Fal
         dst = root / PROJECT_HOOK_FILES[client]
         if _is_link(dst.parent):
             raise ValueError(f"refusing to write through symlink or junction: {dst.parent}")
-        cfg = merge_hooks(dst, client, start_only, notices=notices)
+        cfg = merge_hooks(dst, client, start_only, notices=notices, coordinate=coordinate)
         updates[dst] = json.dumps(cfg, indent=2, ensure_ascii=False) + "\n"
     for dst, content in updates.items():
         lines.append(f"  {'would write' if dry_run else 'wrote'} {dst}")
@@ -521,12 +544,14 @@ def main():
     p_hooks = sub.add_parser("hooks", allow_abbrev=False, help="Print or write project hook config")
     p_hooks.add_argument("--clients", default="all", help="all or comma-separated: antigravity,claude,codex")
     p_hooks.add_argument("--write", metavar="PROJECT_DIR", default=None, help="Write hook config files into PROJECT_DIR")
-    p_hooks.add_argument("--start-only", action="store_true", help="Remove managed shell guard and notices")
+    p_hooks.add_argument("--start-only", action="store_true", help="Remove managed shell guard, notices and coordination")
     notices = p_hooks.add_mutually_exclusive_group()
+    notices.add_argument("--coordinate", action="store_true",
+                         help="Enable coordinator guidance and notices (dedicated macOS project, --clients claude)")
     notices.add_argument("--notices", action="store_true", default=None,
-                         help="Enable attempt notices (macOS, --clients claude)")
+                         help="Enable attempt notices without coordination (macOS, --clients claude)")
     notices.add_argument("--no-notices", dest="notices", action="store_false",
-                         help="Remove managed attempt notices (--clients claude)")
+                         help="Remove managed notices and coordination (--clients claude)")
     p_hooks.add_argument("--dry-run", action="store_true")
 
     # Default to `global` if run without a subcommand for convenience.
@@ -544,17 +569,20 @@ def main():
             dry_run=args.dry_run,
         ))
     elif args.cmd == "hooks":
-        _check_notice_options(clients, args.start_only, args.notices)
-        if args.notices:
+        _check_notice_options(clients, args.start_only, args.notices, args.coordinate)
+        if args.coordinate:
+            print("Warning: an active batch restricts Agent calls project-wide, including other Claude sessions.",
+                  file=sys.stderr)
+        if args.coordinate or args.notices:
             print("Warning: headless sessions cannot show notices and will deny covered actions.", file=sys.stderr)
         if args.write:
             print(install_project_hooks(args.write, clients, dry_run=args.dry_run,
-                                        start_only=args.start_only, notices=args.notices))
+                                        start_only=args.start_only, notices=args.notices, coordinate=args.coordinate))
         else:
             for client in clients:
                 if len(clients) > 1:
                     print(f"# === {client} ({PROJECT_HOOK_FILES[client]}) ===")
-                cfg = render_hook_config(client, args.start_only, notices=args.notices)
+                cfg = render_hook_config(client, args.start_only, notices=args.notices, coordinate=args.coordinate)
                 print(json.dumps(cfg, indent=2, ensure_ascii=False))
 
 

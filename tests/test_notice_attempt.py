@@ -2,12 +2,17 @@
 from contextlib import redirect_stdout
 import io
 import json
+import os
+from pathlib import Path
 import signal
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
 from core.hooks import attempt
+from core.scripts import notice_batch as batch
+from core.scripts.notice_plan import snapshot
 
 
 def event(tool="Agent", **args):
@@ -75,10 +80,52 @@ class Attempts(unittest.TestCase):
             show.assert_not_called()
             self.assertTrue(denied)
 
+    @unittest.skipUnless(os.name == "posix", "POSIX private project batches")
+    def test_failed_or_interrupted_last_panel_prevents_finish(self):
+        selector = dict(id="read", role="Explore", step="2g", scope="src", purpose="Check input",
+                        prompt="inspect", approval="owner-approved", outside="off",
+                        plan_attack="completed", second_opinion="declined")
+        for outcome in ("hidden", "interrupted", "stale", "visible"):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp).resolve()
+                base = root / "private"
+                base.mkdir(mode=0o700)
+                plan = root / "plan.md"
+                plan.write_bytes(b"- [ ] 2g. [deep] Check input\n")
+                with patch.object(Path, "home", return_value=root):
+                    items, calls, digest = snapshot(plan, json.dumps([selector]).encode())
+                token = batch.arm(base, root, plan, digest, items, 60, coordinator=True)
+                calls[0]["description"] = f"ah-work:{token}:read"
+                observed = dict(event(**calls[0]), cwd=str(root), session_id="session", tool_use_id="call")
+
+                with patch.dict(os.environ, CLAUDE_PROJECT_DIR=str(root)), \
+                        patch.object(attempt, "private_base", return_value=base), \
+                        patch.object(attempt, "Panel") as panel:
+                    panel.return_value.show.return_value = "hidden" if outcome == "hidden" else "visible"
+                    if outcome == "interrupted":
+                        panel.return_value.close.side_effect = TimeoutError
+                        with self.assertRaises(TimeoutError):
+                            attempt.present("", "en", observed)
+                    elif outcome == "stale":
+                        panel.return_value.close.side_effect = lambda: plan.write_bytes(b"edited")
+                        with self.assertRaises(ValueError):
+                            attempt.present("", "en", observed)
+                        plan.write_bytes(b"- [ ] 2g. [deep] Check input\n")
+                    else:
+                        self.assertEqual(attempt.present("", "en", observed), outcome == "visible")
+                    panel.return_value.close.assert_called_once()
+
+                if outcome == "visible":
+                    batch.finish(base, root, token)
+                    self.assertFalse(list(base.iterdir()))
+                else:
+                    with self.assertRaises(ValueError):
+                        batch.finish(base, root, token)
+                    with self.assertRaises(ValueError):
+                        batch.claim(base, root, observed)
+
     @unittest.skipUnless(sys.platform == "darwin", "macOS project hook")
     def test_stalled_build_denies_and_cleans_up(self):
-        import tempfile
-        from pathlib import Path
         import time
         real_alarm = signal.alarm
         previous = signal.getsignal(signal.SIGALRM)

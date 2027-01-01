@@ -163,6 +163,23 @@ The second command merges SessionStart, the shell guard and one PreToolUse group
 - Each Agent attempt shows a count of one and recognized roles and requested model aliases. Custom or missing values appear as unknown. The hook never displays prompt text, descriptions or shell arguments. English and Russian follow the notes preference. Keep reporting the actual approved assignment, effort and review decisions before delegating. The window cannot infer them. For exact matching use [plan-bound windows](#plan-bound-project-windows) or the separate terminal receiver. Combining both modes may show two notices.
 - Bash inputs beginning with literal `gh pr create` or `git push` trigger an attempt notice. A push may have no PR. Wrappers, aliases, compound prefixes, other clients, direct edits and hosted API calls are outside this detector. Still verify and report the full [publication declaration](#notices-before-pr-publication) before acting.
 
+#### Automatic step preparation
+
+For a **dedicated macOS project**, install the coordinator once from the same trusted checkout. This adds a SessionStart instruction to the normal notice and guard hooks. A batch restricts Agent calls for the entire project, including other sessions. Check the existing settings before applying.
+
+```bash
+"$AH" hooks --clients claude --coordinate --write .
+claude
+```
+
+Ask Claude to execute an agreed step of your Markdown working plan. For example, a plan could contain `- [ ] 2g. [standard] [parallel] Have Explore and general-purpose independently read sample.txt and compare their first lines.` Give the actual approval and review decisions in the conversation. No selector file, JSON, extra terminal or special launch flags are required. The coordinator reads the plan and writes the briefs. Tell it which work is approved if the scope is ambiguous. A checklist entry alone grants no permission.
+
+The coordinator runs `ah notice claude --plan FILE --prepare-step ID` with `--owner-approved`, `--outside`, `--plan-attack` and `--second-opinion` declarations. Each decision uses one of the [notice states](#per-session-claude-agent-notices). It supplies one UTF-8 line per worker through a quoted here-document, with role, public scope, public purpose and a single-line prompt separated by pipes. Only the prompt may contain further pipes. Keep secrets out of all fields. Command history and tool output can include the briefs. The usual 128-worker and 128 KiB limits apply to input and generated selectors.
+
+The CLI checks both project hooks, validates the pending step and routes its model, then reserves a batch and returns private Agent inputs. Claude must check them, use the exact calls and wait for every successful result before invoking `--finish-batch TOKEN --results-checked`. This releases only its own unexpired coordinator batch after every window reported visibility. The batch lifetime defaults to 300 seconds. Select `--timeout` up to 3600 seconds for longer tasks. Neither the declarations nor the display receipts independently prove permission or worker success. The coordinator interprets prose and checks results. It can miss instructions. Verify the notices and tool history.
+
+If anything fails, stop and inspect history. After all windows close, the owner can [clear the batch](#plan-bound-project-windows) and recheck the plan before assigning unfinished work. Avoid retrying spent calls. Reinstalling normally preserves coordinator mode. After cleanup, `--notices` restores ordinary notices without the coordinator instruction. `--no-notices` removes both. Restart Claude after changing the hooks.
+
 #### Plan-bound project windows
 
 Use this mode in a dedicated project when the owner has approved the work and every due decision has been checked. **Arming restricts Agent calls for the whole project, including other Claude sessions, until cleared.** Bash notices stay unchanged. Start in the physical project root after installing `--notices` above. Use the [working plan and selectors](#assignments-from-a-working-plan) below. Keep selectors and generated calls private. Read the actual decisions from the approved work, including any unanswered offers. The plan supplies a unique pending step and its routing tier. The coordinator supplies each assignment's public text and decisions. No hook verifies consent.

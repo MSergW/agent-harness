@@ -59,6 +59,69 @@ class NoticeInstall(unittest.TestCase):
         self.cli(*self.write)
         self.assertEqual(self.settings(), json.loads(plain))
 
+    def test_coordinate_includes_notices_and_explicit_downgrade(self):
+        preview, warning = self.cli("--clients", "claude", "--coordinate")
+        self.assertIn("headless", warning)
+        self.assertIn("project-wide", warning)
+        expected = install.render_hook_config("claude", notices=True)
+        expected["hooks"]["SessionStart"].append({
+            "hooks": [{"type": "command", "timeout": 5,
+                       "command": '/usr/bin/python3 -I -B -X utf8 "/opt/Agent Harness/core/hooks/coordinate.py"'}],
+        })
+        self.assertEqual(json.loads(preview), expected)
+        self.assertEqual(install.render_hook_config("claude", coordinate=True), expected)
+        self.cli(*self.write, "--coordinate", "--dry-run")
+        self.assertFalse(self.dst.parent.exists())
+        self.cli(*self.write, "--notices")
+        for options in [("--coordinate",), ("--coordinate",), ()]:
+            self.cli(*self.write, *options)
+            self.assertEqual(self.settings(), expected)
+        self.cli(*self.write, "--notices")
+        self.cli(*self.write)
+        self.assertEqual(self.settings(), install.render_hook_config("claude", notices=True))
+
+    def test_coordinate_move_and_rollback_preserve_custom_start(self):
+        old = PurePosixPath('/old/Тест $HOME "quoted" `id`')
+        with patch.multiple(install, HOME_KERNEL=old, GUARD_SCRIPT=old / "core/hooks/guard.py"):
+            self.cli(*self.write, "--coordinate")
+        settings = self.settings()
+        start = settings["hooks"]["SessionStart"]
+        start[0]["hooks"][0]["timeout"] = 17
+        coordinate = start[-1]
+        entry, = coordinate["hooks"]
+        custom = {"hooks": [dict(entry, timeout=9)]}
+        start.extend([custom, coordinate])
+        self.dst.write_text(json.dumps(settings), encoding="utf-8")
+        self.cli("--write", str(self.root))
+        expected = install.render_hook_config("claude", coordinate=True)
+        start = expected["hooks"]["SessionStart"]
+        start[0]["hooks"][0]["timeout"] = 17
+        start.insert(0, custom)
+        self.assertEqual(self.settings(), expected)
+        start.pop()
+        expected["hooks"]["PreToolUse"].pop()
+        self.cli(*self.write, "--no-notices")
+        self.assertEqual(self.settings(), expected)
+        self.cli(*self.write, "--coordinate")
+        self.cli(*self.write, "--start-only")
+        del expected["hooks"]["PreToolUse"]
+        self.assertEqual(self.settings(), expected)
+
+    def test_coordinate_reinstall_requires_and_repairs_notices(self):
+        self.cli(*self.write, "--coordinate")
+        incomplete = self.settings()
+        incomplete["hooks"]["PreToolUse"].pop()
+        self.dst.write_text(json.dumps(incomplete), encoding="utf-8")
+        with patch.object(sys, "platform", "linux"):
+            with self.assertRaisesRegex(ValueError, "macOS"):
+                self.cli(*self.write)
+            self.assertEqual(self.settings(), incomplete)
+        self.cli(*self.write)
+        self.assertEqual(self.settings(), install.render_hook_config("claude", coordinate=True))
+        with patch.object(sys, "platform", "linux"):
+            self.cli(*self.write, "--no-notices")
+            self.assertEqual(self.settings(), install.render_hook_config("claude"))
+
     def test_move_refreshes_duplicates_and_preserves_custom_settings(self):
         old = PurePosixPath('/old/Тест $HOME "quoted" `id`')
         with patch.multiple(install, HOME_KERNEL=old, GUARD_SCRIPT=old / "core/hooks/guard.py"):
@@ -92,12 +155,16 @@ class NoticeInstall(unittest.TestCase):
         self.assertEqual(result["hooks"]["SessionStart"][0]["hooks"][0]["timeout"], 17)
 
     def test_conflicts_do_not_write(self):
-        for flag in ("--notices", "--no-notices"):
+        for flag in ("--notices", "--no-notices", "--coordinate"):
             for clients in ([], ["--clients", "codex"], ["--clients", "claude,antigravity"]):
                 with self.subTest(flag=flag, clients=clients), self.assertRaisesRegex(ValueError, "--clients claude"):
                     self.cli(*clients, flag, "--write", str(self.root))
-        with self.assertRaisesRegex(ValueError, "--start-only"):
-            self.cli(*self.write, "--notices", "--start-only")
+        for flag in ("--notices", "--coordinate"):
+            with self.assertRaisesRegex(ValueError, "--start-only"):
+                self.cli(*self.write, flag, "--start-only")
+        for flag in ("--notices", "--no-notices"):
+            with self.assertRaises(SystemExit):
+                self.cli(*self.write, flag, "--coordinate")
         with self.assertRaises(SystemExit):
             self.cli(*self.write, "--notices", "--no-notices")
         self.assertEqual(list(self.root.iterdir()), [])
@@ -121,7 +188,7 @@ class NoticeInstall(unittest.TestCase):
         self.cli(*self.write, "--notices")
         original = self.dst.read_bytes()
         with patch.object(sys, "platform", "linux"):
-            for flags in [("--notices",), ()]:
+            for flags in [("--notices",), ("--coordinate",), ()]:
                 with self.assertRaisesRegex(ValueError, "macOS"):
                     self.cli(*self.write, *flags)
                 self.assertEqual(self.dst.read_bytes(), original)

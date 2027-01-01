@@ -85,7 +85,7 @@ def present(line, language, event):
             finally:
                 panel.close()
         if verify:
-            verify()
+            verify(displayed=visible)
         return visible
 
 

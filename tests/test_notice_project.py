@@ -45,8 +45,8 @@ class ProjectNotices(unittest.TestCase):
         previous = signal.getsignal(signal.SIGALRM)
         stack.callback(signal.signal, signal.SIGALRM, previous)
 
-    def cli(self, *args, status=0):
-        stream = io.TextIOWrapper(io.BytesIO(json.dumps([self.selector]).encode()))
+    def cli(self, *args, status=0, data=None):
+        stream = io.TextIOWrapper(io.BytesIO(json.dumps([self.selector]).encode() if data is None else data))
         out, err = io.StringIO(), io.StringIO()
         with patch.object(sys, "argv", ["notice", "claude", *args]), patch.object(sys, "stdin", stream), \
                 redirect_stdout(out), redirect_stderr(err):
@@ -56,15 +56,66 @@ class ProjectNotices(unittest.TestCase):
             self.assertFalse(out.getvalue())
         return out.getvalue()
 
-    def dispatch(self, call):
+    def dispatch(self, call, call_id="call"):
         data = dict(hook_event_name="PreToolUse", tool_name="Agent", tool_input=call,
-                    session_id="session", tool_use_id="call", cwd=str(self.project))
+                    session_id="session", tool_use_id=call_id, cwd=str(self.project))
         stream = io.TextIOWrapper(io.BytesIO(json.dumps(data).encode()))
         out = io.StringIO()
         with patch.object(sys, "stdin", stream), redirect_stdout(out), \
                 patch.object(attempt, "preferred_language", return_value="ru"):
             attempt.main()
         return json.loads(out.getvalue()) if out.getvalue() else None
+
+    def coordinate(self):
+        self.settings.write_text(json.dumps(install.render_hook_config("claude", coordinate=True)))
+        return ("--plan", str(self.plan), "--prepare-step", "2f", "--owner-approved",
+                "--outside", "declined", "--plan-attack", "completed", "--second-opinion", "unanswered")
+
+    def test_coordinator_prepares_without_json_and_only_finishes_after_displays(self):
+        args = self.coordinate()
+        lines = ("Explore | one.txt | Проверить | Read one.txt.\n"
+                 "Explore | two.txt | Compare | Read two.txt and report a | b.\n").encode()
+        prepared = json.loads(self.cli(*args, data=lines))
+        first, second = prepared["calls"]
+        self.assertNotEqual(first["description"], second["description"])
+        self.assertEqual(second["prompt"], "Read two.txt and report a | b.")
+        self.assertEqual(first["model"], "sonnet")
+        end = ("--finish-batch", prepared["finish_token"], "--results-checked")
+        self.cli(*end, status=2)
+        self.assertIsNone(self.dispatch(first))
+        self.assertIn("Проверить", self.panel.show.call_args.args[0])
+        self.cli(*end, status=2)
+        self.assertIsNone(self.dispatch(second, call_id="another"))
+        self.assertIn("two.txt", self.panel.show.call_args.args[0])
+        self.cli(*end)
+        self.assertFalse(list(self.base.iterdir()))
+        self.assertEqual(self.dispatch(first), attempt.DENY)
+
+    def test_coordinator_requires_registration_decisions_and_complete_rows(self):
+        valid = b"Explore | sample.txt | Read | Read sample.txt."
+        original = self.settings.read_bytes()
+        args = self.coordinate()
+        for bad in (b"", valid + b"\n\n", b"Explore | Read", b"Explore|sample.txt|Read|", b"\xff",
+                    valid + b"\ninvalid", valid + b"\v" + valid, valid + b" " * 131072):
+            self.cli(*args, data=bad, status=2)
+        self.cli(*args[:-1], "assumed", data=valid, status=2)
+        for incomplete in (args[:-2], args[:4] + args[5:], ("--finish-batch", "id"),
+                           ("--clear-project", "--results-checked"), args + ("--preview",),
+                           args + ("--outside", "completed"), args + ("--prepare-step", "3")):
+            with self.assertRaises(SystemExit):
+                self.cli(*incomplete, data=valid)
+        self.settings.write_bytes(original)
+        self.cli(*args, data=valid, status=2)
+        self.assertFalse(list(self.base.iterdir()))
+
+    def test_hidden_final_window_leaves_recovery_to_owner(self):
+        prepared = json.loads(self.cli(*self.coordinate(), data=b"Explore|sample.txt|Read|Read file"))
+        self.panel.show.return_value = "hidden"
+        self.assertEqual(self.dispatch(prepared["calls"][0]), attempt.DENY)
+        self.cli("--finish-batch", prepared["finish_token"], "--results-checked", status=2)
+        self.assertTrue(list(self.base.iterdir()))
+        self.cli("--clear-project")
+        self.assertFalse(list(self.base.iterdir()))
 
     def test_exact_window_replay_clear_and_unmarked_recovery(self):
         call, = json.loads(self.cli(*self.options))
