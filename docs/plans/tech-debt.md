@@ -1,5 +1,7 @@
 # Technical debt
 
+- The [pilot tests](../../tests/test_plan_pilot.py) compare selected prompt fields. The separate offline rehearsal also verified the task and compared the whole specialist message across providers within each method. Carry those checks into the driver before relying on it alone.
+
 - An agy checkout read with an explicit completed state and an empty tool output would leave the read pending and stop the review. The live representation for a zero-byte neighbor is unknown. Check a sanitized event before relaxing the completion rule.
 
 - External review protects the current `AH_ASK_DIR`. With two different history directories inside a disposable checkout, the second `--full-project` capture included the first reader's saved messages. Old custom locations cannot be inferred from the current setting. Keep histories outside the repository and [exclude prior directories](../reference.md#external-requests) before sharing a checkout.

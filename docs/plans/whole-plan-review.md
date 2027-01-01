@@ -150,13 +150,28 @@ The opt-in path puts the task, original goal and plan before cards. A 119,999-ch
 
 Local review and security review exposed the attachment boundary and a pre-existing [history selection risk](tech-debt.md). The separate implementation opinion used one attempt. Rechecked the installed CLI flags, model suffixes and aliases locally. No provider comparison was run. Both native reviewers returned OK after repairs. The last identity check passed all 19 targeted tests.
 
-### Step 3 · read-window observation
+### Step 3 · read-window observation at `0e29b7c`
 
 Installed help listed JSONL events for Codex CLI 0.180.0 (`exec --json`) and streaming JSON for Claude Code 2.1.358 and agy 1.6.7 (`--output-format stream-json`). Help alone supplied no proof of completed byte ranges. Codex and Claude live file-read events remain unchecked.
 
 The owner separately allowed one synthetic agy call, with no checkout. The probe used a private temporary directory and a 64,851-byte UTF-8 question with three independently generated markers. Two `read_file` steps appeared in the stream. The first omitted an offset and the second specified `ByteOffset=46080`. All three markers returned, including the final one. The reported model matched the requested route. Exit zero and three markers establish delivery of the markers. The captured tool updates did not establish how many bytes reached the reader. Keep `read_telemetry=unobserved` for that run. It warrants a conservative part size below 46,080 bytes. The one-call authorization is spent. The new multipart path has no live result.
 
 The offline check passed 55 ask and external review tests. The question and required temporary context each reconstructed exactly across 16 UTF-8 boundary cases. Missing parts, conflicting tool names and unfinished reads stopped retention. Only synthetic counts proved continuous coverage. Both local reviewers and one separate implementation opinion returned OK. The [empty-neighbor case](tech-debt.md) lacks a live observation.
+
+### Step 4 · fixture check
+
+A separate author supplied two disposable repositories with independent indexes and history. The coordinator knew the intended defect classes. Both assessments were frozen before opening the private key or seeing any responses. One plan yielded two material findings, including one requiring an unmentioned consumer. The other yielded none. Both matched the key. A local probe reproduced the goal mismatch and the consumer failure. This establishes that the cases are distinguishable. It leaves no headroom for a gain beyond this coordinator on these two known defects. Use fresh blinded cases for a later live comparison.
+
+The [offline driver](../../tests/test_plan_pilot.py) intercepted the CLI launch after the normal request and files were assembled. Its static reader received bytes in memory, with no executable provider or tool handler. The public tests exercise three-file examples sequentially. For the table below the coordinator ran that driver separately on the private five-file cases. Each of four pairs used separate, overlapping processes. Each case had one manifest across both methods and readers. All eight captures contained the expected five files including the unmentioned consumer. Checks compared the complete inventory and bytes. None included the alternate project, scoring key or previous output. This isolation claim covers the stand-ins only.
+
+| Case | CLI layout | Standard prompt bytes | Open prompt bytes |
+|---|---|---:|---:|
+| A | Claude | 26,097 | 2,068 |
+| A | agy | 26,470 | 2,441 |
+| B | Claude | 26,138 | 2,109 |
+| B | agy | 26,511 | 2,482 |
+
+Counts use the captured user message for Claude and the staged question for agy. Compare within each row only. They exclude the checkout, billing and CLI overhead. Scripted acknowledgements have no quality score. No live comparison was authorized or attempted. All three public tests and both local reviews passed. One separate opinion returned OK. A repeat with explicit task and prompt checks matched both user messages from the specialist role onward, within each method and fixture.
 
 ## Implementation and evidence
 
@@ -192,7 +207,7 @@ Offline evidence for Steps 1–3 goes in [test_external_review.py](../../tests/t
   |---|---|
   | Long question (> 46 KB), observed full vs observed partial vs unobserved CLI read telemetry | Verify start, middle and end markers, and numbered parts where the split is built. Observed partial reads or missing chunks stop the round as `incomplete`; clean completion on a transport without read events records `read_telemetry=unobserved`. |
 
-- [ ] 4. [deep] **Build an isolated offline comparison.** Use sanitized fixtures and a private scoring key. Give each variant its own disposable Git project with its own real index and history. Keep the alternate variant, keys, scoring guide and previous outputs outside every reader's accessible inputs, including via host tools. Use isolated environments when needed. Check actual captured prompts, inventories and files for leaks. Plant a goal mismatch and a defect discoverable only through an unmentioned neighbor in the flawed fixture. Keep that neighbor accessible in both variants. Exercise declined checkout access, dirty plan drift, conflicting rules and an unavailable reader with stand-ins. Review: `ah-reviewer` and `ah-security-reviewer` for fixture isolation.
+- [x] 4. [deep] **Build an isolated offline comparison.** Use sanitized fixtures and a private scoring key. Give each variant its own disposable Git project with its own real index and history. Keep the alternate variant, keys, scoring guide and previous outputs outside every reader's accessible inputs, including via host tools. Use isolated environments when needed. Check actual captured prompts, inventories and files for leaks. Plant a goal mismatch and a defect discoverable only through an unmentioned neighbor in the flawed fixture. Keep that neighbor accessible in both variants. Exercise declined checkout access, dirty plan drift, conflicting rules and an unavailable reader with stand-ins. Review: `ah-reviewer` and `ah-security-reviewer` for fixture isolation.
 
 - [ ] 5. [deep] **Rehearse before skill integration.** In [verification-examples.md](verification-examples.md) document both briefs, the bounded grant, round report, ordered stop decisions and scoring procedure. Run the coordinator scenarios below with stand-ins and record failures as well as successes. Unit tests cover the transport contract. Observe the coordinator's actual decisions separately. Run the matched comparison only with its own budget approval. Review: `ah-reviewer`.
 
