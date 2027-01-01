@@ -146,6 +146,6 @@ External `ask`, `review` and `plan-review` requests can share code and incur cha
 
 ## Developing Agent Harness
 
-Stable version tag pushes can [publish a release](docs/reference.md#publishing-a-release) after a fresh full matrix or verified reuse of a full manual run on the same commit. Manual runs always execute the full matrix and never publish. To test a branch, choose **Actions → Test → Run workflow**. The badge shows the last check on `main`.
+Run **Actions → Test → Run workflow** on the PR branch before merging. On `main`, the first manual run can [reuse the full PR matrix](docs/reference.md#continuous-integration) when the merge and PR head have identical Git trees. Select `force_full` to run all jobs again. Only a new stable version tag can trigger publication.
 
 On Windows run `python -X utf8 -B -m unittest discover -s tests` with Node.js available for offline CLI fixtures. On macOS and Linux run `make check` at the checkout root. See [current status](PROGRESS.md), [design decisions](docs/decisions.md) and [ideas](docs/plans/ideas.md).

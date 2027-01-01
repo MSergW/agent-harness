@@ -4,6 +4,11 @@ on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
+    inputs:
+      force_full:
+        description: Run the full matrix even if the PR already passed
+        type: boolean
+        default: false
 
 # A delayed retry must never displace a newer commit.
 concurrency:
@@ -16,17 +21,17 @@ permissions:
 jobs:
   reuse:
     if: >-
-      github.event_name == 'push' &&
-      github.ref_type == 'tag' &&
-      github.event.created == true &&
-      github.event.deleted != true
+      (github.event_name == 'push' && github.ref_type == 'tag' &&
+       github.event.created == true && github.event.deleted != true) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+       github.run_attempt == 1 && inputs.force_full == false)
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
       actions: read
       contents: read
     outputs:
-      verified: ${{ steps.lookup.outcome == 'success' && steps.lookup.outputs.verified == 'true' }}
+      verified: ${{ steps.confirm.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v6
         id: checkout
@@ -36,13 +41,17 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: /tools/ci_reuse.py
-      - name: Check latest manual matrix for this commit
+      - name: Check latest manual matrix
         id: lookup
         if: steps.checkout.outcome == 'success'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -I -B tools/ci_reuse.py
+        run: timeout 90s python3 -I -B tools/ci_reuse.py
+      - name: Verified manual matrix
+        id: confirm
+        if: steps.lookup.outcome == 'success' && steps.lookup.outputs.verified == 'true'
+        run: echo "Reusing all four jobs"
 
   offline:
     needs: reuse

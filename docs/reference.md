@@ -242,9 +242,25 @@ Windows tests use Node.js for offline provider stand-ins. Run `python -X utf8 -B
 
 ### Continuous integration
 
-Pushing a new version tag matching `v[0-9]+.[0-9]+.[0-9]+`, for example `v2.10.3`, triggers verification. The tag run can reuse the latest prior successful manual run at the exact full commit SHA in the same repository and workflow. Reuse requires evidence that all four expected offline jobs and their required test steps ran and passed. Skipped required jobs or steps, missing or incomplete evidence, and lookup failures start the full matrix. When the tag run reuses a result, it reports the source run and skips its own matrix. Ordinary branch pushes, pull requests and creating a release for an existing tag do not trigger verification.
+Run **Actions → Test → Run workflow** on the PR branch before merging. Ordinary branch pushes and pull requests do not start this workflow. After a merge, run Test on `main` to verify the candidate for publication. Manual runs never publish.
 
-Manual runs always execute the full matrix and never publish. To check a branch before tagging, choose **Actions → Test → Run workflow** and select the branch, or run `gh workflow run test.yml --ref main`. You can also select a tag. The README badge shows the last run on main. Check the [workflow history](https://github.com/MSergW/agent-harness/actions/workflows/test.yml) for a specific tag. A badge can predate the latest commit.
+```bash
+gh workflow run test.yml --ref main
+```
+
+On the first manual run for a commit on `main`, the workflow checks whether a two-parent merge has the same Git tree as its second parent (the PR head). The tree covers the entire checkout, including the workflow and tests. The check uses commit IDs, so it still works after deleting the PR branch. A match can save all four matrix jobs. The run summary links to the original attempt. The `main` badge reports workflow success even when the matrix was reused.
+
+Tree reuse requires a completed manual Test run from a branch in the same repository and workflow. All four expected jobs and their required steps must have passed together in the source attempt. A newer failure, an interrupted retry, incomplete evidence or an unavailable API triggers a full run. Changed trees, squash and rebase commits without a second parent also run the full matrix.
+
+To retest after a runner image or environment change, select `force_full` in the workflow form or run
+
+```bash
+gh workflow run test.yml --ref main -f force_full=true
+```
+
+A second dispatch on the same `main` commit also requests a fresh matrix. Use **Re-run all jobs** to retest the entire workflow. Other branches and manual runs on tags always run the matrix.
+
+Pushing a new stable version tag such as `v2.10.3` triggers verification and can publish a release. The tag checks the latest manual Test run at the exact tagged commit. If that run reused the PR result, the tag independently checks the matching trees and the original full attempt again. Without verified evidence the tag runs all four jobs before publication. Creating a release for an existing tag does not trigger verification. See the [workflow history](https://github.com/MSergW/agent-harness/actions/workflows/test.yml) for individual runs.
 
 Windows runs the full offline suite with two worker processes. Each test module runs in one process. Linux and macOS use sequential unittest discovery. The Windows step summary lists the ten slowest tests and per-module totals. Timings include per-test setup and cleanup. Module totals can overlap in wall time.
 
