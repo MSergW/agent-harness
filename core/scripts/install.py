@@ -58,6 +58,10 @@ def _toml_escape(text):
     return json.dumps(text, ensure_ascii=False)
 
 
+def claude_profile_model(meta):
+    return meta.get("model_claude", "opus")
+
+
 def render_native_profile(client, role):
     meta, body = parse_agent_source(role)
     name = f"ah-{role}"
@@ -79,7 +83,7 @@ def render_native_profile(client, role):
         )
     if client == "claude":
         tools = meta.get("tools_claude", "Read, Grep, Glob, Bash")
-        model = meta.get("model_claude", "opus")
+        model = claude_profile_model(meta)
         return (
             f"---\n"
             f"# {MANAGED_MARKER}\n"

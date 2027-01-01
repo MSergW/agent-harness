@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from core.scripts.install import install_global
 from core.scripts.notice_plan import MAX_PLAN_BYTES, generate
 
 
@@ -61,6 +62,31 @@ class NoticePlanTest(unittest.TestCase):
             self.assertEqual(assignments[item["id"]], expected)
             self.assertEqual(call, dict(subagent_type=item["role"], prompt=prompt,
                                         model=model, description=description))
+
+    def test_reviewers_match_installed_profiles_in_mixed_batches(self):
+        install_global(["claude"], target_home=self.root)
+        self.plan.write_bytes(("- [ ] 2a. [light] One\n" + STEP).encode())
+        inputs = [selector(id="worker", step="2a"),
+                  selector(id="review", role="ah-reviewer", step="2a"),
+                  selector(id="security", role="ah-security-reviewer"),
+                  selector(id="other", role="ah-custom")]
+        config = self.root / ".config/agent-harness/models.json"
+        for override in (False, True):
+            if override:
+                config.parent.mkdir(parents=True)
+                config.write_bytes(b'{"claude":{"light":"haiku","deep":"haiku"}}')
+            items, calls, _ = generate(self.plan, encode(*inputs))
+            self.assertEqual(len(calls), len(inputs))
+            for entry, call in zip(inputs, calls):
+                with self.subTest(role=entry["role"], override=override):
+                    if entry["id"] in ("review", "security"):
+                        profile = self.root / ".claude/agents" / (entry["role"] + ".md")
+                        header = profile.read_text(encoding="utf-8").split("---")[1]
+                        expected, = [line.split()[1] for line in header.splitlines()
+                                     if line.startswith("model: ")]
+                    else:
+                        expected = "haiku" if override else {"2a": "sonnet", "2b": "opus"}[entry["step"]]
+                    self.assertEqual((items[entry["id"]]["model"], call["model"]), (expected, expected))
 
     def test_routing_respects_home_override_and_rejects_unsupported_model(self):
         config = self.root / ".config/agent-harness/models.json"
@@ -130,6 +156,17 @@ class NoticePlanTest(unittest.TestCase):
                 generate(self.plan, encode(selector()))
             self.plan.write_bytes((block + STEP).encode())
             self.assertIn("read", generate(self.plan, encode(selector()))[0])
+
+    def test_unsupported_html_containers_cannot_supply_a_step(self):
+        for start in ("<div hidden>", "  <DETAILS open>", "<section", "<custom-tag>"):
+            with self.subTest(start=start):
+                tag = start.strip().split()[0].strip("<>")
+                example = f"{start}\n{STEP}\n</{tag}>"
+                self.plan.write_bytes(example.encode())
+                with self.assertRaises(ValueError):
+                    generate(self.plan, encode(selector()))
+                self.plan.write_bytes(f"```html\n{example}\n```\n<https://example.org>\n{STEP}".encode())
+                self.assertIn("read", generate(self.plan, encode(selector()))[0])
 
     def test_incomplete_html_close_cannot_expose_an_example(self):
         for close in ("</pre", "</PRE ", "</pre text"):

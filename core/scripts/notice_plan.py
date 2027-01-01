@@ -10,12 +10,14 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1] / "tools")]
+from install import claude_profile_model, parse_agent_source
 from links import redirected
 from notice_fields import parse_list, parse_manifest
 from route import worker_model
 
 
 MAX_PLAN_BYTES = 1024 * 1024
+REVIEW_PROFILES = {"ah-reviewer": "reviewer", "ah-security-reviewer": "security-reviewer"}
 SELECTOR = {"id", "step", "role", "scope", "purpose", "prompt", "approval",
             "outside", "plan_attack", "second_opinion"}
 # Count a step even with a different checkbox state, unknown tier or deferred marker.
@@ -24,6 +26,7 @@ PENDING = re.compile(r"- \[ \] [0-9]+[a-z]?\. \[(light|standard|deep)\] "
                      r"(?:\[(?:ui|browser|security|critic|second-review|full-check|parallel)\] )*"
                      r"[^\s\[].*")
 BLOCK = re.compile(r"<!--|-->|<(/?)(pre|code|script|style|textarea)(?=[\s>]|$)", re.I)
+HTML_TAG = re.compile(r"</?[a-zA-Z][a-zA-Z0-9-]*(?=[\s/>]|$)")
 LIST_FENCE = re.compile(r"[ \t]*(?:(?:[-+*]|[0-9]{1,9}[.)])[ \t]+)+(?:`{3,}|~{3,})")
 
 
@@ -71,6 +74,11 @@ def _steps(raw):
             if opening:
                 fence = opening[1]
                 continue
+            # Unknown HTML containers can hide a checklist from the reader.
+            # Require a fence rather than guessing where the container ends.
+            stripped = line.lstrip(" \t")
+            if HTML_TAG.match(stripped) and not BLOCK.match(stripped):
+                raise ValueError("Unsupported HTML in plan")
             match = STEP.match(line)
             if match:
                 pending = PENDING.fullmatch(line.partition("<!--")[0])
@@ -111,14 +119,20 @@ def snapshot(path: Path, data: bytes):
         tier = steps.get(selector["step"])
         if not tier:
             raise ValueError("Expected one pending plan step")
-        if tier not in models:
+        profile = REVIEW_PROFILES.get(selector["role"])
+        if profile:
+            meta, _ = parse_agent_source(profile)
+            model = claude_profile_model(meta)
+        else:
             try:
-                models[tier], _, _ = worker_model("claude", tier, Path.home())
+                if tier not in models:
+                    models[tier], _, _ = worker_model("claude", tier, Path.home())
             except RecursionError:
                 raise ValueError("Invalid routing configuration") from None
+            model = models[tier]
         item = dict(selector)
         prompt = item.pop("prompt")
-        item.update(model=models[tier], effort=None,
+        item.update(model=model, effort=None,
                     prompt_sha256=hashlib.sha256(prompt.encode("utf-8")).hexdigest())
         description = item["id"]
         if not item["role"].startswith("ah-plan-"):
