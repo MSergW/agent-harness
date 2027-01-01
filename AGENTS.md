@@ -10,4 +10,4 @@ Use [entry/SKILL.md](entry/SKILL.md), [core/AGENTS.md](core/AGENTS.md) and [PROG
 
 ## Finish a task branch
 
-After an approved merge into `main`, retire the completed task branch locally and on the remote where it was published. Follow the [cleanup checks](core/skills/git-commit/SKILL.md#5-retire-a-merged-task-branch). The owner uses short-lived task branches. Keep shared branches and release tags.
+For an approved merge into `main`, follow the [cleanup checks](core/skills/git-commit/SKILL.md#5-retire-a-merged-task-branch) before merging. Pass `--delete-branch` on the initial GitHub merge and verify both remote and local removal afterward. The owner uses short-lived task branches. Keep shared branches and release tags.
