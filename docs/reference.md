@@ -146,6 +146,23 @@ Run `"$AH" language` or `& $AH language` to print the configured fields as JSON.
 
 The first command prints JSON. The second previews destination paths. Remove `--dry-run` to apply the merge after checking the project settings. Session start provides repository context, including recent commits and an excerpt of `PROGRESS.md` when available. Omit `--start-only` to add a shell guard that checks for common destructive commands. The guard uses heuristics and cannot enforce access control. Reapplying `--start-only` removes the managed guard.
 
+### Automatic Claude project notices
+
+On a Mac with a desktop session, Apple developer tools and a trusted, stable Harness checkout, run these commands from the project root. Preview the generated groups first. Check existing settings for other handlers and keep a backup.
+
+```bash
+"$AH" hooks --clients claude --notices
+"$AH" hooks --clients claude --notices --write .
+claude
+```
+
+The second command merges SessionStart, the shell guard and one PreToolUse group in `.claude/settings.local.json`. Future ordinary sessions use it automatically. No launcher, extra terminal, temporary session settings or worker marker is required. A plain hooks reinstall preserves the opt-in. To remove managed notices while keeping the guard, run `"$AH" hooks --clients claude --no-notices --write .` and restart Claude. Use `--start-only` to remove both managed checks. Inspect customized groups separately. Disable notices before moving to a headless client or downgrading.
+
+**Covered calls wait for a visible window.** The handler builds a temporary AppKit panel and normally keeps it up for six seconds before returning. Project windows for one local user queue across sessions. A failed build, unavailable desktop, hidden panel or excessive queue delay returns a denial when the handler runs. The internal deadline is 28 seconds with a 35-second client timeout. Check tool history before deciding how to recover. Disabled hooks, client interruptions and broken installations can bypass this mechanism. Visibility means some window area was visible. It does not establish human receipt or grant permission.
+
+- Each Agent attempt shows a count of one and recognized roles and requested model aliases. Custom or missing values appear as unknown. The hook never displays prompt text, descriptions or shell arguments. English and Russian follow the notes preference. Keep reporting the actual approved assignment, effort and review decisions before delegating. The window cannot infer them. Use the separate session mode below for exact plan matching. Combining both modes may show two notices.
+- Bash inputs beginning with literal `gh pr create` or `git push` trigger an attempt notice. A push may have no PR. Wrappers, aliases, compound prefixes, other clients, direct edits and hosted API calls are outside this detector. Still verify and report the full [publication declaration](#notices-before-pr-publication) before acting.
+
 ### Per-session Claude Agent notices
 
 `ah notice claude` is an experimental POSIX adapter for an explicitly planned foreground call. Use a separate terminal you can see. It does not install hooks, start Claude, edit client profiles, or check the truth of an approval. The coordinator must verify the plan, permission, scope and required decisions independently. The following example assumes those checks are complete and you have permission to read a disposable `sample.txt`.

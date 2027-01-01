@@ -14,6 +14,7 @@
   ah notice pr [--panel] [--language en|ru]    # emit a checked PR declaration from stdin
   ah language    # show configured language preferences as JSON
   ah --version
+  ah hooks --clients claude [--notices | --no-notices] --write DIR  # project attempt windows on macOS
   ah hooks [--clients ...] [--start-only] [--write DIR]  # print or install minimal SessionStart + shell guard
 """
 from pathlib import Path

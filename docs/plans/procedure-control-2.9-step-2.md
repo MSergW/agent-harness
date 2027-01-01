@@ -119,3 +119,26 @@ In the final two sessions an independent pseudo-terminal recorded full Russian n
 These observations establish order, not a reading interval or human receipt. A change after the last local check and before Git acts remains possible. The [guided trial](../reference.md#guided-claude-trial) spends quota and specifies the expected tool calls. It does not replace the ordinary coordinator trials or attach a universal publication hook. Production callers must verify authorization, evidence and freshness themselves. The procedure fingerprint is `33952ca2974c6b2f`.
 
 The full macOS make check ran 274 tests with one Windows DACL skip and no failures. The installed instruction count remains 8,922 words.
+
+## Step 2e · ordinary Claude sessions
+
+- [x] 2e. [deep] [parallel] Connect notices through project hooks. Installer and merge tests belong to one worker. The coordinator owns the hook, event tests, live verification and shared docs. Review with ah-reviewer and ah-security-reviewer before commit.
+
+Starting at `37043c9`, fingerprint `33952ca2974c6b2f`, the guided launcher supplied temporary settings. Ordinary Agent inputs lack the coordinator's decision record. Reuse the native panel for a separate attempt notice, keeping the complete coordinator declaration mandatory. Enable per project on macOS, with no global changes. Include direct Bash attempts to open a PR or push, without inferring an existing PR. Keep the three pre-existing owner drafts outside the change.
+
+Four critiques and a judge retained four checks. Reinstall and disable without duplicating hooks or losing custom settings. Bound panel failure inside the hook timeout. Warn about headless denial and document rollback. Score coordinator completeness separately. Exercise a fresh ordinary interactive client in the already trusted disposable project with the authorized CLI profile, confirm a visible window before a real worker reads fresh data and test denial without publication. No external reviews.
+
+### Ordinary session evidence
+
+Claude Code 2.1.358 ran as plain `claude` in a controlling terminal with normal authentication and project settings. A startup browser prompt consumed the initial input. Browser access stayed off and that session ended without tool events. Three subsequent sessions used natural requests without notice instructions, a launcher, temporary settings flags or custom agents. Local observers recorded on-screen panel windows and tool events against the same monotonic clock. No transcript or private identifiers are included here.
+
+| Session | Attempt | First observed window before SubagentStart | Result |
+|---|---|---:|---|
+| Single | Explore | 6.135 s | Child Read and final response matched the fresh sample. Claude backgrounded the work despite a foreground request. |
+| Overlapping after reinstall | Explore | 6.148 s | Child Read and response matched the new sample. |
+| Same session | general-purpose | 6.110 s | A second window followed the first. Both workers agreed. |
+| Missing panel source in disposable copy | Explore | No window | PreToolUse denied. No SubagentStart, Read or retry. |
+
+The window sequence measures sampled OS visibility, not attention or a guarantee of matching delivery on every client. Removal retained the shell guard and observer settings. The disposable project was returned to empty. A synthetic direct PR input exercised the panel without running a publishing command. Neither full coordinator completeness nor ordinary live PR publication was tested. The step 5 blocker stands. The route fingerprint changed with the CLI and hook files to `576614b8d8473c51`. Routing and review choices stayed the same.
+
+Both internal reviewers identified an omitted token boundary in direct Bash attempts with adjacent redirection. The regression test failed before the fix and passed afterward. A synthetic redirected push input also showed the panel without invoking Git. Both reviewers returned OK on recheck. Three receiver tests that could not start in the sandbox passed with local Unix sockets available.
