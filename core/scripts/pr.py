@@ -3,24 +3,18 @@ import argparse
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_report
-from executables import git_command, windows_directories
+from executables import git_command, windows_tool
 from language import read_language
 from notice_pr import parse_pr, render_pr
 
 
 def gh_command():
-    if os.name != "nt":
-        return ["gh"]
-    path = shutil.which("gh.exe", path=os.pathsep.join(map(str, windows_directories())))
-    if not path:
-        raise ValueError("gh.exe missing from PATH")
-    return [path]
+    return [windows_tool("gh.exe") if os.name == "nt" else "gh"]
 
 
 def run(command, action):

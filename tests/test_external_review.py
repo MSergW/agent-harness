@@ -491,12 +491,13 @@ print(json.dumps({"response": json.dumps("OK")}))
         logs = self.repo / 'logs'
         logs.mkdir()
         self.env['HARNESS_MEMORY_DIR'] = str(logs)
-        for name in ('memory-loads.jsonl','memory-loads.jsonl.1','memory-hits.jsonl'):
+        for name in ('memory-loads.jsonl','memory-loads.jsonl.1','memory-hits.jsonl','external-attempts.jsonl'):
             (logs/name).write_text('PRIVATE_LOG')
         prompt, files, _ = self.invoke('review','codex','--full-project')
         self.assertNotIn('PRIVATE_LOG',prompt)
         self.assertFalse(any(f.startswith('logs/') for f in files))
         self.invoke('review','codex','--context','logs/memory-hits.jsonl',ok=False)
+        self.invoke('review','codex','--context','logs/external-attempts.jsonl',ok=False)
 
     def test_local_reports_stay_out_of_git_and_external_inputs(self):
         (self.repo / ".gitignore").write_bytes((AH.parents[1] / ".gitignore").read_bytes())

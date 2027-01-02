@@ -246,7 +246,8 @@ def exclusions(base, revision=None, head=None):
                  for name, default in (("AH_ASK_DIR", "~/.agent-harness/ask"),
                                        ("AGENT_HARNESS_API_KEYS_FILE", "~/.config/agent-harness/api-keys.env"))]
     logs = Path(os.getenv("HARNESS_MEMORY_DIR", "").strip() or "~/.agent-harness").expanduser().resolve()
-    protected.extend(logs / name for name in ("memory-hits.jsonl", "memory-loads.jsonl", "memory-loads.jsonl.1"))
+    protected.extend(logs / name for name in ("memory-hits.jsonl", "memory-loads.jsonl", "memory-loads.jsonl.1",
+                                              "external-attempts.jsonl"))
     identities = set(map(_file_id, protected)) - {None}
     filters = base, patterns, protected, identities
     # Inspect the complete rename pairs before limiting a review to selected paths.

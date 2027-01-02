@@ -13,6 +13,7 @@ from unittest.mock import patch
 from cli_support import test_env
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "core/scripts"))
+import executables
 import pr
 import run_report
 
@@ -140,6 +141,27 @@ class OpenPR(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "the review covers"):
             self.open()
         self.assertEqual((self.remote_head(), self.calls()), (None, []))
+
+
+class GhLookup(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix="ah gh ")
+        self.addCleanup(tmp.cleanup)
+        self.tools, self.project = Path(tmp.name).resolve() / "tools", Path(tmp.name).resolve() / "project"
+        self.tools.mkdir()
+        self.project.mkdir()
+        (self.project / "gh.exe").write_bytes(b"shadow")
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(self.project)
+
+    def test_tool_in_the_working_directory_is_never_chosen(self):
+        with patch.dict(os.environ, {"PATH": os.pathsep.join((".", "", str(self.tools)))}):
+            with self.assertRaises(FileNotFoundError):
+                executables.windows_tool("gh.exe")
+            (self.tools / "gh.exe").touch()
+            self.assertEqual(executables.windows_tool("gh.exe"), str(self.tools / "gh.exe"))
+            if os.name == "nt":
+                self.assertEqual(pr.gh_command(), [str(self.tools / "gh.exe")])
 
 
 if __name__ == "__main__":
