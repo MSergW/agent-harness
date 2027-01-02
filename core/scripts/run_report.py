@@ -123,7 +123,7 @@ def main():
     parser = argparse.ArgumentParser(prog="ah report", description=__doc__, allow_abbrev=False)
     parser.add_argument("plan", help="plan file of this run")
     parser.add_argument("--final", action="store_true", help="mark the run as finished")
-    parser.add_argument("--base", help="first commit of the run if the report is created late (default HEAD)")
+    parser.add_argument("--base", help="commit the run started from, if the report is created late (default HEAD)")
     args = parser.parse_args()
     path, text = refresh(args.plan, final=args.final, base=args.base)
     try:

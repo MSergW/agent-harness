@@ -368,7 +368,7 @@ The coordinator keeps one report per plan in `~/.agent-harness/run-reports/<proj
 "$AH" report docs/plans/export.md --final   # mark as finished
 ```
 
-Each call refreshes the plan, branch, version, commits and external attempts at the top. The coordinator writes the rest below the marker, and a refresh never changes it. If you create the report late, pass the first commit of the run as `--base`. After reading a report you can move it to a `done/` folder. A later run of the same plan starts a new file.
+Each call refreshes the plan, branch, version, commits and external attempts at the top. The coordinator writes the rest below the marker, and a refresh never changes it. If you create the report late, pass the commit the run started from, the plan's Base, as `--base`. After reading a report you can move it to a `done/` folder. A later run of the same plan starts a new file.
 
 `ask`, `review` and `plan-review` add the provider, command, project, branch, start, duration, limit and outcome to `~/.agent-harness/external-attempts.jsonl`. Questions and answers are not copied there. Reports stay on your machine and outside Git. Delete them when you no longer need them.
 

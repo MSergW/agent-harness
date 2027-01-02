@@ -50,7 +50,8 @@ Removed from the first draft: destination choices and consent versions, addition
   In §4 the coordinator gets missing observations before sending criteria to acceptance. Today the text only asks to name them. Add that if the action, data or timing changed on a repeat, the original signal stays open until the original scenario is repeated.
   Done: reviewed together with step 2, OK.
 
-- [ ] 4. [light] [full-check] Update the reference, changelog and progress. Run `make check` once. Review: ah-reviewer over the whole change.
+- [x] 4. [light] [full-check] Update the reference, changelog and progress. Run `make check` once. Review: ah-reviewer over the whole change.
+  Done: the final review found one wrong description of `--base`, now corrected. The full check result is in the PR. The trial below is still open.
 
 ## Done when
 
