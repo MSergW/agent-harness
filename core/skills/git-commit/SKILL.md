@@ -19,7 +19,7 @@ Defer every planned push updating an open PR until closure and notice. Immediate
 
 After [plan closure](../plan/SKILL.md#close-the-plan), verify review coverage and current checks.
 
-- **New PR** — Push unless the checked head is already published. Independently read back remote head and base. Verify both and the full diff, announce, then open the authorized PR without asking.
+- **New PR** — Verify the full diff, announce, then open the authorized PR without asking. Use `"<AH_ROOT>/bin/ah" pr open --plan PLAN --title TEXT --body-file FILE --reviewed BASE HEAD --check PASS`. For `PASS_WITH_GAPS` add one `--gap TEXT` per gap and for a target other than `main` add `--base BRANCH`. It pushes the checked commit, compares both remote tips, opens the PR and finishes an existing run report. Never join a separate push and PR creation in one shell command. If it stops, resolve the cause before repeating it.
 - **Existing PR** — Verify local head, base and full diff, announce, then push.
 
 Announce head, files (count and path summary for large changes), review result, latest check and verification gaps. Correct omissions first. Proceed without waiting. Confirm matching PR head and base. Reconcile mismatches before further publication or completion.

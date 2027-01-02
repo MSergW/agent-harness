@@ -18,7 +18,8 @@ LIMIT = 1024 * 1024
 ROLES = ("Explore", "Plan", "general-purpose", "ah-plan-critic", "ah-reviewer",
          "ah-security-reviewer")
 MODELS = ("opus", "sonnet", "haiku")
-DIRECT = re.compile(r"[ \t]*(gh[ \t]+pr[ \t]+create|git[ \t]+push)(?=$|[ \t\r\n;&|<>])")
+DIRECT = re.compile(r"""[ \t]*(?:(?P<pr>gh[ \t]+pr[ \t]+create|(?:"[^"\n]*/bin/ah"|[^\s"';&|<>]*/bin/ah)[ \t]+pr[ \t]+open)"""
+                    r"""|git[ \t]+push)(?=$|[ \t\r\n;&|<>])""")
 DENY = {"hookSpecificOutput": {
     "hookEventName": "PreToolUse",
     "permissionDecision": "deny",
@@ -40,7 +41,7 @@ def notice(event, language):
         match = DIRECT.match(args["command"])
         if not match:
             return None
-        if match[1].startswith("gh"):
+        if match["pr"]:
             return ("Попытка открыть PR | Сверьте отчёт координатора до публикации."
                     if ru else "Attempt to open a PR | Check the coordinator report before publication.")
         return ("Попытка git push | Возможное обновление PR | Сверьте отчёт координатора."

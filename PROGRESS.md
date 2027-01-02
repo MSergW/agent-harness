@@ -22,9 +22,13 @@ The [final rollout](docs/plans/done/procedure-control-2.9.md#final-independent-a
 
 The [first manual Test on `main`](https://github.com/MSergW/agent-harness/actions/runs/53188374869) reused all four [PR matrix jobs](https://github.com/MSergW/agent-harness/actions/runs/53182724684/attempts/3) because `bc6895a` and `5fa4308` share the same Git tree.
 
+[2.10.0](CHANGELOG.md#2100--2027-01-02) removes manual work found in two 2.9.0 runs. It adds automatic [run reports](docs/reference.md#run-reports) and [`ah pr open`](docs/reference.md#notices-before-pr-publication). The [full matrix](https://github.com/MSergW/agent-harness/actions/runs/53300087133) passed on `ceaa31f`, and the PR for that commit was opened with the new command.
+
 ## Next
 
-The [whole-plan pilot](docs/plans/whole-plan-review.md#pilot-observations) on `task/whole-plan-review` exercised two separate readers offline. Steps 1, 3, 4 and 5 are implemented. The standard assignment remains the default. Paired dispatch and procedure integration are deferred. The live window probe covered one unsplit agy request. Multipart delivery and the quality comparison remain unverified. Any additional external request requires fresh approval.
+Use the next ordinary plan in a real project as the [2.10 trial](docs/plans/run-reports-2.10.md#done-when). Check that its report appears without a request, including from a live Codex session.
+
+The [whole-plan review](docs/plans/whole-plan-review.md#pilot-observations) on `task/whole-plan-review` ran one live round with two separate readers on the 2.10 plan. Five confirmed defects and two accepted changes from it are merged. Paired dispatch is dropped. Procedure integration, Step 6, waits for the owner. Any additional external request requires fresh approval.
 
 Check the [tree reuse summary](docs/plans/done/ci-tree-reuse.md) on the next release tag. The [CI reference](docs/reference.md#continuous-integration) describes how to force a fresh matrix.
 

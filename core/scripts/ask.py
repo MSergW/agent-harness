@@ -1,15 +1,17 @@
 """One text-only second opinion, with local conversation replay across CLI or API."""
 import argparse
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from fnmatch import fnmatchcase
 import json
 import os
 from pathlib import Path
 import re
 import secrets
+import socket
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 
@@ -19,6 +21,8 @@ from platform_io import file_lock, private_directory, private_file, private_temp
 from platform_io import private_scratch
 from executables import git_command, windows_provider
 from links import redirected
+import memory
+from run_report import record_attempt
 
 MODELS = {"codex": "gpt-4.1-mini", "claude": "claude-sonnet-5-6", "agy": "gemini-2.5-flash"}
 KEYS = {"codex": ("OPENAI_API_KEY",), "claude": ("ANTHROPIC_API_KEY",),
@@ -353,7 +357,8 @@ def exclusions(base, revision=None, head=None):
                  for name, default in (("AH_ASK_DIR", "~/.agent-harness/ask"),
                                        ("AGENT_HARNESS_API_KEYS_FILE", "~/.config/agent-harness/api-keys.env"))]
     logs = Path(os.getenv("HARNESS_MEMORY_DIR", "").strip() or "~/.agent-harness").expanduser().resolve()
-    protected.extend(logs / name for name in ("memory-hits.jsonl", "memory-loads.jsonl", "memory-loads.jsonl.1"))
+    protected.extend(logs / name for name in ("memory-hits.jsonl", "memory-loads.jsonl", "memory-loads.jsonl.1",
+                                              "external-attempts.jsonl"))
     identities = set(map(_file_id, protected)) - {None}
     filters = base, patterns, protected, identities
     # Inspect the complete rename pairs before limiting a review to selected paths.
@@ -450,6 +455,25 @@ def read_file(raw, filters=None):
     return {"path": rel.as_posix(), "text": content}
 
 
+def command():
+    return sys.argv[1][2:] if sys.argv[1:2] in (["--review"], ["--plan-review"]) else "ask"
+
+
+@contextmanager
+def recorded(provider, limit):
+    """Record the outcome of one external call for the run report."""
+    started, clock, outcome = memory._now(), time.monotonic(), "interrupted"
+    try:
+        yield
+        outcome = "answered"
+    except Exception as exc:
+        late = (subprocess.TimeoutExpired, TimeoutError, socket.timeout)  # Python 3.9 keeps these apart
+        outcome = "timeout" if isinstance(exc, late) or isinstance(getattr(exc, "reason", None), late) else "failed"
+        raise
+    finally:
+        record_attempt(provider, command(), started, time.monotonic() - clock, limit, outcome)
+
+
 def ask(args, prepare_review=None):
     folder = Path(os.getenv("AH_ASK_DIR") or "~/.agent-harness/ask").expanduser()
     private_directory(folder)
@@ -494,10 +518,11 @@ def ask(args, prepare_review=None):
             options["verify_model"] = True
             if args.effort:
                 options["effort"] = args.effort
-        reply = (api(*params, args.max_output_tokens, **options) if state["transport"] == "api" else
-                 cli(*params, prepare_review=prepare_review, resumed=bool(args.resume), **options))
-        if not isinstance(reply, str) or not reply.strip():
-            raise ValueError("provider returned no answer")
+        with recorded(state["provider"], args.timeout):
+            reply = (api(*params, args.max_output_tokens, **options) if state["transport"] == "api" else
+                     cli(*params, prepare_review=prepare_review, resumed=bool(args.resume), **options))
+            if not isinstance(reply, str) or not reply.strip():
+                raise ValueError("provider returned no answer")
         messages.append(dict(role="assistant", content=reply.strip()))
         with private_temp(folder) as tmp:
             json.dump(state, tmp, ensure_ascii=False)
@@ -533,7 +558,6 @@ def main():
 
 if __name__ == "__main__":
     os.umask(0o077)
-    label = sys.argv[1][2:] if sys.argv[1:2] in (["--review"], ["--plan-review"]) else "ask"
     try:
         main()
     except subprocess.TimeoutExpired:
@@ -541,4 +565,4 @@ if __name__ == "__main__":
     except (KeyError, IndexError, TypeError, AttributeError, json.JSONDecodeError):
         sys.exit("ah ask: invalid session or provider response")
     except (ValueError, OSError) as exc:
-        sys.exit(f"ah {label}: {exc}")
+        sys.exit(f"ah {command()}: {exc}")

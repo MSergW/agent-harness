@@ -290,7 +290,7 @@ Limits:
 - The plan was already implemented and released. Findings concern shipped code, and the procedure's revise-and-repeat loop was not exercised.
 - The Gemini reading ran later than the OpenAI one and with a longer limit, so the two readers did not run under the same conditions.
 - The goal was restated by the coordinator from the plan because the owner's original wording was not found.
-- The findings are not applied anywhere. They need a separate decision outside this plan.
+- At the end of the round no finding had been applied. See the owner decisions below.
 - The command came from this task branch while the reviewed checkout was `main`.
 - The same coordinator judged the findings, merged them into causes and compared them with its own notes. The launch count rests on its artifacts, with no independent log.
 - Gemini timed out at 240 seconds here and once before in this repository's plans, and needed 333 seconds with the checkout.
@@ -307,7 +307,9 @@ Five causes marked would-be `ACCEPT` were fixed under a separate plan, `docs/pla
 | Attempts from another branch are not in the report | Wait for the 2.10 trial, which now observes missing attempts |
 | Nobody merges reports across projects | Wait for the 2.10 trial |
 
-The two accepted changes are not implemented yet. The two items that need live Codex and Antigravity sessions stay `UNVERIFIED`. The six guards against unobserved failures stay recorded and not applied.
+The two accepted changes were implemented and merged to `main` after the full matrix passed. The two items that need live Codex and Antigravity sessions stay `UNVERIFIED`.
+
+The review of the merge with `main` recorded two more observations, neither applied. With the memory folder inside the project, the journal's empty lock file changes the evidence digest between the two readers once. A request refused before launch is journaled as a failed attempt, so journal rows are not a launch count. The six guards against unobserved failures stay recorded and not applied.
 
 ## Implementation and evidence
 
