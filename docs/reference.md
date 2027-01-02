@@ -161,7 +161,7 @@ The second command merges SessionStart, the shell guard and one PreToolUse group
 **Covered calls wait for a visible window.** The handler builds a temporary AppKit panel and normally keeps it up for six seconds before returning. Project windows for one local user queue across sessions. A failed build, unavailable desktop, hidden panel or excessive queue delay returns a denial when the handler runs. The internal deadline is 28 seconds with a 35-second client timeout. Check tool history before deciding how to recover. Disabled hooks, client interruptions and broken installations can bypass this mechanism. Visibility means some window area was visible. It does not establish human receipt or grant permission.
 
 - Each Agent attempt shows a count of one and recognized roles and requested model aliases. Custom or missing values appear as unknown. The hook never displays prompt text, descriptions or shell arguments. English and Russian follow the notes preference. Keep reporting the actual approved assignment, effort and review decisions before delegating. The window cannot infer them. For exact matching use [plan-bound windows](#plan-bound-project-windows) or the separate terminal receiver. Combining both modes may show two notices.
-- Bash inputs beginning with literal `gh pr create` or `git push` trigger an attempt notice. A push may have no PR. Wrappers, aliases, compound prefixes, other clients, direct edits and hosted API calls are outside this detector. Still verify and report the full [publication declaration](#notices-before-pr-publication) before acting.
+- Bash inputs beginning with literal `gh pr create`, `git push` or a path ending in `/bin/ah` with `pr open` trigger an attempt notice. A push may have no PR. Wrappers, aliases, compound prefixes, other clients, direct edits and hosted API calls are outside this detector. Still verify and report the full [publication declaration](#notices-before-pr-publication) before acting.
 
 #### Automatic step preparation
 
@@ -275,7 +275,15 @@ A missing interpreter, disabled or skipped hook, another client or same-user tam
 
 ### Notices before PR publication
 
-Use `ah notice pr` in an operator-visible POSIX terminal after independent authorization, scope and readiness checks. For a new PR, first push the verified commit to its intended branch and read back both remote tips. For an existing PR, give the notice **before the push** that updates it. Recheck the local head, both remote tips and PR state immediately after emission and stop on drift. A failed or partial write must stop publication. Never retry automatically.
+To open a new PR use `ah pr open`. Run it on the task branch after review and the project check:
+
+```bash
+"$AH" pr open --plan docs/plans/export.md --title "feat: export orders" --body-file /tmp/body.md --reviewed BASE_SHA HEAD_SHA --check PASS_WITH_GAPS --gap "No live import"
+```
+
+The command compares the reviewed range with the local head and the target branch, pushes the commit, reads both remote branches back, prints the notice, opens the PR through `gh` and confirms its head. It stops before creating a PR if the push fails or the commits differ. It then marks the [run report](#run-reports) as final. Use `--base` for a target other than `main` and `--panel` for the macOS window. It grants no permission to publish.
+
+For an existing PR, or to show a notice separately, use `ah notice pr` in an operator-visible POSIX terminal after independent authorization, scope and readiness checks. For a new PR, first push the verified commit to its intended branch and read back both remote tips. For an existing PR, give the notice **before the push** that updates it. Recheck the local head, both remote tips and PR state immediately after emission and stop on drift. A failed or partial write must stop publication. Never retry automatically.
 
 The command reads one UTF-8 JSON object on stdin (128 KiB maximum). This example only displays a synthetic notice.
 
@@ -303,7 +311,7 @@ The command reads one UTF-8 JSON object on stdin (128 KiB maximum). This example
 JSON
 ```
 
-For `update`, supply a positive PR number and the previous remote head, distinct from the pending head. Use full lowercase Git IDs of one length. Set `simulation` to false only for actual work. List the complete public repository-relative paths and ordered attempts. Earlier results may include `FAIL`, `BLOCKED` and `INTERRUPTED`. Only the last check on the exact reviewed range qualifies. Supply a nonempty public `gaps` list for `PASS_WITH_GAPS` and an empty list for `PASS`. Each path or gap is limited to 512 printable characters without pipes or outer whitespace. Both localized lines must fit 8,192 UTF-8 bytes.
+For `update`, supply a positive PR number and the previous remote head, distinct from the pending head. Use full lowercase Git IDs of one length. Set `simulation` to false only for actual work. List the complete public repository-relative paths and ordered attempts. Earlier results may include `FAIL`, `BLOCKED` and `INTERRUPTED`. Only the last check on the exact reviewed range qualifies. Supply a nonempty public `gaps` list for `PASS_WITH_GAPS` and an empty list for `PASS`. Each path or gap is limited to 512 printable characters without pipes or outer whitespace. Both localized lines must fit 8,192 UTF-8 bytes. A longer file list is shown as a count per top-level folder.
 
 The command validates consistency and emits a coordinator report. It cannot verify the truth or completeness of the input, grant authority, run Git or intercept a separate publication command. A zero exit means the terminal write completed. Use the same [panel and fallback rules](#display-and-lifecycle) as for Agent calls. Keep the report outside captured tool output if the owner must see it before the action.
 
@@ -350,6 +358,21 @@ Before each [planned push](../core/skills/git-commit/SKILL.md#1-check-authority)
 A branch without a PR can receive checked intermediate pushes. Opening or updating a PR requires verification of the whole plan and a notice covering the head, files, review, latest check and gaps. For a new PR, read back the remote head and base after pushing, verify the full proposed diff, give the notice and open the PR. For an existing PR, verify locally and give the notice **before pushing**. Confirm the resulting head and base in both cases.
 
 These are coordinator instructions. They do not intercept native tools or prove live display. Report missed or late notices even after recovery. See the [synthetic cases](plans/verification-examples.md#checking-a-planned-action).
+
+### Run reports
+
+The coordinator keeps one report per plan in `~/.agent-harness/run-reports/<project>-<id>--<plan>.md`. You do not need to ask for it. All worktrees of a project share the same ID.
+
+```bash
+"$AH" report docs/plans/export.md           # create or refresh
+"$AH" report docs/plans/export.md --final   # mark as finished
+```
+
+Each call refreshes the plan, branch, version, commits and external attempts at the top. The coordinator writes the rest below the marker, and a refresh never changes it. If you create the report late, pass the first commit of the run as `--base`. After reading a report you can move it to a `done/` folder. A later run of the same plan starts a new file.
+
+`ask`, `review` and `plan-review` add the provider, command, project, branch, start, duration, limit and outcome to `~/.agent-harness/external-attempts.jsonl`. Questions and answers are not copied there. Reports stay on your machine and outside Git. Delete them when you no longer need them.
+
+The Codex sandbox does not allow writes to this folder by default. The coordinator requests approval for the command. If the report cannot be saved, it appears in the chat.
 
 ## Specialist memory
 

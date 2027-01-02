@@ -6,6 +6,11 @@ This history covers the public Agent Harness releases. The [earlier template](ht
 
 ## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.9.0...main)
 
+- The coordinator now keeps a [local report of each plan run](docs/reference.md#run-reports) without being asked. Commits and external attempts, including timeouts, are recorded automatically.
+- [`ah pr open`](docs/reference.md#notices-before-pr-publication) pushes the reviewed commit, checks it on the remote and opens the PR in one command. A failed push or a different commit stops before the PR is created.
+- PR notices for large changes show a file count per folder instead of failing.
+- Acceptance starts only after missing observations are collected or marked. A signal counts as false only after the original scenario is repeated.
+
 ## [2.9.0](https://github.com/MSergW/agent-harness/releases/tag/v2.9.0) — 2027-01-01
 
 - [Planned work](docs/reference.md#planning) now includes advance notices before each step and before opening or updating a PR. The Git procedure pins pushes to the checked commit.
