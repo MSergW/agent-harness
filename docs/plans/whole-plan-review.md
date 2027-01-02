@@ -1,6 +1,6 @@
 # Independent readings of a complete plan
 
-**Deep · offline pilot complete · trimmed to observed cases.** Step 5a ran offline with a mixed result: two cases met as written and two deviated. Step 5b ran one live round with both readings and paused at stop rule 2. Next are the owner's decisions on its open items and on Step 6. Step 2 is dropped. Step 6 depends on Step 5b.
+**Deep · offline pilot complete · trimmed to observed cases.** Step 5a ran offline with a mixed result: two cases met as written and two deviated. Step 5b ran one live round with both readings and paused at stop rule 2. The owner decided its open items on 2027-01-02. Five confirmed defects were fixed and merged separately. Next is the owner's decision on Step 6. Step 2 is dropped. Step 6 depends on Step 5b.
 
 Base `c3d23bfc5a5afe931efe72382973fadbd5b25c2b` on `task/whole-plan-review`, after [2.9.0](done/procedure-control-2.9.md). The harness fingerprint changed from `d68e5f607db66db2` at draft review to `c7d82fc455cc6072` during the pilot. At `01ff57a` it is `e87b51f5a429589b`. Rechecked the checkout's deep route, default card loading, consent and review rules against the implemented single-reader path. Baseline passed 24 external review and 14 ask tests. Pre-existing changes to `ideas.md` and the untracked copy of `procedure-control-2.9.md` stay outside the task.
 
@@ -294,6 +294,20 @@ Limits:
 - The command came from this task branch while the reviewed checkout was `main`.
 - The same coordinator judged the findings, merged them into causes and compared them with its own notes. The launch count rests on its artifacts, with no independent log.
 - Gemini timed out at 240 seconds here and once before in this repository's plans, and needed 333 seconds with the checkout.
+
+### After Step 5b · owner decisions on 2027-01-02
+
+Five causes marked would-be `ACCEPT` were fixed under a separate plan, `docs/plans/run-report-fixes.md` on `main`, and merged after the full matrix passed. The owner then decided the five open items.
+
+| Item | Decision |
+|---|---|
+| The attempt journal travels when the memory folder is redirected into the project | Exclude it, in the existing exclusion list and its test |
+| No recheck of the remote after the notice in `ah pr open` | Leave as is. Reopen if a PR opens on the wrong commit |
+| `gh.exe` lookup differs from `git.exe` | Look it up the same way as `git.exe` |
+| Attempts from another branch are not in the report | Wait for the 2.10 trial, which now observes missing attempts |
+| Nobody merges reports across projects | Wait for the 2.10 trial |
+
+The two accepted changes are not implemented yet. The two items that need live Codex and Antigravity sessions stay `UNVERIFIED`. The six guards against unobserved failures stay recorded and not applied.
 
 ## Implementation and evidence
 
