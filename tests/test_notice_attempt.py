@@ -60,7 +60,9 @@ class Attempts(unittest.TestCase):
         for command, expected in (("  git  push origin PRIVATE", "May update"),
                                   ("git push>PRIVATE", "May update"),
                                   ("gh pr create<PRIVATE", "open a PR"),
-                                  ("gh pr create --title PRIVATE", "open a PR")):
+                                  ("gh pr create --title PRIVATE", "open a PR"),
+                                  ('"/Users/a b/bin/ah" pr open --title PRIVATE', "open a PR"),
+                                  ("./bin/ah pr open --title PRIVATE", "open a PR")):
             line = attempt.notice(event("Bash", command=command), "en")
             self.assertIn(expected, line)
             self.assertNotIn("PRIVATE", line)

@@ -1,5 +1,6 @@
 """Validate and render one coordinator report before opening or updating a PR."""
 
+from collections import Counter
 import json
 import re
 
@@ -13,6 +14,7 @@ _FIELDS = {"action", "simulation", "base", "head", "remote_base", "remote_head",
            "pr", "files", "review", "checks", "gaps"}
 _PASS = ("PASS", "PASS_WITH_GAPS")
 _RESULTS = (*_PASS, "FAIL", "BLOCKED", "INTERRUPTED")
+_LIMIT = 8192
 
 
 def _public(value):
@@ -72,7 +74,13 @@ def _validate(item):
         raise ValueError("Invalid PR gaps")
 
 
-def _format(item, language):
+def _folders(files):
+    """Summarize a large change by its top-level folders."""
+    counts = Counter(name.split("/")[0] + "/" if "/" in name else "." for name in files)
+    return [f"{folder}: {count}" for folder, count in sorted(counts.items())]
+
+
+def _format(item, language, summary=False):
     ru = language == "ru"
     parts = ["id=pr-" + item["action"]]
     if item["simulation"]:
@@ -93,7 +101,7 @@ def _format(item, language):
     # JSON quoting keeps commas and quotes in filenames unambiguous.
     for key, label in (("files", "файлы"), ("gaps", "пробелы в проверке")):
         values = item[key]
-        entries = json.dumps(values, ensure_ascii=False)
+        entries = json.dumps(_folders(values) if summary and key == "files" else values, ensure_ascii=False)
         parts.append(f"{label if ru else key} ({len(values)})={entries}")
     return " | ".join(parts)
 
@@ -103,8 +111,11 @@ def render_pr(item: dict, language: str) -> str:
     if language not in ("en", "ru"):
         raise ValueError("Unsupported notice language")
     _validate(item)
-    lines = {lang: _format(item, lang) for lang in ("en", "ru")}
-    if any(len(line.encode("utf-8")) > 8192 for line in lines.values()):
+    for summary in (False, True):
+        lines = {lang: _format(item, lang, summary) for lang in ("en", "ru")}
+        if all(len(line.encode("utf-8")) <= _LIMIT for line in lines.values()):
+            break
+    else:
         raise ValueError("PR notice exceeds panel limit")
     return lines[language]
 
