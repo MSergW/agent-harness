@@ -6,6 +6,7 @@ This history covers the public Agent Harness releases. The [earlier template](ht
 
 ## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.10.0...main)
 
+- [`plan-review`](docs/reference.md) can send one plan to a single reader with the owner's goal in a separate file (`--goal`), a custom assignment (`--brief`, `--no-cards`) and a chosen effort. It prints a digest of the evidence and the requested and reported model, and stops when the reported model differs.
 - A [run report](docs/reference.md#run-reports) first created by `ah pr open` or with `--base` now lists the commits and external attempts since its base. A report created by `ah pr open` stays a draft until the coordinator closes it.
 - [`ah pr open`](docs/reference.md#notices-before-pr-publication) stops before the push when the plan file is missing, and reports a review of a different range when the remote base is not fetched.
 - The journal of external attempts stays out of external reviews when the memory folder is inside the project. On Windows `gh.exe` is found the same way as `git.exe`, never in the working directory.

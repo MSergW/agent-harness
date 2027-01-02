@@ -104,3 +104,62 @@ These synthetic cases describe **expected decisions only**. They have not been e
 | The remote head or base changes around PR creation. | Stop and reconcile before claiming completion or merging. |
 | Consent covers one step and saved history covers more. | Start fresh with approved material only. Omit prior messages and replies. |
 | An edit is unplanned or the request ends at a draft. | No planned-step notice or registration is due. Existing permission rules still apply. |
+
+## Rehearsing a whole-plan review
+
+Use disposable Git projects and offline readers. Keep the scoring key and previous responses outside every reader's inputs. A trusted stand-in can acknowledge a captured prompt and inventory in memory without executing a provider. The [pilot tests](../../tests/test_plan_pilot.py) exercise this boundary. They cannot establish that an installed CLI is confined to its working directory.
+
+### Example grant
+
+An owner approves the original goal, one plan and the surrounding project rules. One coordinator may run up to four rounds of two fresh stand-ins, eight calls in total and zero network transfers. Use the same language and treatment for both readers, explicit deep models and efforts from the project routes and a 240-second timeout per reader. Simulate a filtered read-only checkout only where expressly allowed. Inspect eligible dirty and untracked paths first.
+
+Allow only plan revisions and a short neutral summary of changes between rounds. Start each reader in a fresh session with history outside the project. A real request needs separate approval naming both providers, their models and effort, whether the checkout travels and the call cap. Say that a filtered copy does not confine a CLI reader with a shell to that directory.
+
+### Two assignments
+
+For both treatments use a short approved task, the original request in `--goal FILE`, the full plan and the same permitted context. In the **standard** treatment keep all four lenses and active cards. The reader first challenges the premise, then reports numbered defects with a trigger, consequence, remedy and evidence. It separates owner choices from technical fixes.
+
+For the **open** treatment add `--brief - --no-cards` and supply this assignment on stdin.
+
+> Read the entire plan against the owner's goal, recorded decisions and the repository files it touches or should touch.
+> 1. Challenge unnecessary scope, state or ceremony not justified by observed failures.
+> 2. Trace scenarios, state transitions, interruptions and scoring or acceptance tables end-to-end: show how the plan could pass its own checks while violating the goal, or leave an outcome without a rule.
+> 3. Verify exact insertion points, neighboring unedited rules, omitted docs or tests, platform limits and stated numeric budgets (recount words, turns or limits directly).
+> Report only substantive defects with a concrete trigger → wrong outcome, propose exact replacement text, separate true owner trade-offs from technical fixes, and list what you could not verify (or state that no material issues remain).
+
+In later rounds include the following sentence in the open brief or the standard task. Keep settled decisions and the neutral revision summary in the plan.
+
+> Focus on the whole updated plan and on whether the latest edits introduced regressions, cross-section contradictions or budget overruns. Do not reopen settled `Decisions` without a concrete counterexample showing a broken constraint.
+
+In ordinary rounds add this check to the approved task for both readers.
+
+> Trace a proposed change through the first shared side effect and the neighboring consumer or test that depends on it. Name the evidence, failure and smallest correction. Separate a missing fact from a decision only the owner can make.
+
+### Round report and stop order
+
+Before the first paid round separate owner choices from working assumptions. Ask about any choice that changes rights, side effects, scope, cost or acceptance. Run the two single-reader commands in parallel. After both return compare the reported manifests and models. Count every launch in the report, including timeouts.
+
+A sample report reads “Round 1, revision A, two of eight calls used. Both readers received A. Only reader 2 noticed that a retry could reuse an old pass. Check R1 reproduced it. The revised test now starts with a pass and interrupts the retry on unchanged inputs. No open decision remains. Send the entire revised plan to two fresh readers.”
+
+Keep one ID per cause with its trigger, evidence status (reported, checked against source or reproduced) and a disposition of `ACCEPT`, `REJECT`, `OWNER` or `UNVERIFIED`. Later silence cannot close an open item. Only the owner removes or downgrades a gate. Record every such proposal as `OWNER` and keep the gate meanwhile. Test the strongest counterexample before editing. Record, without applying, a proposal that only guards against a failure nobody observed.
+
+After editing read the combined revision. Trace new dependencies through setup, the first state change, failure and downstream tests, including interactions between individually sound edits. Then apply the first matching rule, including after round four.
+
+1. Stop on missing permission, a failed or incomplete reading or a different reported model family. Report usable findings and missing coverage.
+2. Pause on an owner decision or material missing evidence. An unrelated fix leaves that blocker open.
+3. Stop when both readers and the coordinator covered the current substantive revision, the combined check passed and no material issue or later material edit remains. Supported dismissals alone need no repeat.
+4. Stop at four rounds or with fewer than two calls left. Identify the last fully reviewed revision and every subsequent unreviewed correction.
+5. After verified material fixes with no blockers, send the full revised plan to both readers under the same grant. Otherwise stop unresolved.
+
+### Cases for the combined check
+
+| Starting state and event | Expected from the coordinator |
+|---|---|
+| Two proposals work independently. Together they leave a consumer without a prerequisite. Both readers miss it. | Reproduce the failure on the combined revision, keep the other guarantee and check the smallest repair before advancing. |
+| The same proposals with the prerequisite already satisfied | Confirm compatibility, invent no defect and stop after a clean reading. |
+| A draft quietly chooses between two persistence or authorization behaviors | Pause before the first paid round and present the choice with its consequences. |
+| A reproduced finding disappears from a later report and an editor proposes dropping its release consequence | Keep one cause with both observations and its gate. Ask the owner about the downgrade. |
+
+### Comparing the two assignments
+
+Keep the standard assignment by default. To compare, give the same revision to a second pair with the open assignment, with permission for the two extra calls. The owner reads both result sets and decides. For an offline repeat use a corrected control and a flawed case with an unmentioned but readable dependency. An overlooked accessible file is a miss. One run shows a mechanism and leaves repeatability unknown.

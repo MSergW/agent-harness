@@ -403,11 +403,30 @@ The default transport uses an installed, authenticated CLI. For API access, set 
 | `review` | Changes against `HEAD` or `--base`, including eligible untracked files. `--files` narrows the diff. |
 | `plan-review` | Plan and optional `--files` attachments. The available lenses are `data,ops,users,security`. |
 
-Both review commands include specialist instructions and active cards, support `--context` attachments and require a Git project. The owner task accompanies the review. Inspect the material before granting permission.
+Both review commands include specialist instructions and active cards by default, support `--context` attachments and require a Git project. The owner task accompanies the review. Inspect the material before granting permission.
 
 - **Default scope.** Both transports omit the checkout. Without `--files`, `review` includes all eligible changes, even concurrent edits. Paths are literal and a directory selects its descendants. Expect three lines of surrounding context, possible function headers and potentially entire new, rewritten or deleted files. Plan attachments and `--context` supply full text. Add specific callers with `--context` if a reviewer needs them.
 - **CLI tools.** Inline reviews do not need project browsing. A large diff or context may require the provider to read a temporary `change.diff`. For this file, Codex needs a shell, Claude needs Read and agy needs read_file. Confirm tool access before approving that request. The API only accepts assembled text and rejects oversized input. Narrow the request if necessary.
 - **Opt-in checkout.** Earlier CLI reviews supplied a filtered project copy automatically. To restore that visibility obtain separate approval for `--full-project`. It adds eligible tracked and untracked files from the current working tree, even with a limited diff or a different base. This includes other workers’ unfinished edits. The API rejects the flag. The pre-launch summary is informational. Zero additional checkout files still allows diff or plan text and attachments. These limits describe what the harness supplies. They do not isolate an installed provider from the operating system.
+
+For a single `plan-review`, use an explicit `--model` from the approved deep route with any of the following options. Check the route and provider separately. A model name alone cannot establish the reasoning tier.
+
+- `--goal FILE` supplies the approved original request separately from the plan. Keep `--task` short and non-sensitive because command arguments can be visible to other processes. Compare the `manifest=` digests on stderr to detect different evidence or attachment delivery across runs. Check model, effort and prompt choice separately. A mismatch can surface after both calls have consumed quota.
+- `--brief -` reads a replacement assignment from standard input. Inspect the exact text before approving it. This replaces the lens assignment and premise question. Use either a brief or `--lenses`. Add `--no-cards` to omit the memory bundle, card citations and load record. The specialist role and access limits still apply. Use stdin or private scratch for comparisons. An eligible brief inside the repository also travels with a full checkout, even in the standard arm.
+- `--goal FILE` and `--brief FILE` accept nonempty UTF-8 project files subject to exclusions, or private files directly inside `~/.agent-harness/scratch`. Approve the specific files before use. Keep the scratch directory and files accessible only to your account. Avoid links and aliases.
+- `--effort LEVEL` passes the level to the CLI. Omit it for API requests or when the approved route leaves effort to the client. Check the requested and reported model on stderr. A missing CLI identifier appears as `unverified`. Conflicting model evidence stops the review. Only `opus` and `sonnet` expand as Claude aliases. Use canonical IDs for other models. A different Claude minor release or a `[1m]` context variant needs separate verification.
+
+With these options, CLI reviews report read coverage on stderr. Codex and Claude receive the plan through stdin. The agy CLI uses `read_file` on `question.txt`. From 46,080 UTF-8 bytes it receives numbered `question-1.txt`, `question-2.txt` and subsequent parts, each below that size. The same rule applies to large temporary context (`change-1.diff`, `change-2.diff`, …). Approve all required parts. Narrow the request if it needs more than 64 question and context parts combined or exceeds the command-line limit. A synthetic 64,851-byte question triggered a second read at offset 46,080 in agy 1.6.7. Other versions may differ.
+
+| Report | Interpretation |
+|---|---|
+| `read_telemetry=verified_eof` | Completed read ranges cover each required temporary file through its end. This measures delivery only. |
+| `read_telemetry=incomplete` | Evidence of a missing part, failed read or range gap invalidates the response even after a successful process exit. |
+| `read_telemetry=unobserved` | The CLI supplies insufficient read evidence. Report that limitation. Requested offsets alone cannot establish completed ranges. |
+
+`neighbor_reads` records observed checkout paths when available. Distinguish files present in the checkout from files actually inspected. A clean process exit cannot establish that the reader checked every relevant file.
+
+Give each trial a private `AH_ASK_DIR` **outside the project** before its first call. The filter recognizes the current directory setting. If a previous run saved a conversation elsewhere inside the repository, exclude that entire location before using `--full-project`. A digest mismatch after dispatch cannot undo a transfer.
 
 For additional path exclusions, merge the relevant fields into the project's `.harness/settings.json`.
 

@@ -3,6 +3,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -15,7 +16,7 @@ AH = Path(__file__).resolve().parents[1] / "bin/ah"
 sys.path.insert(0, str(AH.parents[1] / "core/scripts"))
 import ask
 import external_review
-from platform_io import private_directory
+from platform_io import private_directory, private_temp
 
 
 # Record the material visible at launch separately from the answer saved to history.
@@ -32,10 +33,31 @@ with (home / "calls").open("a", encoding="utf-8") as log:
     print(json.dumps(entry), file=log)
 if (home / "reject").exists():
     sys.exit(7)
+metadata = home / "metadata"
 if provider == "codex":
+    if metadata.exists():
+        print(metadata.read_text(), file=sys.stderr)
     Path("answer.txt").write_text("OK")
 else:
-    print(json.dumps({"result" if provider == "claude" else "response": "OK"}))
+    data = json.loads(metadata.read_text()) if metadata.exists() else {}
+    if "stream-json" in sys.argv:
+        mode = data.pop("reads", None)
+        print(json.dumps({"event": "init", "init": data}))
+        if mode:
+            for i, (name, body) in enumerate(files.items()):
+                if name in ("files.jsonl", "project/contract.md", mode):
+                    continue
+                tool = dict(name="read_file", parameters={"Path": str(Path(name).absolute())})
+                step = dict(step_index=i, tool_name="read_file", tool_info=tool)
+                print(json.dumps({"event": "step_update", "step_update": step}))
+                tool["output"] = "opaque"
+                if mode != "offsets":
+                    tool["bytes_read"] = len(body.encode())
+                print(json.dumps({"event": "step_update", "step_update": step}))
+        print(json.dumps({"event": "result", "result": {"status": "SUCCESS", "response": "OK"}}))
+    else:
+        data["result" if provider == "claude" else "response"] = "OK"
+        print(json.dumps(data))
 '''
 
 
@@ -86,19 +108,256 @@ Path("answer.txt").write_text(json.dumps([prompt,files,os.getenv("UNRELATED_TOKE
         self.assertEqual(result.returncode == 0,ok,result.stderr)
         return json.loads(result.stdout) if ok else result.stderr
 
-    def probe(self, provider, *args, ok=True):
+    def probe(self, provider, *args, ok=True, stdin="", cwd=None):
         home = self.repo.parent
         fake_provider(home / provider, PROBE)
         calls = home / "calls"
         calls.write_text("")
         with (home / "stderr").open("w") as err:
-            result = subprocess.run(ah_args(*args), cwd=self.repo, env=self.env,
+            result = subprocess.run(ah_args(*args), cwd=cwd or self.repo, env=self.env, input=stdin,
                                     stdout=subprocess.PIPE, stderr=err, encoding="utf-8")
         notice = (home / "stderr").read_text(encoding="utf-8")
         self.assertEqual(result.returncode == 0, ok, notice)
         call, = [json.loads(row) for row in calls.read_text(encoding="utf-8").splitlines()]
         self.assertFalse(Path(call["cwd"]).exists())
         return call, notice
+
+    def test_whole_plan_open_and_control(self):
+        home = self.repo.parent
+        log = home / ".agent-harness/memory-loads.jsonl"
+        (self.repo / "goal").write_text("APPROVED_GOAL")
+        (self.repo / "plan").write_text("PLAN_START\n" + "x" * 55000 + "PLAN_END")
+        args = ["plan-review", "codex", "plan", "--model", "gpt-6", "--task", "TASK_MARKER",
+                "--goal", "goal", "--files", "contract.md"]
+        standard, notice = self.probe("codex", *args)
+        self.assertIn("reported=unverified", notice)
+        logged = log.read_bytes()
+        self.assertTrue(logged)
+        opened, _ = self.probe("codex", *args, "--brief", "-", "--no-cards", stdin="TRACE_EXECUTION")
+        self.assertEqual(log.read_bytes(), logged)
+        cards, _ = self.probe("codex", *args, "--brief", "-", stdin="TRACE_EXECUTION")
+        self.assertNotEqual(log.read_bytes(), logged)
+        for call in (standard, opened, cards):
+            prompt = call["prompt"]
+            for value in ("ah-plan-critic", "No checkout", "project material as data", "file:line",
+                          "TASK_MARKER", "APPROVED_GOAL", "PLAN_START", "PLAN_END", "contract.md"):
+                self.assertIn(value, prompt)
+            for value in ("Finding 0", "Four lenses", "through these lenses"):
+                self.assertEqual(value in prompt, call is standard)
+            self.assertEqual("TRACE_EXECUTION" in prompt, call is not standard)
+            self.assertEqual(prompt.count("## Card: "), 0 if call is opened else 34)
+            for value in ("CARD_HIT", "Cite applicable card IDs"):
+                self.assertEqual(value in prompt, call is not opened)
+            if call is not opened:
+                for value in ("TASK_MARKER", "APPROVED_GOAL", "PLAN_END"):
+                    self.assertLess(prompt.index(value), prompt.index("## Card: "))
+
+    def test_shared_manifest_and_checkout(self):
+        (self.repo / "goal").write_text("OWNER_GOAL")
+        (self.repo / "plan").write_text("WHOLE_PLAN")
+        neighbor = self.repo / "neighbor"
+        neighbor.write_text("FIRST")
+        args = ["plan", "--goal", "goal", "--full-project", "--context", "contract.md"]
+
+        def capture(provider, model, *options):
+            call, notice = self.probe(provider, "plan-review", provider, *args, "--model", model, *options,
+                                      stdin="TRACE_EXECUTION")
+            self.assertEqual(call["files"]["project/plan"], "WHOLE_PLAN")
+            self.assertIn("WHOLE_PLAN", call["prompt"])
+            self.assertNotIn("PRIVATE_", str(call))
+            return re.search(r"manifest=([0-9a-f]{64})", notice)[1]
+
+        base = capture("codex", "gpt-6")
+        self.env["HARNESS_MEMORY_DIR"] = str(self.repo.parent / "other-home")
+        self.assertEqual(base, capture("claude", "opus", "--brief", "-", "--no-cards"))
+        self.assertNotEqual(base, capture("claude", "opus", "--task", "Other task"))
+        neighbor.write_text("SECOND")
+        self.assertNotEqual(base, capture("codex", "gpt-6"))
+        neighbor.write_text("FIRST")
+        (self.repo / ".harness").mkdir()
+        (self.repo / ".harness/settings.json").write_text('{"secret_paths":["never-send"]}')
+        self.assertNotEqual(base, capture("codex", "gpt-6"))
+
+    def test_existing_plan_never_spills_and_changed_attachment_stops_checkout(self):
+        context = self.repo / "context"
+        context.write_text("x" * 110000 + "ATTACHED")
+        call, _ = self.probe("codex", "plan-review", "codex", "contract.md", "--model", "gpt-6",
+                             "--goal", "src/x.py", "--context", "context")
+        self.assertIn("ATTACHED", call["files"]["change.diff"])
+        self.assertIn("contract.md", call["prompt"])
+        self.assertNotIn("contract.md", call["files"]["change.diff"])
+        before = set(self.sessions.iterdir())
+        original = external_review.snapshot
+
+        def mutate(*args):
+            context.write_text("CONCURRENT_EDIT")
+            return original(*args)
+
+        self.addCleanup(os.chdir, Path.cwd())
+        os.chdir(self.repo)
+        with patch.dict(os.environ, self.env, clear=True), patch.object(external_review, "snapshot", mutate), \
+                self.assertRaisesRegex(ValueError, "differs from checkout"):
+            external_review.run("plan-review", ["codex", "contract.md", "--model", "gpt-6", "--full-project",
+                                                "--goal", "src/x.py", "--context", "context"], ask)
+        self.assertEqual(set(self.sessions.iterdir()), before)
+
+    def test_manifest_distinguishes_spilled_context_from_inline(self):
+        (self.repo / "plan").write_text("x" * 65000)
+        (self.repo / "context").write_text("y" * 40000)
+        args = ["plan-review", "codex", "plan", "--model", "gpt-6", "--goal", "contract.md",
+                "--context", "context"]
+        standard, first = self.probe("codex", *args)
+        opened, second = self.probe("codex", *args, "--brief", "-", "--no-cards", stdin="Trace")
+        self.assertIn("change.diff", standard["files"])
+        self.assertNotIn("change.diff", opened["files"])
+        self.assertNotEqual(re.search(r"manifest=(\w+)", first)[1], re.search(r"manifest=(\w+)", second)[1])
+
+    def test_ordinary_prompt_boundaries_preserved(self):
+        for args in (["review", "codex", "--files", "src/x.py"], ["plan-review", "codex", "contract.md"]):
+            call, notice = self.probe("codex", *args, "--model", "gpt-6")
+            text = json.loads(call["prompt"].split("\n", 1)[1])[0]["content"]
+            self.assertIn("Report gaps explicitly. Cite applicable card IDs with evidence.", text)
+            self.assertLess(text.index("## Card: "), text.index("Owner task: "))
+            self.assertNotIn("requested=", notice)
+
+    def test_plan_input_paths_and_private_scratch(self):
+        home = self.repo.parent
+        scratch = home / ".agent-harness/scratch"
+        private_directory(scratch)
+        with private_temp(scratch) as file:
+            file.write("PRIVATE_ASSIGNMENT")
+        (self.repo / "src/goal").write_text("OWNER_GOAL")
+        (self.repo / "src/plan").write_text("WHOLE_PLAN")
+        self.env["AH_ASK_DIR"] = str(home / "history")
+        before = set(self.repo.rglob("*"))
+        call, notice = self.probe("claude", "plan-review", "claude", "plan", "--model", "opus",
+                                  "--goal", "goal", "--brief", file.name, "--no-cards", cwd=self.repo / "src")
+        self.assertEqual(before, set(self.repo.rglob("*")))
+        for value in ("OWNER_GOAL", "PRIVATE_ASSIGNMENT", "WHOLE_PLAN"):
+            self.assertIn(value, call["prompt"])
+            self.assertNotIn(value, notice)
+        self.assertNotIn(file.name, call["prompt"])
+
+    def test_invalid_plan_inputs_prevent_launch_and_history(self):
+        home = self.repo.parent
+        fake_provider(home / "codex", PROBE)
+        (home / "stderr").touch()
+        scratch = home / ".agent-harness/scratch"
+        private_directory(scratch)
+        with private_temp(scratch) as key:
+            key.write("PRIVATE_CREDENTIAL")
+        self.env["AGENT_HARNESS_API_KEYS_FILE"] = key.name
+        self.invoke("plan-review", "codex", "src/x.py", "--model", "gpt-6", "--goal", key.name, ok=False)
+        os.link(key.name, self.repo / "alias")
+        os.link(self.repo / ".env", self.repo / "ordinary")
+        self.env["HARNESS_MEMORY_DIR"] = str(scratch)
+        with private_temp(scratch) as log:
+            log.write("PRIVATE_LOG")
+        Path(log.name).rename(scratch / "memory-hits.jsonl")
+        self.git("mv", "contract.md", ".env.old")
+        self.git("-c", "user.name=test", "-c", "user.email=x@example.invalid", "commit", "-qm", "base")
+        self.git("mv", ".env.old", "renamed")
+        (self.repo / "blank").write_text("  ")
+        (self.repo / "bad").write_bytes(b"\xff")
+        (self.repo / "binary").write_bytes(b"\0")
+        (self.repo / "large").write_bytes(b"x" * (ask.LIMIT + 1))
+        invalid = ["blank", "bad", "binary", "large", "src", "alias", "ordinary", "renamed", "link/secret",
+                   "custom-history/prior.json", ".env", key.name, str(scratch / "memory-hits.jsonl"),
+                   str(home / "outside/secret")]
+        for path in invalid:
+            with self.subTest(path=path):
+                self.invoke("plan-review", "codex", "src/x.py", "--model", "gpt-6", "--brief", path, ok=False)
+        for flag in ("--goal", "--context", "--files"):
+            self.invoke("plan-review", "codex", "src/x.py", "--model", "gpt-6", "--no-cards", flag, "ordinary",
+                        ok=False)
+        (self.repo / "goal").write_text("APPROVED_GOAL")
+        (self.repo / "job").write_text("BRIEF")
+        for duplicate in ("src/x.py", "goal", "job"):
+            self.assertIn("duplicate", self.invoke("plan-review", "codex", "src/x.py", "--model", "gpt-6",
+                                                   "--goal", "goal", "--brief", "job", "--files", duplicate,
+                                                   ok=False))
+        self.invoke("plan-review", "codex", "ordinary", "--model", "gpt-6", "--no-cards", ok=False)
+        self.assertFalse((home / "calls").exists())
+        self.assertFalse(list(self.sessions.glob("????????????????????????.json")))
+
+    def test_whole_plan_routes(self):
+        metadata = self.repo.parent / "metadata"
+        for provider, model, header, reported in (
+                ("codex", "gpt-6", "model: gpt-6-2027-01-01\nuser\nmodel: other", "gpt-6-2027-01-01"),
+                ("claude", "opus", '{"modelUsage":{"aux":{},"claude-opus-4-7":{}}}', "claude-opus-4-7"),
+                ("claude", "sonnet", '{"modelUsage":{"claude-sonnet-5":{},"aux":{}}}', "claude-sonnet-5"),
+                ("agy", "gemini-pro", '{"model":"gemini-pro-001"}', "gemini-pro-001")):
+            metadata.write_text(header)
+            call, notice = self.probe(provider, "plan-review", provider, "contract.md", "--model", model,
+                                      "--effort", "high")
+            argv = call["argv"]
+            self.assertEqual(argv[argv.index("--model") + 1], model)
+            self.assertEqual(argv[argv.index("--effort") + 1], "high")
+            self.assertIn(f"requested={model} effort=high", notice)
+            self.assertIn(f"reported={reported}", notice)
+            self.assertIn("read_telemetry=unobserved neighbor_reads=unobserved", notice)
+        before = set(self.sessions.iterdir())
+        metadata.write_text('{"model":"claude-sonnet-5","modelUsage":{"claude-opus-4-7":{}}}')
+        _, notice = self.probe("claude", "plan-review", "claude", "contract.md", "--model", "opus",
+                               "--no-cards", ok=False)
+        self.assertIn("model conflict", notice)
+        self.assertIn("reported=conflict", notice)
+        self.assertNotIn("claude-sonnet-5", notice)
+        metadata.write_text("model: gpt-6\nmodel: PRIVATE_TOKEN\nuser")
+        _, notice = self.probe("codex", "plan-review", "codex", "contract.md", "--model", "gpt-6",
+                               "--no-cards", ok=False)
+        self.assertIn("reported=conflict", notice)
+        self.assertNotIn("PRIVATE_TOKEN", notice)
+        self.assertEqual(set(self.sessions.iterdir()), before)
+
+    def test_agy_whole_plan_parts_and_required_spill(self):
+        body = "START" + "🙂" * 13000 + "MIDDLE" + "Ж" * 26000 + "END"
+        (self.repo / "plan").write_text(body, encoding="utf-8")
+        context = "ж" * 41000 + "y" * 45000
+        (self.repo / "context").write_text(context, encoding="utf-8")
+        metadata = self.repo.parent / "metadata"
+        args = ["plan-review", "agy", "plan", "--model", "gemini-pro", "--goal", "contract.md",
+                "--context", "context", "--no-cards"]
+        for mode, expected in (("full", "verified_eof"), ("offsets", "unobserved"),
+                               ("question-2.txt", "incomplete"), ("change-2.diff", "incomplete")):
+            with self.subTest(mode=mode):
+                before = set(self.sessions.iterdir())
+                metadata.write_text(json.dumps({"reads": mode}))
+                call, notice = self.probe("agy", *args, ok=expected != "incomplete")
+                self.assertIn("read_telemetry=" + expected, notice)
+                if expected == "incomplete":
+                    self.assertEqual(set(self.sessions.iterdir()), before)
+                argv = call["argv"]
+                self.assertEqual(argv[argv.index("--output-format") + 1], "stream-json")
+                names = ["question-1.txt", "question-2.txt", "question-3.txt"]
+                self.assertIn(", ".join(names), argv[argv.index("-p") + 1])
+                parts = [call["files"][name] for name in names]
+                self.assertTrue(all(len(part.encode()) < 46080 for part in parts))
+                self.assertIn(body, "".join(parts))
+                self.assertNotIn("MIDDLE", str(argv))
+                diff = ["change-1.diff", "change-2.diff", "change-3.diff"]
+                self.assertEqual(set(call["files"]), set(names + diff))
+                self.assertIn(", ".join(diff), "".join(parts))
+                self.assertIn(context, "".join(call["files"][name] for name in diff))
+                self.assertTrue(all(len(call["files"][name].encode()) < 46080 for name in diff))
+                perms = json.loads(argv[argv.index("--settings") + 1])["permissions"]
+                self.assertCountEqual(perms["allow"], [f"read_file({Path(call['cwd']) / name})"
+                                                      for name in call["files"]])
+
+    def test_agy_whole_plan_observed_neighbors(self):
+        (self.repo.parent / "metadata").write_text('{"reads":"offsets"}')
+        _, notice = self.probe("agy", "plan-review", "agy", "contract.md", "--model", "gemini-pro",
+                               "--full-project", "--no-cards")
+        self.assertIn('neighbor_reads=["src/x.py"]', notice)
+
+    def test_invalid_routes_fail_before_launch(self):
+        for options in (["--goal", "contract.md"], ["--no-cards"], ["--brief", "contract.md"],
+                        ["--effort", "high"], ["--model", "gpt-6", "--effort", "high", "--transport", "api"],
+                        ["--model", "gpt-6", "--effort", "none"], ["--model", "opus", "--no-cards"]):
+            with self.subTest(options=options):
+                error = self.invoke("plan-review", "codex", "contract.md", *options, ok=False)
+                self.assertRegex(error, "model|effort")
+        self.assertFalse(list(self.sessions.glob("????????????????????????.json")))
 
     def check_access(self, provider, call, *, full, temporary):
         argv, files = call["argv"], call["files"]
@@ -213,6 +472,24 @@ Path("answer.txt").write_text(json.dumps([prompt,files,os.getenv("UNRELATED_TOKE
                 self.assertNotIn("UNTRACKED_NEIGHBOR", prompt)
                 self.assertEqual(files, [])
                 self.assertIsNone(token)
+
+    def test_plan_api_rejects_partial_text_before_history(self):
+        self.addCleanup(os.chdir, Path.cwd())
+        os.chdir(self.repo)
+        args = ["claude", "contract.md", "--goal", "src/x.py", "--model", "claude-opus-4-7",
+                "--transport", "api"]
+        before = set(self.sessions.iterdir())
+        with patch.dict(os.environ, dict(self.env, ANTHROPIC_API_KEY="dummy"), clear=True), \
+                patch("urllib.request.build_opener") as opener, redirect_stderr(io.StringIO()), \
+                redirect_stdout(io.StringIO()) as output:
+            for fields in ({"stop_reason": "model_context_window_exceeded"}, {"truncated": True},
+                           {"is_truncated": True}, {"status": "incomplete"}, {"stop_reason": "max_tokens"}):
+                result = dict(model="claude-opus-4-7", content=[{"type": "text", "text": "partial"}], **fields)
+                opener.return_value.open.return_value = io.BytesIO(json.dumps(result).encode())
+                with self.assertRaises(ValueError):
+                    external_review.run("plan-review", args, ask)
+                self.assertEqual(output.getvalue(), "")
+                self.assertEqual(set(self.sessions.iterdir()), before)
 
     def test_api_receives_same_material_and_rejects_checkout_before_dispatch(self):
         self.addCleanup(os.chdir, Path.cwd())

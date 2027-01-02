@@ -175,6 +175,71 @@ print(Path(__file__).with_suffix(".json").read_text())
             ), patch.object(ask, "windows_provider", return_value=[provider]), self.assertRaises(ValueError):
                 ask.cli(provider, None, [{"content": "review"}], 5, prepare_review=lambda folder: (True, False))
 
+    def test_agy_whole_plan_stream(self):
+        size = len((ask.SYSTEM + "\nreview").encode())
+
+        def read(start=0, count=None, path="question.txt", **extra):
+            params = {"Path": path}
+            if start:
+                params["ByteOffset"] = start
+            info = dict(name="read_file", parameters=params, output="opaque")
+            if count is not None:
+                info["bytes_read"] = count
+            return dict(event="step_update", step_update=dict(step_index=start, tool_info=info, **extra))
+
+        def run(events, expected, *, status="SUCCESS", model="gemini-pro", ok=True):
+            result = dict(status=status, response="START MIDDLE END", model="gemini-pro")
+            rows = [dict(event="init", init=dict(model=model)), *events, dict(event="result", result=result)]
+            proc = subprocess.CompletedProcess([], 0, stdout="\n".join(map(json.dumps, rows)))
+            with patch.object(ask.subprocess, "run", return_value=proc), \
+                    patch.object(ask, "windows_provider", return_value=["agy"]), redirect_stderr(io.StringIO()) as err:
+                args = ("agy", "gemini-pro", [{"content": "review"}], 5, lambda folder: (False, False))
+                if ok:
+                    self.assertEqual(ask.cli(*args, verify_model=True), result["response"])
+                else:
+                    with self.assertRaises(ValueError) as exc:
+                        ask.cli(*args, verify_model=True)
+                    self.assertNotIn("PRIVATE", str(exc.exception) + err.getvalue())
+                self.assertIn("read_telemetry=" + expected, err.getvalue())
+
+        run([read(0, 10), read(10, size - 10)], "verified_eof")
+        running = read(0, size, state="STEP_STATE_RUNNING")
+        run([running, read(0, size, state="STEP_STATE_COMPLETED")], "verified_eof")
+        run([read(), read(10)], "unobserved")
+        run([], "unobserved", status="ERROR", ok=False)
+        run([], "unobserved", model="PRIVATE", ok=False)
+        run([], "incomplete", status="TRUNCATED", ok=False)
+        pending = read(10)
+        del pending["step_update"]["tool_info"]["output"]
+        for events in ([read(0, size - 1)], [read(0, 9), read(10, size - 10)], [read(10)],
+                       [read(0, size + 1)], [read(0, True)], [read(), pending],
+                       [running], [read(state="PENDING")], [read(state="IN_PROGRESS")],
+                       [read(state="STEP_STATE_FAILED")], [read(error="PRIVATE")],
+                       [read(tool_name="command")], [dict(event="step_update", step_update=dict(tool_name="command"))],
+                       [read(), read(path="../PRIVATE/question.txt")], [dict(read(), truncated=True)],
+                       [read(), dict(event="step_update", step_update=dict(state="CANCELED"))]):
+            with self.subTest(events=events):
+                run(events, "incomplete", ok=False)
+
+    def test_agy_whole_plan_bounds_before_launch(self):
+        def prepare(folder):
+            with (folder / "change.diff").open("wb") as out:
+                out.truncate(64 * 46080)
+            return False, True
+
+        with patch.object(ask.subprocess, "run") as client, patch.object(ask, "windows_provider", return_value=["agy"]):
+            for model, stage in (("gemini-pro", prepare), ("g" * 33000, lambda folder: (False, False))):
+                with self.assertRaisesRegex(ValueError, "narrow the inputs"):
+                    ask.cli("agy", model, [{"content": "review"}], 5, stage, verify_model=True)
+            client.assert_not_called()
+
+    def test_claude_whole_plan_rejects_truncation(self):
+        for metadata in ({"stop_reason": "max_tokens"}, {"truncated": True}, {"subtype": "error_max_turns"}):
+            proc = subprocess.CompletedProcess([], 0, stdout=json.dumps(dict(result="OK", **metadata)))
+            with patch.object(ask.subprocess, "run", return_value=proc), redirect_stderr(io.StringIO()), \
+                    patch.object(ask, "windows_provider", return_value=["claude"]), self.assertRaises(ValueError):
+                ask.cli("claude", "opus", [], 5, verify_model=True)
+
     def test_refuse_private_or_binary_files(self):
         (self.root / ".env").write_text("not-for-upload")
         (self.root / "folder").mkdir()
@@ -208,6 +273,52 @@ print(Path(__file__).with_suffix(".json").read_text())
                 self.assertEqual(wire[1]["role"],"model" if provider=="agy" else "assistant")
                 self.assertIn("prior", str(wire[1]))
                 self.assertIn("next", str(wire[2]))
+
+    def test_api_whole_plan_model_identity(self):
+        cases = {
+            "codex": ("gpt-6", "model", {"status": "completed", "output": [
+                {"content": [{"type": "output_text", "text": "OK"}]}]}),
+            "claude": ("opus", "model", {"content": [{"type": "text", "text": "OK"}]}),
+            "agy": ("gemini-pro", "modelVersion", {"candidates": [
+                {"finishReason": "STOP", "content": {"parts": [{"text": "OK"}]}}]}),
+        }
+        for provider, (model, key, body) in cases.items():
+            with self.subTest(provider=provider), patch.dict(os.environ, self.env), \
+                    patch("urllib.request.build_opener") as opener, redirect_stderr(io.StringIO()) as notice:
+                def send(metadata):
+                    response = json.dumps({**body, **metadata}).encode()
+                    opener.return_value.open.return_value = io.BytesIO(response)
+                    return ask.api(provider, model, [], 5, 120, verify_model=True)
+
+                reported = {"claude": "claude-opus-5", "codex": "gpt-6-20270101", "agy": model}[provider]
+                self.assertEqual(send({key: reported}), "OK")
+                self.assertIn(f"reported={reported}", notice.getvalue())
+                for bad in ({}, {key: model + "-mini"}, {key: "mismatch"}, {key: reported, "family": "other"}):
+                    with self.assertRaises(ValueError):
+                        send(bad)
+
+    def test_pinned_claude_id_and_tier_aliases(self):
+        for alias in ("haiku", "fable", "opusplan", "default"):
+            with self.assertRaises(ValueError):
+                ask.validate_route("claude", alias, "cli", None)
+        with redirect_stderr(io.StringIO()):
+            for suffix in ("", "-20270101", "-2027-01-01", "-v2.1", "-001"):
+                ask.check_identity("claude", "claude-opus-4", "cli", {"model": "claude-opus-4" + suffix})
+            for requested, reported in (("claude-opus-4", "claude-opus-4-7"),
+                                        ("claude-opus-4-7", "claude-opus-4"),
+                                        ("opus", "claude-opus-4-7[1m]")):
+                with self.assertRaisesRegex(ValueError, "model conflict"):
+                    ask.check_identity("claude", requested, "cli", {"modelUsage": {reported: {}}})
+
+    def test_model_usage_conflicts_and_unverified_cli(self):
+        for data in ({"modelUsage": {"claude-haiku-3": {}}}, {"modelUsage": []},
+                     {"model": "claude-opus-4", "modelFamily": "gemini"},
+                     {"model": "opus", "modelVersion": "claude-sonnet-5"}):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                ask.check_identity("claude", "opus", "cli", data)
+        with redirect_stderr(io.StringIO()) as notice:
+            ask.check_identity("agy", "gemini-pro", "cli", {})
+        self.assertIn("reported=unverified", notice.getvalue())
 
     def test_credential_error_is_actionable_without_echo(self):
         error = {"error":{"message":"private input", "details":[{"reason":"API_KEY_INVALID"}]}}

@@ -28,6 +28,8 @@ The [first manual Test on `main`](https://github.com/MSergW/agent-harness/action
 
 Use the next ordinary plan in a real project as the [2.10 trial](docs/plans/run-reports-2.10.md#done-when). Check that its report appears without a request, including from a live Codex session.
 
+The [whole-plan review](docs/plans/whole-plan-review.md#pilot-observations) on `task/whole-plan-review` ran one live round with two separate readers on the 2.10 plan. Five confirmed defects and two accepted changes from it are merged. Paired dispatch is dropped. Procedure integration, Step 6, waits for the owner. Any additional external request requires fresh approval.
+
 Check the [tree reuse summary](docs/plans/done/ci-tree-reuse.md) on the next release tag. The [CI reference](docs/reference.md#continuous-integration) describes how to force a fresh matrix.
 
 [2.8.0](CHANGELOG.md#280--2027-01-01) adds [paired performance checks](docs/plans/done/performance-evidence.md) and [branch cleanup verification](core/skills/git-commit/SKILL.md#5-retire-a-merged-task-branch). A fresh Codex session evaluated synthetic exports with the skill explicitly loaded. Automatic skill selection and live provider compatibility remain unverified. The [local reader](docs/plans/run-discipline.md#local-reader-follow-up) remains experimental.

@@ -21,7 +21,7 @@ The compact summary currently reads `loaded=3/34 mandatory=2 matched=4`. Four op
 - **Search** uses an in-memory SQLite FTS5 index. Try short English terms. A match on any term or requested tag can qualify. Tags add to the text score and card weight scales the result. For tag-only selection omit the query.
 - **Bundle** (`ah cards` or `ah memory bundle`) starts with the role method, all active `feedback` cards and every other active card marked `critical`. Explicit cards come next in priority. The default limit is eight ranked matches. Use `--limit 0` for every match.
 - **Catalog** entries summarize remaining active cards. The normal bundle trims the catalog to fit the 18 KiB base budget. Compact mode skips it unless a targeted search finds no matches and no optional card was selected. The memory portion has a 32 KiB total limit. Reduce the limit or narrow the query if it overflows. The reviewer protocol and closing hit reminder sit outside this budget.
-- **Full loads** include every active card for the role. Local `--all-cards` still checks the budget. External review and plan-review build full role memory without that cap.
+- **Full loads** include every active card for the role. Local `--all-cards` still checks the budget. External `review` and default `plan-review` build full role memory without that cap. [`plan-review --no-cards`](reference.md#external-requests) omits the bundle and its load record.
 
 For acceptance, the reviewer uses the acceptance checks and leaves out the diff review protocol. For browser verification, load checks for the chosen UI mode.
 
