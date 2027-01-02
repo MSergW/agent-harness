@@ -66,8 +66,8 @@ class OpenPR(unittest.TestCase):
         self.git("commit", "-q", "-m", name)
         return self.git("rev-parse", "HEAD")
 
-    def open(self, head=None, title="feat: $SHA `demo`"):
-        argv = ["pr", "open", "--plan", "plan.md", "--title", title, "--body-file", "plan.md",
+    def open(self, head=None, title="feat: $SHA `demo`", plan="plan.md"):
+        argv = ["pr", "open", "--plan", plan, "--title", title, "--body-file", "plan.md",
                 "--reviewed", self.base, head or self.head, "--check", "PASS_WITH_GAPS", "--gap", "No $LIVE run"]
         with patch.object(sys, "argv", argv), redirect_stdout(io.StringIO()) as out:
             pr.main()
@@ -124,6 +124,21 @@ class OpenPR(unittest.TestCase):
     def test_commit_after_the_review_is_not_published(self):
         with self.assertRaisesRegex(ValueError, "the review covers"):
             self.open(head=self.first)
+        self.assertEqual((self.remote_head(), self.calls()), (None, []))
+
+    def test_wrong_plan_path_publishes_nothing(self):
+        with self.assertRaisesRegex(ValueError, "plan not found"):
+            self.open(plan="plam.md")
+        self.assertEqual((self.remote_head(), self.calls()), (None, []))
+
+    def test_remote_base_that_is_not_fetched_gives_the_range_message(self):
+        other = self.root / "other"
+        self.git("clone", "-q", str(self.remote), str(other))
+        for args in (("config", "user.name", "Test"), ("config", "user.email", "test@example.invalid"),
+                     ("commit", "-q", "--allow-empty", "-m", "moved"), ("push", "-q", "origin", "main")):
+            self.git("-C", str(other), *args)
+        with self.assertRaisesRegex(ValueError, "the review covers"):
+            self.open()
         self.assertEqual((self.remote_head(), self.calls()), (None, []))
 
 

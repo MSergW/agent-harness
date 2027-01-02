@@ -54,19 +54,21 @@ def open_pr(args):
     body = Path(args.body_file).resolve()
     if not body.is_file():
         raise ValueError(f"body file not found: {body}")
+    if not Path(args.plan).is_file():
+        raise ValueError(f"plan not found: {Path(args.plan).resolve()}")
     head, branch = run_report.git("rev-parse", "HEAD"), run_report.git("branch", "--show-current")
     if not branch or branch == args.base:
         raise ValueError("switch to the task branch first")
     base, _ = remote_tips(args.remote, args.base, branch)
     if not base:
         raise ValueError(f"{args.base} not found on {args.remote}")
-    files = run_report.git("-c", "core.quotePath=false", "diff", "--name-only", "--no-renames",
-                           f"{base}...{head}").splitlines()
     reviewed = [run_report.git("rev-parse", "--verify", "--end-of-options", rev + "^{commit}")
                 for rev in args.reviewed]
     if reviewed != [base, head]:
         raise ValueError(f"the review covers {reviewed[0][:12]}..{reviewed[1][:12]}, "
                          f"this PR is {base[:12]}..{head[:12]}")
+    files = run_report.git("-c", "core.quotePath=false", "diff", "--name-only", "--no-renames",
+                           f"{base}...{head}").splitlines()
     scope = dict(base=base, head=head)
     item = parse_pr(json.dumps(dict(
         scope, action="open", simulation=False, pr=None, remote_base=base, remote_head=head, files=files,

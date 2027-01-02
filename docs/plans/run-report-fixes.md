@@ -53,7 +53,8 @@ One independent plan critic reviewed the draft and made eight findings. All were
   In `core/scripts/pr.py` pass the verified remote base to the report only when no report exists, and save that new report as a draft. In `core/scripts/run_report.py` start the attempt window of a new report at its base commit's time when a base is given. An explicit `ah report --base` keeps correcting an existing report as today.
   Check: `tests/test_pr.py` starts without a report and asserts the commit subjects and `status=draft`, and with an existing report asserts `status=final`. `tests/test_run_report.py` asserts that an attempt made after the base and before a late report appears in it and stays after a second refresh, and that `--base` still corrects an existing report.
 
-- [ ] 2. [standard] Stop `ah pr open` before it publishes. Review: ah-reviewer.
+- [x] 2. [standard] Stop `ah pr open` before it publishes. Review: ah-reviewer.
+  Done: ah-reviewer OK on the first pass with no findings. Both new tests fail on the old code.
   In `core/scripts/pr.py` compare the reviewed range with the remote base and local head before listing files. Check that the plan file exists beside the existing body-file check.
   Check in the existing temporary repository: a wrong `--plan` leaves the remote branch unchanged and the `gh` log empty. Advance remote `main` from a second clone, so the commit is absent locally, and assert the range message.
 
