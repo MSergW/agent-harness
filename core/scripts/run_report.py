@@ -3,6 +3,7 @@
 The facts block comes from Git and recorded external attempts. The coordinator writes everything below it.
 """
 import argparse
+import datetime as dt
 import hashlib
 import os
 from pathlib import Path
@@ -83,8 +84,11 @@ def facts(plan, base, started):
         "", "Commits:", commits or "- none", "", "External attempts:", "\n".join(attempts) or "- none recorded", ""])
 
 
-def refresh(plan, *, final=False, base=None):
-    """Return the report path and text. Keep everything the coordinator wrote."""
+def refresh(plan, *, final=False, base=None, late_base=None):
+    """Return the report path and text. Keep everything the coordinator wrote.
+
+    late_base applies only when no report exists yet. That report then stays a draft.
+    """
     root = Path(git("rev-parse", "--show-toplevel")).resolve()
     plan = Path(plan).resolve()
     if not plan.is_file():
@@ -100,6 +104,12 @@ def refresh(plan, *, final=False, base=None):
         notes = old.split(END, 1)[1]
     else:
         started, saved_base = now, git("rev-parse", "HEAD")
+        if late_base:
+            base, final = base or late_base, False
+        if base:
+            # A report created late shows the attempts made since its base.
+            seconds = int(git("show", "-s", "--format=%ct", "--end-of-options", base + "^{commit}"))
+            started = dt.datetime.fromtimestamp(seconds, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         language = "ru" if read_language().get("reply", "").lower()[:2] in ("ru", "ру") else "en"
         title, questions = SECTIONS[language]
         notes = f"\n\n# {title}: {plan.stem}\n" + "".join(

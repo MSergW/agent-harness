@@ -54,19 +54,21 @@ def open_pr(args):
     body = Path(args.body_file).resolve()
     if not body.is_file():
         raise ValueError(f"body file not found: {body}")
+    if not Path(args.plan).is_file():
+        raise ValueError(f"plan not found: {Path(args.plan).resolve()}")
     head, branch = run_report.git("rev-parse", "HEAD"), run_report.git("branch", "--show-current")
     if not branch or branch == args.base:
         raise ValueError("switch to the task branch first")
     base, _ = remote_tips(args.remote, args.base, branch)
     if not base:
         raise ValueError(f"{args.base} not found on {args.remote}")
-    files = run_report.git("-c", "core.quotePath=false", "diff", "--name-only", "--no-renames",
-                           f"{base}...{head}").splitlines()
     reviewed = [run_report.git("rev-parse", "--verify", "--end-of-options", rev + "^{commit}")
                 for rev in args.reviewed]
     if reviewed != [base, head]:
         raise ValueError(f"the review covers {reviewed[0][:12]}..{reviewed[1][:12]}, "
                          f"this PR is {base[:12]}..{head[:12]}")
+    files = run_report.git("-c", "core.quotePath=false", "diff", "--name-only", "--no-renames",
+                           f"{base}...{head}").splitlines()
     scope = dict(base=base, head=head)
     item = parse_pr(json.dumps(dict(
         scope, action="open", simulation=False, pr=None, remote_base=base, remote_head=head, files=files,
@@ -84,9 +86,12 @@ def open_pr(args):
     if actual != dict(headRefOid=head, baseRefName=args.base):
         raise ValueError(f"PR {url} is open with an unexpected head or base: {actual}")
     try:
-        path, text = run_report.refresh(args.plan, final=True)
+        path, text = run_report.refresh(args.plan, final=True, late_base=base)
         run_report.save(path, text)
         print(path)
+        if "status=draft" in text.split("\n", 1)[0]:
+            print("ah pr: the run report did not exist and is a draft. Fill it in and close it with "
+                  "ah report PLAN --final", file=sys.stderr)
     except (OSError, ValueError) as exc:
         print(f"ah pr: the PR is open, the run report was not saved ({exc})", file=sys.stderr)
 
@@ -94,7 +99,7 @@ def open_pr(args):
 def main():
     parser = argparse.ArgumentParser(prog="ah pr", description=__doc__, allow_abbrev=False)
     parser.add_argument("action", choices=["open"])
-    parser.add_argument("--plan", required=True, help="plan whose run report is finished with this PR")
+    parser.add_argument("--plan", required=True, help="plan of this run")
     parser.add_argument("--title", required=True)
     parser.add_argument("--body-file", required=True)
     parser.add_argument("--reviewed", required=True, nargs=2, metavar=("BASE", "HEAD"),

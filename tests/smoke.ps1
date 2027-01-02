@@ -24,3 +24,10 @@ $env:AGENT_LANGUAGE_FILE = Join-Path $root 'language settings'
 Set-Content -Path $env:AGENT_LANGUAGE_FILE -Value 'steps=en' -Encoding UTF8
 $prefs = & $ah language | ConvertFrom-Json
 if ($LASTEXITCODE -or $prefs.steps -ne 'en' -or $prefs.reply) { throw 'Partial language settings failed' }
+$env:HOME = $env:USERPROFILE = "$root/test home"
+$stem = 'plan two words $5'
+Set-Content -Path "$root/$stem.md" -Value '# Plan' -Encoding UTF8
+$report = & $ah report "$root/$stem.md"
+if ($LASTEXITCODE -or -not "$report".EndsWith("--$stem.md")) { throw "Report argument changed: $report" }
+& $ah pr open --help | Out-Null
+if ($LASTEXITCODE) { throw 'PR help failed' }

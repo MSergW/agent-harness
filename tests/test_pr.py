@@ -14,6 +14,7 @@ from cli_support import test_env
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "core/scripts"))
 import pr
+import run_report
 
 GH = '''import json, subprocess, sys
 from pathlib import Path
@@ -65,8 +66,8 @@ class OpenPR(unittest.TestCase):
         self.git("commit", "-q", "-m", name)
         return self.git("rev-parse", "HEAD")
 
-    def open(self, head=None, title="feat: $SHA `demo`"):
-        argv = ["pr", "open", "--plan", "plan.md", "--title", title, "--body-file", "plan.md",
+    def open(self, head=None, title="feat: $SHA `demo`", plan="plan.md"):
+        argv = ["pr", "open", "--plan", plan, "--title", title, "--body-file", "plan.md",
                 "--reviewed", self.base, head or self.head, "--check", "PASS_WITH_GAPS", "--gap", "No $LIVE run"]
         with patch.object(sys, "argv", argv), redirect_stdout(io.StringIO()) as out:
             pr.main()
@@ -90,7 +91,16 @@ class OpenPR(unittest.TestCase):
         self.assertIn("ціна $SHA.txt", out)
         self.assertIn("No $LIVE run", out)
         report = Path(out.splitlines()[-1]).read_text(encoding="utf-8")
+        # No report existed, so it starts from the PR base and waits for the coordinator.
+        self.assertIn("status=draft", report)
+        self.assertIn("first.txt", report)
+        self.assertIn("ціна $SHA.txt", report)
+
+    def test_existing_report_is_marked_final(self):
+        run_report.save(*run_report.refresh("plan.md"))
+        report = Path(self.open().splitlines()[-1]).read_text(encoding="utf-8")
         self.assertIn("status=final", report)
+        self.assertNotIn("first.txt", report)
 
     def test_rejected_push_creates_no_pr(self):
         self.git("push", "-q", "origin", "task/demo")
@@ -114,6 +124,21 @@ class OpenPR(unittest.TestCase):
     def test_commit_after_the_review_is_not_published(self):
         with self.assertRaisesRegex(ValueError, "the review covers"):
             self.open(head=self.first)
+        self.assertEqual((self.remote_head(), self.calls()), (None, []))
+
+    def test_wrong_plan_path_publishes_nothing(self):
+        with self.assertRaisesRegex(ValueError, "plan not found"):
+            self.open(plan="plam.md")
+        self.assertEqual((self.remote_head(), self.calls()), (None, []))
+
+    def test_remote_base_that_is_not_fetched_gives_the_range_message(self):
+        other = self.root / "other"
+        self.git("clone", "-q", str(self.remote), str(other))
+        for args in (("config", "user.name", "Test"), ("config", "user.email", "test@example.invalid"),
+                     ("commit", "-q", "--allow-empty", "-m", "moved"), ("push", "-q", "origin", "main")):
+            self.git("-C", str(other), *args)
+        with self.assertRaisesRegex(ValueError, "the review covers"):
+            self.open()
         self.assertEqual((self.remote_head(), self.calls()), (None, []))
 
 

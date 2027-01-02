@@ -281,7 +281,7 @@ To open a new PR use `ah pr open`. Run it on the task branch after review and th
 "$AH" pr open --plan docs/plans/export.md --title "feat: export orders" --body-file /tmp/body.md --reviewed BASE_SHA HEAD_SHA --check PASS_WITH_GAPS --gap "No live import"
 ```
 
-The command compares the reviewed range with the local head and the target branch, pushes the commit, reads both remote branches back, prints the notice, opens the PR through `gh` and confirms its head. It stops before creating a PR if the push fails or the commits differ. It then marks the [run report](#run-reports) as final. Use `--base` for a target other than `main` and `--panel` for the macOS window. It grants no permission to publish.
+The command compares the reviewed range with the local head and the target branch, pushes the commit, reads both remote branches back, prints the notice, opens the PR through `gh` and confirms its head. It stops before the push if the plan file is missing or the review covers a different range, and before creating a PR if the push fails or the commits differ. It then marks the [run report](#run-reports) as final. If no report existed, it creates one from the PR base and leaves it a draft for the coordinator to fill in and close with `ah report PLAN --final`. Use `--base` for a target other than `main` and `--panel` for the macOS window. It grants no permission to publish.
 
 For an existing PR, or to show a notice separately, use `ah notice pr` in an operator-visible POSIX terminal after independent authorization, scope and readiness checks. For a new PR, first push the verified commit to its intended branch and read back both remote tips. For an existing PR, give the notice **before the push** that updates it. Recheck the local head, both remote tips and PR state immediately after emission and stop on drift. A failed or partial write must stop publication. Never retry automatically.
 
@@ -368,7 +368,7 @@ The coordinator keeps one report per plan in `~/.agent-harness/run-reports/<proj
 "$AH" report docs/plans/export.md --final   # mark as finished
 ```
 
-Each call refreshes the plan, branch, version, commits and external attempts at the top. The coordinator writes the rest below the marker, and a refresh never changes it. If you create the report late, pass the commit the run started from, the plan's Base, as `--base`. After reading a report you can move it to a `done/` folder. A later run of the same plan starts a new file.
+Each call refreshes the plan, branch, version, commits and external attempts at the top. The coordinator writes the rest below the marker, and a refresh never changes it. If you create the report late, pass the commit the run started from, the plan's Base, as `--base`. A new report with a base lists the commits since that base and the external attempts made since that commit's time. After reading a report you can move it to a `done/` folder. A later run of the same plan starts a new file.
 
 `ask`, `review` and `plan-review` add the provider, command, project, branch, start, duration, limit and outcome to `~/.agent-harness/external-attempts.jsonl`. Questions and answers are not copied there. Reports stay on your machine and outside Git. Delete them when you no longer need them.
 
