@@ -40,13 +40,15 @@ Removed from the first draft: destination choices and consent versions, addition
   Check: refreshing keeps coordinator text, a timed-out stand-in appears in the facts, two worktrees share the project ID, nothing appears in `git status`.
   Done: ah-reviewer blocked once because Python 3.9 recorded an API timeout as a failure. Fixed with a test, second review OK. 43 focused tests pass.
 
-- [ ] 2. [standard] Open a PR with one command. Review: ah-reviewer.
-  Add `ah pr open --plan PLAN --title TEXT --body-file FILE` in `core/scripts/pr.py`. The coordinator supplies the review, checks and gaps on stdin. The command fills in the commits and files of the existing `ah notice pr` declaration itself. It pushes the reviewed commit, reads the remote branch back, prints the notice, creates the PR, confirms its head and finalizes the run report. Any failed push or mismatch stops before creation. Arguments go to Git and `gh` as lists, without a shell.
+- [x] 2. [standard] Open a PR with one command. Review: ah-reviewer.
+  Add `ah pr open` in `core/scripts/pr.py`. The coordinator supplies the plan, title, body, reviewed range, check result and gaps as plain options. The command fills in the commits and files of the existing `ah notice pr` declaration itself. It pushes the reviewed commit, reads the remote branch back, prints the notice, creates the PR, confirms its head and finalizes the run report. Any failed push or mismatch stops before creation. Arguments go to Git and `gh` as lists, without a shell.
   Use it in git-commit for new PRs only. Permissions are unchanged. Add the command to the pattern in `core/hooks/attempt.py` so that the existing Claude window still appears.
   Check in a temporary repository with a stand-in for `gh`: a rejected push and an old remote head create no PR, and the normal case creates one on the reviewed commit.
+  Done: ah-reviewer blocked once. A long file list did not fit the notice, and JSON on stdin never arrived through the PowerShell launcher. Large changes now show folder counts, and plain options replaced the JSON. Second review OK. Not checked: native Windows, real GitHub, `--panel`.
 
-- [ ] 3. [light] Change two lines in the verify procedure. Review: ah-reviewer.
+- [x] 3. [light] Change two lines in the verify procedure. Review: ah-reviewer.
   In §4 the coordinator gets missing observations before sending criteria to acceptance. Today the text only asks to name them. Add that if the action, data or timing changed on a repeat, the original signal stays open until the original scenario is repeated.
+  Done: reviewed together with step 2, OK.
 
 - [ ] 4. [light] [full-check] Update the reference, changelog and progress. Run `make check` once. Review: ah-reviewer over the whole change.
 
