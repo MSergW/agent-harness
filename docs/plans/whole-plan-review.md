@@ -1,6 +1,6 @@
 # Independent readings of a complete plan
 
-**Deep · offline pilot complete · trimmed to observed cases.** Step 5a ran offline with a mixed result: two cases met as written and two deviated. Step 5b ran one live round that stopped on a reader timeout with one reading complete. Next are the owner's decisions on repeating the missing reading and on the open items of that round. Step 2 is dropped. Step 6 depends on Step 5b.
+**Deep · offline pilot complete · trimmed to observed cases.** Step 5a ran offline with a mixed result: two cases met as written and two deviated. Step 5b ran one live round with both readings and paused at stop rule 2. Next are the owner's decisions on its open items and on Step 6. Step 2 is dropped. Step 6 depends on Step 5b.
 
 Base `c3d23bfc5a5afe931efe72382973fadbd5b25c2b` on `task/whole-plan-review`, after [2.9.0](done/procedure-control-2.9.md). The harness fingerprint changed from `d68e5f607db66db2` at draft review to `c7d82fc455cc6072` during the pilot. At `01ff57a` it is `e87b51f5a429589b`. Rechecked the checkout's deep route, default card loading, consent and review rules against the implemented single-reader path. Baseline passed 24 external review and 14 ask tests. Pre-existing changes to `ideas.md` and the untracked copy of `procedure-control-2.9.md` stay outside the task.
 
@@ -241,45 +241,59 @@ Limits:
 - The grant ruled out contact with the owner, so the run says nothing about owner relay.
 - Nothing here measures live reader quality.
 
-### Step 5b · one live round, stopped at rule 1
+### Step 5b · one live round, paused at rule 2
 
 The owner chose the plan and granted the send on 2027-01-02: `docs/plans/run-reports-2.10.md` from a clean checkout of `main` at `a6165a2`, an OpenAI reader at high effort and a Gemini reader, the standard method with cards, the filtered checkout, 240 seconds per reader, and the cap of four rounds and eight calls. That plan is already implemented, so a reader compares it with its code. The coordinator was Claude. Its own three observations were written down before the launch.
 
-| Reader | Launches | Seconds | Outcome |
+| Reader | Launch | Seconds | Outcome |
 |---|---:|---:|---|
 | OpenAI | 1 | 151 | Answered. Requested and reported `gpt-6.3-astra`, effort high. Ten findings |
-| Gemini | 1 | 241 | Timed out. Requested `gemini-4-neon-high`, nothing reported, no text |
+| Gemini | 2 | 241 | Timed out at 240 seconds. Requested `gemini-4-neon-high`, nothing reported, no text |
+| Gemini | 3 | 333 | Answered within 600 seconds. Requested and reported `gemini-4-neon-high`. Eight findings, some with several parts |
 
-Both launches showed the same manifest digest and 142 checkout files. A first attempt was refused before any launch because the goal file lay outside both the project and the allowed private folder. It started no provider. Stop rule 1 applied after two calls. No plan edit and no second round followed. From launch to the end of local verification took about five minutes.
+All three launches showed the same manifest digest and 142 checkout files. A first attempt was refused before any launch because the goal file lay outside both the project and the allowed private folder. It started no provider. Stop rule 1 applied after the timeout. The owner then granted one more Gemini call with a 600-second limit on the same plan and checkout. With both readings complete, rule 2 paused the round on open owner decisions after three of eight calls. No plan edit and no second round followed.
 
-Checked locally, all ten from the one reading:
+The two readings merge into twenty-one causes, all checked locally.
 
-| Finding | Evidence | Disposition |
-|---|---|---|
-| With the memory folder redirected into the project, the new attempt journal travels in a full-project review. The older journals are excluded. | Reproduced | `OWNER`. It extends an existing protection of outbound data, and nobody met the case |
-| A report first created by `ah pr open` is marked final with no commits, no attempts and an empty template. | Reproduced | Material, would be `ACCEPT` |
-| `ah pr open` does not recheck the remote after the notice. The manual procedure requires that recheck. | Checked against source | `OWNER`. The manual path has this gate. Against: the approved 2.10 plan lists the same order without it |
-| The trial criteria omit two observed cases: attempts in the report and a signal closed after a changed scenario. | Checked against source | Would be `ACCEPT` |
-| The final report is not shown in chat when `ah pr open` cannot save it. | Checked against source | Not material |
-| A report moved to `done/` is not reopened by later PR feedback. | Checked against source | Not material, the reference documents a new file |
-| A failed journal write looks like no attempts. | Checked against source | `UNVERIFIED`, needs a live Codex session |
-| Nobody is assigned to merge reports across projects. | Reading of the plan | `OWNER`, scope |
-| Commit subjects may carry confidential text into the report. | Reproduced, no observed case | Recorded and not applied, a guard against an unobserved failure |
-| `gh` may pick a different repository than the named remote. | Checked against source, `gh` selection untested | Recorded and not applied, a guard against an unobserved failure |
+| Cause | Raised by | Evidence | Disposition |
+|---|---|---|---|
+| With the memory folder redirected into the project, the new attempt journal travels in a review. The older journals are excluded. | Both | Reproduced | `OWNER`. It extends an existing protection of outbound data, and nobody met the case |
+| A report first created by `ah pr open` is marked final with no commits, no attempts and an empty template. A late `--base` restores commits only. | Both | Reproduced | Material, would be `ACCEPT` |
+| `gh` is not tied to the named remote. | Both | Checked against source, `gh` selection untested | Recorded and not applied |
+| `ah pr open` does not recheck the remote after the notice. | OpenAI | Checked against source | `OWNER`. The manual path has this gate. Against: the approved 2.10 plan lists the same order without it |
+| The trial criteria omit two observed cases: attempts in the report and a signal closed after a changed scenario. | OpenAI | Checked against source | Would be `ACCEPT` |
+| The final report is not shown in chat when `ah pr open` cannot save it. | OpenAI | Checked against source | Not material |
+| A report moved to `done/` is not reopened by later PR feedback. | OpenAI | Checked against source | Not material, the reference documents a new file |
+| A failed journal write looks like no attempts. | OpenAI | Checked against source | `UNVERIFIED`, needs a live Codex session |
+| Nobody is assigned to merge reports across projects. | OpenAI | Reading of the plan | `OWNER`, scope |
+| Commit subjects may carry confidential text into the report. | OpenAI | Reproduced, no observed case | Recorded and not applied |
+| The coordinator's part of the report has no write path through `ah`, so a sandboxed client must edit a file outside its workspace. | Gemini | Checked against source | `UNVERIFIED`, needs live Codex and Antigravity sessions, then `OWNER` |
+| Attempts made on another branch drop out of the report. | Gemini | Reproduced | `OWNER`. The approved 2.10 plan selects attempts by branch on purpose |
+| Two worktrees with the same plan name share one report file. | Gemini | Checked against source | Recorded and not applied. The reader itself recommends no change until a collision happens |
+| A journal row without a project key stops `ah report` with an unhandled error. | Gemini | Reproduced, no observed case | Recorded and not applied |
+| A Gemini timeout may be logged as a failure when the client's own limit fires first. | Gemini | Not reproduced. In the one live timeout here the harness limit fired | `UNVERIFIED` |
+| `gh.exe` is looked up differently from `git.exe`, against the rule in the same module about the working directory. | Gemini | Checked against source, Windows not run | `OWNER`, a gap in an existing protection |
+| `ah pr open` computes the file list before comparing the reviewed range, and checks the plan path only after the push and the PR. | Gemini | Checked against source | Would be `ACCEPT`. It reorders existing checks and adds none |
+| `--panel` would fail on Windows after the push. | Gemini | Checked against source | Recorded and not applied |
+| A single-quoted path to `ah` does not trigger the Claude notice. | Gemini | Reproduced, no observed case | Recorded and not applied |
+| The plan still says real GitHub was not checked while the progress file says the PR was opened with the command. The commit procedure omits `--base`. | Gemini | Checked against source | Would be `ACCEPT` |
+| No test runs `ah report` or `ah pr open` through the launchers, although the plan records a failure through the PowerShell launcher. | Gemini | Checked against source | Would be `ACCEPT`, it follows an observed failure |
 
-Nine of the ten were not among the coordinator's own observations. Its notes about the attempt window and about acceptance passing on an empty report both fall under the second row. Its third note, that the plan names no next action when the base moved after review, was not raised by the reader. No finding was contradicted by the source. Three guard against failures nobody has observed: the first row, which goes to the owner, and the last two, which are recorded and not applied. The owner relayed nothing.
+Three causes came from both readers, seven from OpenAI alone and eleven from Gemini alone. Eighteen of the twenty-one were not among the coordinator's own observations. Its notes about the attempt window and an empty report passing acceptance fall under the second row and the branch row, and its note about a base that moved after review is adjacent to the file-list row. No finding's main claim was contradicted by the source, so the count of unsupported advice is zero. One detail was wrong: a missing temporary folder under `--panel` is handled and stops cleanly. Eight causes guard against failures nobody has observed: two go to the owner as gaps in existing protections and six are recorded and not applied. The owner relayed nothing.
+
+Reader time was 151, 241 and 333 seconds. The first stage took about five minutes from launch to the end of local checks. The second stage was not timed beyond the reader's 333 seconds.
 
 In the coordinator's judgment none of the dropped mechanisms would have changed this outcome. The timeout was reported by the existing command and counted by hand.
 
 Limits:
 
-- One reading, so nothing here shows what a second family adds or whether the readers disagree.
 - The plan was already implemented and released. Findings concern shipped code, and the procedure's revise-and-repeat loop was not exercised.
+- The Gemini reading ran later than the OpenAI one and with a longer limit, so the two readers did not run under the same conditions.
 - The goal was restated by the coordinator from the plan because the owner's original wording was not found.
 - The findings are not applied anywhere. They need a separate decision outside this plan.
 - The command came from this task branch while the reviewed checkout was `main`.
-- The same coordinator judged the findings and their overlap with its own notes. The launch count rests on its artifacts, with no independent log.
-- This is the second Gemini timeout at 240 seconds recorded in this repository's plans.
+- The same coordinator judged the findings, merged them into causes and compared them with its own notes. The launch count rests on its artifacts, with no independent log.
+- Gemini timed out at 240 seconds here and once before in this repository's plans, and needed 333 seconds with the checkout.
 
 ## Implementation and evidence
 
@@ -313,7 +327,7 @@ Offline evidence for Steps 1–3 goes in [test_external_review.py](../../tests/t
 
 - [x] 5a. [deep] **Check the coordinator's combined edits offline.** Ran with a mixed result, see [Pilot observations](#pilot-observations). Extend [verification-examples.md](verification-examples.md#rehearsing-a-whole-plan-review) with the trimmed round procedure and the four cases below. Reuse the two single-reader paths, disposable projects and intercepted CLI in [test_plan_pilot.py](../../tests/test_plan_pilot.py) with scripted reader replies. Observe the coordinator's decisions under the revised procedure. Review: `ah-reviewer`.
 
-- [ ] 5b. [deep] **Run one live round on a real deep plan.** With separate owner permission, send one real plan to two readers through the single-reader path and follow the round procedure to a stop. Record locally verified findings beyond the coordinator's own, unsupported advice, owner relays, calls used and elapsed time. Report any failure that the dropped mechanisms would have prevented. Review: `ah-reviewer`.
+- [x] 5b. [deep] **Run one live round on a real deep plan.** Ran and paused on open owner decisions, see [Pilot observations](#pilot-observations). With separate owner permission, send one real plan to two readers through the single-reader path and follow the round procedure to a stop. Record locally verified findings beyond the coordinator's own, unsupported advice, owner relays, calls used and elapsed time. Report any failure that the dropped mechanisms would have prevented. Review: `ah-reviewer`.
 
 - [ ] 6. [deep] **Conditional. Integrate only demonstrated value.** After Steps 5a and 5b, and only if the live round was worth its calls in the owner's judgment, add opt-in guidance to [plan/SKILL.md](../../core/skills/plan/SKILL.md) and [reference.md](../reference.md) under existing `outside` policy. Carry the round procedure above as written. Keep local and single-reader paths intact. Confirm adoption in a fresh isolated client session with a disposable project. Run `make check`. Roll back by removing the optional guidance. Review: `ah-reviewer`.
 
