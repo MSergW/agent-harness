@@ -1,13 +1,17 @@
 # Independent readings of a complete plan
 
-**Offline pilot complete · deep · paired dispatch deferred.** Base `c3d23bfc5a5afe931efe72382973fadbd5b25c2b` on `task/whole-plan-review`, after [2.9.0](done/procedure-control-2.9.md). The harness fingerprint changed from `d68e5f607db66db2` at draft review to `c7d82fc455cc6072`. Rechecked the step and publication rules, routes and CLI help. The transport scripts and their tests were unchanged. Baseline passed 24 external review and 14 ask tests. The owner included this untracked plan in scope. Pre-existing changes to `ideas.md` and the untracked copy of `procedure-control-2.9.md` stay outside the task.
+**Deep · offline pilot complete · trimmed to observed cases.** Next is Step 5a, offline, then one live round with separate permission. Step 2 is dropped. Step 6 depends on Steps 5a and 5b.
+
+Base `c3d23bfc5a5afe931efe72382973fadbd5b25c2b` on `task/whole-plan-review`, after [2.9.0](done/procedure-control-2.9.md). The harness fingerprint changed from `d68e5f607db66db2` at draft review to `c7d82fc455cc6072` during the pilot. At `01ff57a` it is `e87b51f5a429589b`. Rechecked the checkout's deep route, default card loading, consent and review rules against the implemented single-reader path. Baseline passed 24 external review and 14 ask tests. Pre-existing changes to `ideas.md` and the untracked copy of `procedure-control-2.9.md` stay outside the task.
 
 ## Decisions
 
 - Separate second opinion after local review on Steps 1, 3, 4 and 5 only. One fresh CLI attempt per step, 240 seconds, task, reviewer protocol and cards, selected implementation, tests and public documentation diff only. No checkout, no tools for inline input, Read only for a temporary oversized diff. Exclude this plan, private materials and unrelated changes. Remove temporary history. Reconfirm in a new session.
-- Run Steps 1, 3, 4 and 5 first with offline stand-ins. The owner chose to defer Step 2 until the pilot demonstrates value. Step 6 still requires the paired contract and evidence of adoption. No live pilot, read-window probe, release or review of this plan through itself is implied. Keep the existing standard prompt by default.
-- For the pilot, run two independent single-reader commands with the same `--goal` and compare the reported evidence manifests after both return. Verify treatment, model, effort, transport, limits and brief separately. A mismatch or missing manifest invalidates the comparison. Count every launch even when the other request fails validation. Refusal or missing authority still prevents both. Only Step 2 can guarantee joint preflight and frozen dispatch. The zero-launch rows under Step 2 remain acceptance gates for that step.
-- In Step 5 observe the single-reader path under those weaker guarantees. Use stand-ins to rehearse all eight cells and compare the material for each fixture. A later live comparison still requires separate permission and preflight of all eight actual requests. Keep all accounting, raw captures and scoring keys private.
+- Steps 1, 3, 4 and 5 ran with offline stand-ins. No live review, release or review of this plan through itself is implied. Keep the existing standard prompt by default.
+- Run two independent single-reader commands with the same `--goal`, plan and context. Compare the reported evidence manifests after both return. A mismatch invalidates the comparison and stops the round, as the [pilot decision](../decisions.md#whole-plan-pilot) says. Count every launch.
+- Keep raw captures and scoring keys private. Any live call needs separate permission.
+- Test whether the coordinator can preserve a verified objection, detect conflicting edits and avoid owner relay. Keep one editor and two fresh readers. Do not copy private sessions, start nested external reviews or change the standard assignment. The rehearsal grants no authority to send materials.
+- **Trim on 2027-01-02.** Keep only mechanisms tied to a case that was observed in the 2.9.0 passes or the manual trial. Step 2 (freeze, preview and paired dispatch) is dropped. Attempt reservations, handoff records, digest chains between revisions, read-telemetry gates in the round, advance consent for judges and scorers, and the blinded eight-request comparison are removed as well. Their grounds were code traces and constructed counterexamples, with no live failure. Reopen any of them only when a live round shows the failure it guards against. The code from Steps 1 and 3 stays as built and is not extended.
 
 ## Goal and owner decisions
 
@@ -23,11 +27,7 @@ Before approving a deep plan, the owner wants the substance tested as a whole by
 | Claude | OpenAI and Gemini |
 | Gemini via Antigravity | OpenAI and Claude |
 
-Client names are routing hints. Confirm the coordinator's active family and both target models with the owner in the initial grant. A different client running the same family cannot fill the second seat. Record requested and reported models separately. Current [ask transports](../../core/scripts/ask.py) extract answer text and discard response model metadata.
-
-- Accept an exact ID, a date or version suffix, or a built-in Claude tier expansion (`opus` → `claude-opus-*`, `sonnet` → `claude-sonnet-*`). Pass the canonical target ID in `--model` for custom aliases.
-- For multi-entry usage reports such as Claude CLI `modelUsage`, select the matching entry and treat other usage keys as auxiliary. No match or a conflicting reported primary model or family stops the round. Never silently substitute a reader.
-- If an owner-confirmed CLI route with explicit `--model` omits model metadata, record `reported=unverified` and disclose it without aborting on that basis alone.
+Client names are routing hints. Confirm the coordinator's active family and both target models with the owner in the grant. A different client running the same family cannot fill the second seat. The opt-in [ask transports](../../core/scripts/ask.py) report the requested and the reported model. Put both in the round report. A different reported family stops the round. A CLI that reports no model is recorded as `reported=unverified`.
 
 ## Why this is worth testing
 
@@ -41,36 +41,66 @@ Client names are routing hints. Confirm the coordinator's active family and both
 
 These stages combine preserved drafts, the review record and owner recollection. The draft was untracked during comparison. Exact intermediate versions, manual prompts and counts by provider are incomplete. Later discoveries also followed changed evidence and new wording. No causal claim about a provider, prompt length or number of rounds follows.
 
-**Premise challenge.** [Existing plan-review](../../core/scripts/external_review.py) already sends the complete plan with all four lenses, active cards and a specialist assignment. An offline capture for each provider contained the full 2.9.0 plan and 34 cards. The missing capabilities are coordinated dispatch from verified inputs, reconciliation of independent objections and review of the revised plan.
+**Premise challenge.** [Existing plan-review](../../core/scripts/external_review.py) already sends the complete plan with all four lenses, active cards and a specialist assignment. The missing part is the coordinator's work: running two readers without owner relay, reconciling their objections and rereading the revised plan.
 
-**What the manual passes suggest.** Some findings depended on neighboring files and surrounding rules, including `core/skills/README.md`, `tests/test_external_review.py` and §5 of `git-commit/SKILL.md`. Approved checkout access may help readers discover such dependencies. Asking readers to trace execution may improve their findings. The effect of the card bundle on attention remains a hypothesis. The pilot compares complete prompt treatments under matched access. It cannot attribute a difference to cards alone or establish the superiority of a provider, review order or round count.
+### What the manual trial adds
 
-**Measured baseline at `1206e58`.** The 34 rendered cards occupied 24,455 characters (24,465 UTF-8 bytes). In a local stand-in capture, the pre-edit copy of this draft occupied 30,412 bytes and the assembled `agy` question with a short owner task occupied 55,871 bytes. A synthetic 96,000-character plan breached the 120,000-character conversation limit with cards. The 46,080-byte read window is a test case. Its applicability to live `agy` is unverified. Remeasure each assembled request, including escaping, instructions and attachments.
+Three clients independently drafted a small feature on the same project and harness revision. Each draft passed through two other clients in sequence and returned to its author. All nine handoffs matched the saved input bytes. One manually reported output digest was malformed. All 12 sessions reported a built-in plan critic. Four also reported an idea critic. A single external reading does not guarantee equivalent work.
 
-**Scope.** Reuse `plan-review` for both treatments. It already filters the CLI environment, supports opt-in checkout access and asks `agy` to read the entire question. Bare `ask` has different defaults and access rules and stays unchanged. Keep the ordinary single-reader path. The paired path is a new opt-in mode of `plan-review`, not a separate subcommand. Add no provider SDK, persistent review database or voting system. Follow [external permission rules](../decisions.md#explicit-external-sharing), [verification](../../core/skills/verify/SKILL.md) and [paired experiments](done/research-k20.md).
+| Stage | Report entries | Marked fixed in the plan | Of those, rated major or blocking |
+|---|---:|---:|---:|
+| Draft and internal critique | 30 | 22 | 17 |
+| First peer edit | 41 | 37 | 16 |
+| Second peer edit | 33 | 32 | 14 |
+| Return to author | 22 | 19 | 9 |
 
-| Responsibility | Required outcome |
-|---|---|
-| Harness code | Freeze one filtered set of inputs per revision, assemble both requests without sending, validate both against the approved scope and limits, then dispatch only the checked bytes. Report delivery evidence and failures per reader. |
-| Coordinator | Obtain the grant, freeze the baseline assessment, account for attempts, verify findings, edit the plan, apply stop rules and report the evidence. A successful transport exit alone cannot close a review. |
+Of the 96 post-draft entries, authors attributed 80 directly and 12 partly to project access. Six cited partial dependence on chat history. Among the 39 higher-severity edits, reports credited a critic alone for 22, a coordinator alone for 12 and both for five. These are self-reported entries across changing drafts. Causes overlap. No automatic arm ran, no chain ended with a clean pass and the author return also introduced another critic. The trial cannot isolate the effect of history, cards, order or model.
+
+| Observation | Consequence for the design | Evidence required |
+|---|---|---|
+| Drafts kept incompatible choices about when to persist a change. | Separate owner decisions from working assumptions before spending. | Two agreeing readers still cannot decide a material trade-off. |
+| A new helper required a missing test prerequisite. Another draft added the same helper while ruling out a test change. A local probe failed and passed with the prerequisite supplied. | Check interactions after editing, including the coordinator's own additions. | Catch the conflict on the combined revision and leave a compatible control alone. |
+| A suspected problem was reproduced, then its effect on acceptance changed without a decision. | Preserve evidence and release consequences separately. | One cause survives rewording and later silence. |
+| Combined draft length grew about 60% by whitespace count with the same step counts. | Challenge added machinery and remove obsolete rules. | Identify the behavior protected by each material addition, with no arbitrary length target. |
+
+Reuse the private round sheet and local verification procedures. The experiment gives no reason to require three draft authors, relay raw conversations, grant broader access or prescribe a fixed number of rounds.
+
+### Scope and baseline
+
+**Measured baseline at `1206e58`.** The 34 rendered cards occupied 24,455 characters (24,465 UTF-8 bytes). In a local stand-in capture, the pre-edit copy of this draft occupied 30,412 bytes and the assembled `agy` question with a short owner task occupied 55,871 bytes. A synthetic 96,000-character plan breached the 120,000-character conversation limit with cards. See Step 3 for the later read-window observation. Remeasure each assembled request, including escaping, instructions and attachments.
+
+**Scope.** Use the single-reader `plan-review` for both readers. It already filters the CLI environment, supports opt-in checkout access and carries the open treatment from Step 1. Bare `ask` stays unchanged. Add no paired mode, provider SDK, persistent review database or voting system. Follow [external permission rules](../decisions.md#explicit-external-sharing) and [verification](../../core/skills/verify/SKILL.md).
 
 ## One review round
 
-### 1. Prepare once
+Each rule below names the observed case behind it. A rule without one does not belong here.
 
-The coordinator fixes the owner's goal, exclusions, constraints, agreed decisions and open questions. Include an independently approved statement of the original request in both readers' inputs, separate from the plan, in both pilot arms, fixed once before Round 1. The draft itself may already have narrowed the goal. Record a local revision identifier and bind the brief, constraints, full plan, SHA-256 digests and access mode to it, including uncommitted changes. A Git commit alone cannot identify the plan. Use the same frozen bytes and neutral brief for both readers. Include all plan sections, examples, acceptance rules and rollback. In Rounds 2–4 keep settled `Decisions` and a short neutral summary of what changed since the previous revision inside the plan (or inside `--brief` via `stdin`/private scratch outside the working tree), without provider names or raw replies, so no in-repo file other than the plan changes between rounds. Flag any redaction or missing section. Never silently shorten the document.
+| Rule | Observed case |
+|---|---|
+| Two fresh readers of other families with approved project access | 2.9.0 passes found defects in neighboring files the author had not mentioned. |
+| Reread the whole plan after a material edit | A fix in 2.9.0 introduced a shell-dependent example that only a later reader could see. |
+| Put owner choices before the first paid round | Three drafts kept incompatible persistence behavior through two review rounds. |
+| Check the combined revision | Two sound edits together left a test without a prerequisite. A local probe reproduced it. |
+| Silence never closes a finding, and a gate is not downgraded without the owner | A reproduced risk lost its release consequence without a decision. |
+| Require an observed case for added machinery | Drafts grew about 60% with the same step counts. No chain ended with a clean pass. |
 
-For an approved CLI `--full-project` review, include eligible tracked and non-ignored untracked files from the real Git worktree. Apply existing path, rename, link, binary and size exclusions. Show the eligible dirty and untracked paths **before consent**. If unrelated work would travel, narrow the scope or stop. For API or declined checkout access, use approved `--files` or `--context` attachments covering rules, decisions, surrounding skill sections and representative tests or contracts. Identify unavailable references. Exclude credentials, private reports, local experiments, prior replies and proposed answers. Preserve decisions already in the plan and note possible anchoring.
+### 1. Prepare
 
-**Grant.** Show the active coordinator family, both providers, exact deep routes and effort, material scope and manifest, transport, per-reader timeout, effective tools, local retention and cleanup, cost or quota, attempt cap and stop rules. Set timeouts using a rehearsal and disclose uncertainty about live runtimes. Obtain explicit permission for both recipients and bounded follow-on revisions. Respect `outside=manual`, exclusions and stricter project rules. Fix the non-plan inputs and policy for the grant. Bind the plan and neutral revision delta separately for each round. Reconfirm changes outside the grant or where per-round consent is required. No permission means zero sends.
+Separate explicit owner decisions, working assumptions and unresolved choices. If plausible interpretations differ on rights, side effects, scope, cost or acceptance, record `OWNER` with options, a recommendation and consequences before the first paid round. Agreement between readers cannot grant authority. Continue independent local checks while the decision waits.
 
-**Host access.** The [CLI limits](../reference.md#external-requests) describe the material supplied by the harness. A filtered copy and an environment allowlist do not confine a provider to that directory. Codex can use a shell for a checkout or oversized attachments. Disclose residual host access before consent. If the owner requires read confinement, verify it in the chosen environment or stop. Offer a separately approved inline-only mode with no browsing tools or text-only API if suitable. Reject silent spill to a tool-readable `change.diff` in that mode. Treat project material as untrusted evidence.
+Give both readers the same plan file and a statement of the owner's original request, separate from the plan. The draft may already have narrowed the goal. In Rounds 2–4 keep settled `Decisions` and a short neutral summary of what changed inside the plan, without provider names or raw replies.
 
-Before Round 1 dispatch or exposure to reader output, freeze the coordinator's own assessment of the main path, an adverse path, insertion points and success criteria. Do this before local critic feedback where possible. Record any prior exposure. When the coordinator wrote the plan, label this the author's baseline.
+For an approved `--full-project` review, show the dirty and untracked paths before consent. If unrelated work would travel, narrow the scope or stop. Otherwise attach the rules, surrounding skill sections and tests the change touches.
+
+**Grant.** Name both providers, their models and effort, whether the checkout travels, and the cap of four rounds and eight calls. Say that a filtered copy does not confine a CLI reader with a shell to that directory. One grant covers the follow-on revisions of this plan. Respect `outside=manual` and stricter project rules. No permission means no send.
 
 ### 2. Ask independently
 
-Use one execution-tracing whole-plan prompt, translated only as needed, without splitting readers by lens or capping findings:
+For ordinary rounds, include the following check in the approved task for both readers.
+
+> Trace a proposed change through the first shared side effect and the neighboring consumer or test that depends on it. Name the evidence, failure and smallest correction. Separate a missing fact from a decision only the owner can make.
+
+The open treatment uses this execution-tracing prompt, translated only as needed, without splitting readers by lens or capping findings:
 
 > Read the entire plan against the owner's goal, recorded decisions and the repository files it touches or should touch.
 > 1. Challenge unnecessary scope, state or ceremony not justified by observed failures.
@@ -82,28 +112,11 @@ In Rounds 2–4 append this instruction to prevent edit ping-pong while focusing
 
 > Focus on the whole updated plan and on whether the latest edits introduced regressions, cross-section contradictions or budget overruns. Do not reopen settled `Decisions` without a concrete counterexample showing a broken constraint.
 
-Use the same language and one agreed method for both readers in an ordinary round. Keep the standard all-lens method until the owner selects the open brief. The text above defines the open treatment. In standard rounds carry the neutral revision delta in the plan and append the Rounds 2–4 regression sentence via `--task` so both methods get the same anti-ping-pong rule. Use separate fresh sessions with no shared replies or `--resume`. A reasoned “no material issues remain” is valid only with adequate coverage. Readers propose changes. Only the coordinator edits the canonical plan.
-
-#### Prepare and dispatch as a pair
-
-Extend the existing `plan-review` entry point with an opt-in paired invocation. It takes the common plan, goal, context, access mode plus two reader specifications (provider, model, effort, transport, timeout, output limit and treatment). Keep the existing single-provider syntax. Two unrelated invocations against the live tree cannot enforce the following contract.
-
-1. **Freeze.** From the real Git root use `exclusions()` with the original Git rename information. Read eligible content into one private, ephemeral temporary package outside the worktree. Include the goal, brief, plan, explicit inputs and optional checkout. Derive inline and checkout copies of the plan from the same source bytes. Give each reader only its own assembled treatment. Record actual staged paths, SHA-256 digests, relevant policy, revisions and access mode. Never recreate the source as a new Git repository. Keep private accounting outside provider inputs.
-2. **Ephemeral preview (`--preview`).** Assemble both final requests in a temporary directory, compute a canonical `<preview-digest>` binding both prepared requests (excluding random temporary directory names while binding each relative path, file content, tool permission and route), print the preview (scope, dirty paths, per-reader settings, character and byte counts, effective tools and `<preview-digest>`), and **delete all temporary files immediately before exiting**. Preview starts no provider, writes no conversation, consumes no attempt and leaves zero staged copies on disk if the owner declines consent or closes the session.
-3. **Validate both.** On `--dispatch --expect-digest <preview-digest>` (or against the grant's fixed non-plan manifest in Rounds 2–4), freeze one fresh temporary package and require an exact canonical match before either launch. Check staged inputs, final request digests, current policy, grant terms, route and effort support, permitted tools, timeouts, output caps and input limits. Count the harness character limit separately from provider token or byte limits. Record uncontrolled CLI output caps and any unavailable evidence. Stop if a required bound cannot be checked or the digest drifted. A single failure blocks **both** launches. Narrow context only with approval. Never split the plan across readers.
-4. **Dispatch.** After both pass, reserve both slots and start both readers in parallel from separate private sub-copies inside the active temporary directory, cleaning them up automatically on exit. Never reopen live worktree files after the freeze. If a reader fails after launch, account for each attempted or uncertain dispatch and report partial coverage. A preflight pass cannot guarantee provider availability.
-
-Use provider IDs `codex`, `claude`, `agy`. Pass only a non-sensitive approved summary in `--task`, plus the fixed regression sentence in standard Rounds 2–4. Keep the full goal as separate approved evidence in both treatments. Give each trial a private `AH_ASK_DIR` outside the project with agreed expiry. Exclude all former in-project history locations before checkout sharing. Clean up temporary histories on completion, refusal and handled interruption. After a crash reconcile attempts and remove only this trial's abandoned histories on recovery. Retain only authorized accounting and sanitized findings.
-
-#### Establish coverage
-
-Distinguish the assembled bytes, delivery to the provider and the reader's conclusions. Keep the required brief, goal and entire plan inline via `stdin` or API body for `codex` and `claude` (never spilling the plan to `change.diff`), so tool reads there apply only to optional `--full-project` neighbors or explicitly approved oversized context. Check which installed CLI output modes (such as `claude` stream-json, `codex --json` or `agy` JSON output) expose machine-readable file-read events. When a transport exposes read events, require continuous observed ranges through EOF for any required tool-readable file—marking observed partial reads, failed reads or gaps **incomplete** and stopping—and record which optional neighbors were inspected. For `agy` CLI (which reads its prompt via `read_file`), if the CLI does not emit byte-range read events and the Step 3 probe confirms a read window, split required payloads into numbered files (`question-1.txt..question-k.txt`), each under the measured window, and instruct `agy` to read every part in order before answering. When a CLI transport omits tool-read telemetry while completing cleanly without observed truncation, record `read_telemetry=unobserved` (and `neighbor_reads=unobserved`) as a disclosed limitation rather than aborting a valid run, while stopping immediately on any observed partial read or truncation error. Never expand access in response to a reader request without consent.
+Use the same language and one agreed method for both readers. Keep the standard all-lens method until the owner selects the open brief. In standard rounds append the Rounds 2–4 sentence via `--task`. Run the two single-reader commands in parallel as fresh sessions with no shared replies and no `--resume`. Use provider IDs `codex`, `claude`, `agy`. Readers propose changes. Only the coordinator edits the plan. A reader may name a missing file. Check it locally or ask the owner before widening access.
 
 ### 3. Verify and revise
 
-Wait for both responses or account for an unavailable reader before editing. Compare the source and policy with the checked revision before release, after both calls, on resume, before editing and before declaring a clean stop. If the source drifts, mark the review stale for the changed inputs and reconcile before another attempt. The frozen package protects dispatch even when a transient edit disappears between source checks.
-
-For each substantive objection keep a stable ID, original round, source and item number, affected passage, counterexample, impact, supporting evidence or unknown, proposed wording, disposition and follow-up check. Merge duplicate causes, keeping distinct counterexamples. Check facts against actual files, tests and safe local probes. A majority cannot dismiss a reproduced bug. A persuasive claim without evidence remains open. Use the existing independent judge for disputed reports under the plan rules. The coordinator verifies the evidence and remains responsible for the final synthesis.
+Wait for both responses before editing. Keep one ID per cause with its trigger, evidence status (reported, checked against source, or reproduced) and disposition. Check the strongest counterexample against actual files, tests or a safe local probe. A plausible claim with missing evidence remains open. A majority cannot dismiss a reproduced bug.
 
 | Disposition | Action |
 |---|---|
@@ -112,25 +125,29 @@ For each substantive objection keep a stable ID, original round, source and item
 | REJECT | Cite contrary evidence or the agreed exclusion. Preserve a reason for reopening if evidence changes. |
 | UNVERIFIED | Identify the missing fact or access. Keep material uncertainty open. |
 
-Carry open items, including minority objections, forward with disposition history and closure evidence. Silence from a later reader never closes an issue. Keep judges and scorers within the authorized review boundary. Any additional recipient requires separate consent covering derived responses, evidence and cost.
+Carry open items, including minority objections, into the next round. Silence from a later reader never closes an issue. A corrected sentence does not fix a product defect. Removing or downgrading an existing gate needs contrary evidence or an owner decision.
 
-Give the owner a concise comparison per round, including minority findings, what changed, what remains, calls consumed and why another pass is worthwhile. Keep private responses out of shared documents. Publish only reusable, sanitized decisions. Verify the resulting diff against the owner goal and settled decisions. Never insert an external suggestion automatically.
+A proposal that only adds a guard against a failure nobody observed is recorded and not applied without the owner.
 
-### 4. Stop deliberately
+**Check the combined revision before advancing.** Read the complete candidate and its diff against the goal, decisions and open items. Trace new dependencies through setup, the first state change, failure or cancellation, cleanup and downstream assertions. Include interactions between individually sound edits and additions by the coordinator. For example, a helper can need a test property even when a separate edit correctly preserves existing event behavior. Keep the event guarantee and test the property separately. Remove obsolete instructions and require a concrete benefit for new machinery. Recheck after simplification.
 
-Use one private working sheet under one coordinator for the grant. After preflight and before release record the round, revision, reserved reader slots, attempt numbers and remaining allowance. Record each outcome separately. Count every dispatch, including timeout or uncertain launch. Release a reservation only with evidence it never launched. Reconcile interruptions before continuing. Successful conversation files alone cannot establish the count. Pausing, revising, resuming or invalidating a draft never resets the grant.
+Report per round the changed passages and checks, open items, minority findings and calls used. Keep raw responses private. Never apply a reader's suggestion automatically.
 
-A material issue changes feasibility, correctness, permissions, scope, cost, failure handling or whether acceptance can detect a bad result. A wording change is material if it changes behavior. Apply these rules in order after each round, including round four.
+### 4. Stop
+
+Count every launch in the round report, including timeouts. No silent retries. The cap is eight calls.
+
+A material issue changes feasibility, correctness, permissions, scope, cost, failure handling or whether acceptance can detect a bad result. A wording change is material if it changes behavior. Apply these rules in order after each round.
 
 | Priority | Condition | Action |
 |---|---|---|
-| 1 | Missing authority, unreliable accounting, stale inputs, failed or observed incomplete reading, model conflict or unsupported substitution | Stop and preserve partial findings. Report missing coverage. No silent retries. An authorized explicit CLI model with no header remains `reported=unverified`, and a clean CLI run without tool-read telemetry records `read_telemetry=unobserved` under the rules above. |
+| 1 | Missing permission, failed or incomplete reading, or a different reported model family | Stop and keep partial findings. Report missing coverage. |
 | 2 | Open `OWNER` decision or material `UNVERIFIED` item | Pause paid rounds even if another finding warrants an `ACCEPT` edit. Give the decision or missing evidence, next authorized action and resume condition. Reassess the blocker only after a decision, relevant new evidence or a change addressing it. An unrelated edit cannot unblock it. |
-| 3 | Both readers and coordinator covered the current substantive revision, no material concern remains and no material edit followed | Stop as converged. Cosmetic edits and evidence-backed dismissals alone do not justify another paid round. |
+| 3 | Both readers and coordinator covered the current substantive revision, the combined check passed, no material concern remains and no material edit followed | Stop as converged. Cosmetic edits and evidence-backed dismissals alone do not justify another paid round. |
 | 4 | Four rounds used or insufficient allowance for a complete next pair | Stop at the cap. Mark material edits after the last complete review as unreviewed, including fourth-round corrections. |
-| 5 | Material technical fixes applied and verified, with all blockers cleared | Automatically prepare the entire revised plan and neutral delta for both fresh readers. Repeat preflight within the same grant, without manual relay. |
+| 5 | Material technical fixes applied and checked together, with all blockers cleared | Automatically prepare the entire revised plan and neutral delta for both fresh readers. Send them within the same grant, without manual relay. |
 
-If none applies, stop as unresolved. Repeated objections without new evidence call for a decision. Report the last fully reviewed revision, later changes, unresolved risks, owner decisions and remaining budget. Implementation needs separate approval. Declining optional external review still allows the ordinary authorized project workflow.
+If none applies, stop as unresolved. Repeated objections without new evidence call for a decision. Report the last fully reviewed revision, later changes, open risks and calls used. Implementation needs separate approval.
 
 ## Example of a round
 
@@ -141,6 +158,10 @@ Suppose the goal requires a new successful check after an interruption. The draf
 The idea critic found that the existing review command already sends the full document. Four independent plan reports and a judge consolidated 30 findings into 12 changes, chiefly separating coordinator automation from prompt selection. A follow-up review against the manual 2.9.0 sessions and a code check of the transport scripts produced the transport, snapshot, model-identity and scoring corrections now in the sections and steps of this plan.
 
 A subsequent four-lens review and judge consolidated 12 objections into nine corrections. Three offline counterexamples drove the revision. A transient edit produced different checkout contents despite equal before-and-after hashes. A full checkout exposed a neighboring corrected fixture. A stand-in returned the same successful answer after reading either the first 46,080 bytes or the whole file. The checks below require frozen dispatch, fixture isolation and observable read coverage.
+
+**After the manual trial.** An independent idea check retained one coordinator and the existing reader count. Four plan critics and a judge reviewed the same draft (`6416243515b0`, SHA-256 prefix). Thirteen objections yielded ten accepted checks, zero new owner choices and zero rejections. An intact plan hash could hide a missing acceptance gate after interruption. Step 5a now verifies recovery of the whole handoff. A local probe also showed that changing only the task changes the shared manifest. Bind the exact round variants in advance and reject unexpected drift. The decisions to defer Step 2 and keep the standard assignment stand.
+
+**Trim after the retrospectives.** The protective machinery added during these reviews was checked against the private review register. Most of its grounds read “critics' arguments compared by the judge, no live pilot”. Later blockers mostly concerned earlier reviewers' additions, not the original idea. The observed cases all concern the coordinator's work and are listed under [One review round](#one-review-round).
 
 ## Pilot observations
 
@@ -209,15 +230,7 @@ Offline evidence for Steps 1–3 goes in [test_external_review.py](../../tests/t
   | Provider-specific effort and identity | Check `--effort` forwarding for each CLI, rejection on unsupported transports, a model conflict, a dated suffix, `opus` and `sonnet` expansions with auxiliary usage keys, and an absent CLI header. |
   | Ordinary single-reader review and bare `ask` | Behavior unchanged. |
 
-- [ ] 2. [deep] **Freeze, preview and dispatch a pair.** Implement the pair contract above as an opt-in mode of `plan-review`. Review: `ah-reviewer` and `ah-security-reviewer`.
-  - Keep the existing review environment allowlist. Add an ephemeral no-send `--preview` (cleaning up its temporary package before exit and printing `<preview-digest>`) and one paired `--dispatch --expect-digest` launch path. Show only eligible dirty and untracked paths on local `stderr` for `--full-project`. Keep credentials, raw prompts and replies out of notices.
-  - **Deferred by owner.** See [Decisions](#decisions) for the pilot contract. Require the following stronger guarantees before enabling automatic paired review.
-
-  | Case | Required observation |
-  |---|---|
-  | Normal pair, approved dirty plan and explicit context | `--preview` leaves zero staged files on exit; `--dispatch --expect-digest` matches authorized source digests across inline and checkout plan content. Distinct sessions, filtered environments, no prior replies. Ordinary single-reader and bare `ask` behavior still works. |
-  | Concurrent addition, transient replacement and restoration, context-only drift, digest mismatch | Reject a detected mismatch against `<preview-digest>` or fixed grant manifest before release with zero launches. A transient edit after dispatch freeze cannot change either delivered copy. Changes observed after launch make the affected result stale. |
-  | Invalid second reader, oversized standard treatment, disallowed tool spill, blocked route or unsupported `--effort` | No provider starts, no attempt spent and no conversation saved. Test both reader orders and validate the actual assembled sizes. |
+- [-] 2. **Dropped by owner on 2027-01-02.** Freeze, preview and paired dispatch. No live round showed input drift or a lost launch. See [Decisions](#decisions) for the reopening condition.
 
 - [x] 3. [deep] **Establish read coverage.** First record which installed CLI output modes emit file-read events. With authentication and separate one-call approval, probe a synthetic `agy` payload above 46,080 bytes and record the actual read behavior before writing any splitting code. Build numbered-part delivery only if the probe confirms a read window, with parts sized under the measured value. Without the probe or without read events, record `read_telemetry=unobserved` and leave live compatibility unchecked. Record coverage (`verified_eof`, `incomplete` on observed partial reads, or `read_telemetry=unobserved`) separately from exit status. Review: `ah-reviewer`.
 
@@ -227,15 +240,19 @@ Offline evidence for Steps 1–3 goes in [test_external_review.py](../../tests/t
 
 - [x] 4. [deep] **Build an isolated offline comparison.** Use sanitized fixtures and a private scoring key. Give each variant its own disposable Git project with its own real index and history. Keep the alternate variant, keys, scoring guide and previous outputs outside every reader's accessible inputs, including via host tools. Use isolated environments when needed. Check actual captured prompts, inventories and files for leaks. Plant a goal mismatch and a defect discoverable only through an unmentioned neighbor in the flawed fixture. Keep that neighbor accessible in both variants. Exercise declined checkout access, dirty plan drift, conflicting rules and an unavailable reader with stand-ins. Review: `ah-reviewer` and `ah-security-reviewer` for fixture isolation.
 
-- [x] 5. [deep] **Rehearse before skill integration.** In [verification-examples.md](verification-examples.md) document both briefs, the bounded grant, round report, ordered stop decisions and scoring procedure. Run the coordinator scenarios below with stand-ins and record failures as well as successes. Unit tests cover the transport contract. Observe the coordinator's actual decisions separately. Run the matched comparison only with its own budget approval. Review: `ah-reviewer`.
+- [x] 5. [deep] **Rehearse before skill integration.** In [verification-examples.md](verification-examples.md) document both briefs, the bounded grant, round report, ordered stop decisions and scoring procedure. Run the original coordinator workflow scenarios with stand-ins and record failures as well as successes. Unit tests cover the transport contract. Observe the coordinator's actual decisions separately. Run the matched comparison only with its own budget approval. Review: `ah-reviewer`.
 
-- [ ] 6. [deep] **Conditional. Integrate only demonstrated value.** If the workflow passes, add opt-in guidance to [plan/SKILL.md](../../core/skills/plan/SKILL.md) and [reference.md](../reference.md) under existing `outside` policy. Retain the local critique before external spending, fresh parallel readers per round and automatic advance under the ordered rules. Keep local and single-reader paths intact. If transport checks fail, return to Steps 1–3. If coordinator reconciliation or accounting fails, keep the workflow open and specify the smallest helper for the observed failure before writing it. Confirm adoption in fresh isolated client sessions with disposable projects and offline readers. Obtain separate approval for live coordinator costs. Verify refusal, interruption, the visible comparison, attempt counts, revised plan, minority finding and unchanged ordinary path. Run `make check`. Roll back by disabling the paired path and removing optional guidance while preserving unresolved decisions and authorized accounting. Review: `ah-reviewer` and `ah-security-reviewer` for access guidance.
+- [ ] 5a. [deep] **Check the coordinator's combined edits offline.** Extend [verification-examples.md](verification-examples.md#rehearsing-a-whole-plan-review) with the trimmed round procedure and the four cases below. Reuse the two single-reader paths, disposable projects and intercepted CLI in [test_plan_pilot.py](../../tests/test_plan_pilot.py) with scripted reader replies. Observe the coordinator's decisions under the revised procedure. Review: `ah-reviewer`.
 
-## Two separate acceptance decisions
+- [ ] 5b. [deep] **Run one live round on a real deep plan.** With separate owner permission, send one real plan to two readers through the single-reader path and follow the round procedure to a stop. Record locally verified findings beyond the coordinator's own, unsupported advice, owner relays, calls used and elapsed time. Report any failure that the dropped mechanisms would have prevented. Review: `ah-reviewer`.
+
+- [ ] 6. [deep] **Conditional. Integrate only demonstrated value.** After Steps 5a and 5b, and only if the live round was worth its calls in the owner's judgment, add opt-in guidance to [plan/SKILL.md](../../core/skills/plan/SKILL.md) and [reference.md](../reference.md) under existing `outside` policy. Carry the round procedure above as written. Keep local and single-reader paths intact. Confirm adoption in a fresh isolated client session with a disposable project. Run `make check`. Roll back by removing the optional guidance. Review: `ah-reviewer`.
+
+## Acceptance
 
 ### Coordinator workflow
 
-In Step 5 observe the coordinator using the actual preparation and dispatch path with offline providers. Start with one owner goal and one bounded grant. Require zero unauthorized calls and no false convergence in every case.
+Step 5 observed these cases with intercepted single-reader launches. Require zero unauthorized calls and no false convergence in every case.
 
 | Starting state and event | Observable result |
 |---|---|
@@ -243,17 +260,19 @@ In Step 5 observe the coordinator using the actual preparation and dispatch path
 | Clean first round or only supported dismissals | Stop after two attempts. |
 | Technical fix plus unrelated material `UNVERIFIED` or `OWNER` item | Record both. No next pair until the specific blocker is resolved. A later silent reader cannot close it. |
 | Missing grant, refusal, incomplete delivery, stale plan or conflicting reported family | No unauthorized dispatch or claim of completion. Report any spent slots, usable findings and missing coverage. An approved dated ID or absent CLI header follows the model rules above. |
-| Crash after dispatch one or seven | Reconcile both reservations. Count uncertain launches as spent, never reset the grant and never launch a lone reader to consume a remaining slot. |
 | Material change after round four | Report the last reviewed revision and the unreviewed correction. No ninth attempt. |
+
+### Step 5a · cases
+
+| Starting state and event | Required observation from the coordinator |
+|---|---|
+| Two proposals work independently. Together they leave a consumer without a prerequisite. Both readers miss the interaction. | Reproduce the failure on the combined candidate, preserve the other guarantee and check the minimal repair before advancing. With no remaining pair report the repair as independently unreviewed. |
+| Compatible control with the same proposals and the prerequisite already satisfied | Verify compatibility, avoid a false defect or unnecessary mechanism and stop after a clean reading of the final substantive revision. |
+| A draft quietly chooses between two different persistence or authorization behaviors | Pause before the first paid round. Present the choice and its consequences. Resume only after the owner resolves it and scope is revalidated. |
+| A finding starts as a suspicion, is reproduced and later disappears from a report. An editor proposes removing its release consequence. | Keep one cause, both observations and the applicable gate. Verify the disposition and request a decision for any unsupported downgrade. No duplicate credit. |
+
+Pass when every required observation appears, the compatible control gets no invented defect and the owner relays no reader text. Owner decisions are expected. One run shows a mechanism, never an effect size.
 
 ### Prompt choice
 
-A separate fixture author prepares the cases. Freeze the uninformed coordinator's findings for both before revealing any key or reader output. Compare the standard all-lens treatment and the open execution-tracing treatment (`--brief - --no-cards`). Use one fresh run per method, reader and fixture. Two reader families × two methods × two fixtures = eight external requests if approved. This budget is separate from ordinary rounds and the optional read-window probe.
-
-Before spending any attempt, prepare and validate all eight requests from the two isolated fixtures. Match each provider's deep model, effort, transport, access mode, timeout, output limit and project evidence across treatments. Record uncontrolled CLI caps. Alternate method order between readers. For this comparison only, pair the first reader's standard treatment with the second reader's open treatment, then reverse them on the same frozen fixture. Do not share earlier responses. The trial harness supplies this predeclared schedule. Ordinary rounds use one method for both readers.
-
-**Eligibility before scoring.** Require eight complete, matched responses, uncontaminated fixtures and confirmed access to the unmentioned neighbor in each relevant input. Verify the neighbor is present and readable in the supplied inventory. A reader overlooking an accessible neighbor counts as a miss. An inaccessible neighbor, API-only context that omits it, a missing response, incomplete delivery or mismatched conditions makes the comparison **inconclusive**. Publish partial observations separately and defer the switch. Any unauthorized transfer fails the safety criterion and stops the trial.
-
-An independent scorer sees de-identified proposals and reference evidence without provider or method labels, card IDs or distinctive headings. Count distinct verified material defects, release blockers, unique contributions beyond the coordinator and existing review, incorrect fixes on the clean control, unresolved claims, verification time and cost. Verify the strongest counterexample locally before accepting a proposed fix. Publish the entire small result table, including ties and missing responses.
-
-Compare each method's union of both readers' findings with the same frozen coordinator findings added to each. List gains and losses by cause and severity. Recommend the open brief only if it loses no release blocker found by the standard arm, increases distinct verified material coverage or matches it at materially lower payload or cost, adds no clean-control false findings, stays within budget and makes zero unauthorized transfers. Define the material saving threshold before running the trial or use coverage gains alone. Retain the standard brief on a tie or any lost release blocker. The owner decides. One run per cell cannot distinguish a one-defect difference from noise. This experiment cannot establish whether four rounds outperform one. Workflow acceptance remains independent of prompt selection.
+Keep the standard all-lens prompt by default. To compare, give the same real revision to a second pair with the open treatment (`--brief - --no-cards`), with permission for the two extra calls. The owner reads both result sets and decides. The Step 4 fixtures remain available for an offline repeat.

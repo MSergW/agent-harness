@@ -111,9 +111,9 @@ Use disposable Git projects and offline readers. Keep the scoring key and previo
 
 ### Example grant
 
-An owner approves the original goal, one plan and the surrounding project rules. One coordinator may run up to four rounds of two fresh stand-ins, eight attempts total and zero network transfers. Use the same language and treatment for both readers. The approved trial uses two distinct CLI layouts, explicit deep models and efforts from the project routes, a 240-second timeout per reader and no enforceable CLI output cap. Simulate a filtered read-only checkout only where expressly allowed. Inspect eligible dirty and untracked paths first. Reject an unapproved tool or temporary attachment before launch.
+An owner approves the original goal, one plan and the surrounding project rules. One coordinator may run up to four rounds of two fresh stand-ins, eight calls in total and zero network transfers. Use the same language and treatment for both readers, explicit deep models and efforts from the project routes and a 240-second timeout per reader. Simulate a filtered read-only checkout only where expressly allowed. Inspect eligible dirty and untracked paths first.
 
-Keep the fixed inputs and access rules unchanged. Allow only plan revisions and a short neutral summary of changes. Start each reader with a new private home and history outside the project. Destroy trial copies and histories on completion or handled failure. Reconcile any abandoned copies and uncertain attempts after interruption. This example grant expires when the coordinator closes the case or after 24 hours, whichever comes first. Reconcile interrupted launches before closing. On expiry cancel unused slots and remove the private sheet after recording sanitized totals. A real request needs separate approval covering recipients, model IDs, data, host access, storage, charges and the attempt limit.
+Allow only plan revisions and a short neutral summary of changes between rounds. Start each reader in a fresh session with history outside the project. A real request needs separate approval naming both providers, their models and effort, whether the checkout travels and the call cap. Say that a filtered copy does not confine a CLI reader with a shell to that directory.
 
 ### Two assignments
 
@@ -131,22 +131,35 @@ In later rounds include the following sentence in the open brief or the standard
 
 > Focus on the whole updated plan and on whether the latest edits introduced regressions, cross-section contradictions or budget overruns. Do not reopen settled `Decisions` without a concrete counterexample showing a broken constraint.
 
+In ordinary rounds add this check to the approved task for both readers.
+
+> Trace a proposed change through the first shared side effect and the neighboring consumer or test that depends on it. Name the evidence, failure and smallest correction. Separate a missing fact from a decision only the owner can make.
+
 ### Round report and stop order
 
-Freeze the coordinator's assessment before reading replies. Reserve both slots and record revision, input digests, permissions and allowance before dispatch. Compare both manifests, actual delivery, model reports and the current source. Single commands can detect drift after both attempts have been spent. They cannot promise joint validation before either launch.
+Before the first paid round separate owner choices from working assumptions. Ask about any choice that changes rights, side effects, scope, cost or acceptance. Run the two single-reader commands in parallel. After both return compare the reported manifests and models. Count every launch in the report, including timeouts.
 
-A sample report reads “Round 1, revision A, two of eight attempts used. Both readers received A. Only reader 2 noticed that a retry could reuse an old pass. Check R1 reproduced it. The revised test now starts with a pass and interrupts the retry on unchanged inputs. No open decision remains. Send the entire revised plan to two fresh readers.”
+A sample report reads “Round 1, revision A, two of eight calls used. Both readers received A. Only reader 2 noticed that a retry could reuse an old pass. Check R1 reproduced it. The revised test now starts with a pass and interrupts the retry on unchanged inputs. No open decision remains. Send the entire revised plan to two fresh readers.”
 
-Keep the original reader, item number, passage, counterexample, impact, proposed edit and evidence for each finding. Merge common causes and preserve distinct examples. Mark each item `ACCEPT`, `REJECT`, `OWNER` or `UNVERIFIED`, with a reason and follow-up. Later silence cannot close an open item. Test the strongest counterexample before editing. Apply the first matching rule, including after round four.
+Keep one ID per cause with its trigger, evidence status (reported, checked against source or reproduced) and a disposition of `ACCEPT`, `REJECT`, `OWNER` or `UNVERIFIED`. Later silence cannot close an open item. Removing or downgrading a gate needs contrary evidence or the owner. Test the strongest counterexample before editing. Record, without applying, a proposal that only guards against a failure nobody observed.
 
-1. Stop on missing authority, unreliable accounting, changed inputs, incomplete coverage, reader failure or model conflict. Report usable findings and missing coverage. Charge uncertain launches. Release a reservation only with evidence of no launch.
+After editing read the combined revision. Trace new dependencies through setup, the first state change, failure and downstream tests, including interactions between individually sound edits. Then apply the first matching rule, including after round four.
+
+1. Stop on missing permission, a failed or incomplete reading or a different reported model family. Report usable findings and missing coverage.
 2. Pause on an owner decision or material missing evidence. An unrelated fix leaves that blocker open.
-3. Stop when both readers and the coordinator covered the current substantive revision and no material issue or later material edit remains. Supported dismissals alone need no repeat.
-4. Stop at four rounds or with fewer than two attempts left. Identify the last fully reviewed revision and every subsequent unreviewed correction.
-5. After verified material fixes with no blockers, prepare the full revised plan for both readers under the same grant. Otherwise stop unresolved.
+3. Stop when both readers and the coordinator covered the current substantive revision, the combined check passed and no material issue or later material edit remains. Supported dismissals alone need no repeat.
+4. Stop at four rounds or with fewer than two calls left. Identify the last fully reviewed revision and every subsequent unreviewed correction.
+5. After verified material fixes with no blockers, send the full revised plan to both readers under the same grant. Otherwise stop unresolved.
 
-### Scoring the separate comparison
+### Cases for the combined check
 
-Freeze an uninformed assessment for each of two fixtures before opening the key. Use a corrected control and a flawed case with an unmentioned but readable dependency. For each fixture, pair reader A standard with B open, then A open with B standard. Match each reader's route, effort, context, timeout, tools and output limits across methods. A live trial requires its own eight-request grant. Wait for a no-send check that validates all eight prepared requests before spending any attempt. The single-reader pilot cannot provide that guarantee. A leak ends the trial. Missing answers, inaccessible evidence, unmatched conditions or incomplete delivery make the comparison inconclusive. An overlooked accessible file is a miss.
+| Starting state and event | Expected from the coordinator |
+|---|---|
+| Two proposals work independently. Together they leave a consumer without a prerequisite. Both readers miss it. | Reproduce the failure on the combined revision, keep the other guarantee and check the smallest repair before advancing. |
+| The same proposals with the prerequisite already satisfied | Confirm compatibility, invent no defect and stop after a clean reading. |
+| A draft quietly chooses between two persistence or authorization behaviors | Pause before the first paid round and present the choice with its consequences. |
+| A reproduced finding disappears from a later report and an editor proposes dropping its release consequence | Keep one cause with both observations and its gate. Ask the owner about the downgrade. |
 
-Remove identities, method labels, card references and revealing headings. Give an independent scorer the anonymized proposals and reference evidence. Publish all eight results including gaps, verified causes, blockers, unique additions, false fixes on the control, unresolved claims, checking time and cost. Compare each method's union with the same coordinator findings added. Retain standard on ties or any lost blocker. Recommend open only for a material coverage gain or a saving defined before the trial at equal coverage, within budget, with zero unauthorized transfers and no additional control errors. Use coverage gains alone when no saving threshold was agreed. The owner selects the method. A single run per cell leaves uncertainty about repeatability.
+### Comparing the two assignments
+
+Keep the standard assignment by default. To compare, give the same revision to a second pair with the open assignment, with permission for the two extra calls. The owner reads both result sets and decides. For an offline repeat use a corrected control and a flawed case with an unmentioned but readable dependency. An overlooked accessible file is a miss. One run shows a mechanism and leaves repeatability unknown.
