@@ -99,7 +99,7 @@ def open_pr(args):
 def main():
     parser = argparse.ArgumentParser(prog="ah pr", description=__doc__, allow_abbrev=False)
     parser.add_argument("action", choices=["open"])
-    parser.add_argument("--plan", required=True, help="plan whose run report is finished with this PR")
+    parser.add_argument("--plan", required=True, help="plan of this run")
     parser.add_argument("--title", required=True)
     parser.add_argument("--body-file", required=True)
     parser.add_argument("--reviewed", required=True, nargs=2, metavar=("BASE", "HEAD"),

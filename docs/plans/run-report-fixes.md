@@ -63,7 +63,8 @@ One independent plan critic reviewed the draft and made eight findings. All were
   In `tests/smoke.ps1`, from the checkout, run `ah report` on a plan file whose name contains spaces and `$` and compare the file name in the printed path. Run `ah pr open --help` as a start check.
   Check: the Windows job runs both lines. Until it does, this step is NOT CHECKED.
 
-- [ ] 4. [light] [full-check] Correct the wording. Review: ah-reviewer over the whole change.
+- [x] 4. [light] [full-check] Correct the wording. Review: ah-reviewer over the whole change.
+  Done: ah-reviewer blocked once on a Cyrillic file name in the smoke test that fails under a non-UTF-8 console code page. Second review OK. `make check` passes and the procedures grew by 63 bytes. Not checked: the real `ah.ps1` on Windows, real GitHub, `--panel`.
   In the 2.10 plan add the two conditional trial observations and append to the "Not checked" note that the PR for `ceaa31f` was later opened with the command. Native Windows and `--panel` stay not checked. In `docs/reference.md` describe the late report and the stop on a wrong plan path. In `core/skills/git-commit/SKILL.md` mention `--base` for a target other than `main`. Update the changelog. Run `make check` once and the byte count.
 
 ## Acceptance

@@ -44,7 +44,7 @@ Removed from the first draft: destination choices and consent versions, addition
   Add `ah pr open` in `core/scripts/pr.py`. The coordinator supplies the plan, title, body, reviewed range, check result and gaps as plain options. The command fills in the commits and files of the existing `ah notice pr` declaration itself. It pushes the reviewed commit, reads the remote branch back, prints the notice, creates the PR, confirms its head and finalizes the run report. Any failed push or mismatch stops before creation. Arguments go to Git and `gh` as lists, without a shell.
   Use it in git-commit for new PRs only. Permissions are unchanged. Add the command to the pattern in `core/hooks/attempt.py` so that the existing Claude window still appears.
   Check in a temporary repository with a stand-in for `gh`: a rejected push and an old remote head create no PR, and the normal case creates one on the reviewed commit.
-  Done: ah-reviewer blocked once. A long file list did not fit the notice, and JSON on stdin never arrived through the PowerShell launcher. Large changes now show folder counts, and plain options replaced the JSON. Second review OK. Not checked: native Windows, real GitHub, `--panel`.
+  Done: ah-reviewer blocked once. A long file list did not fit the notice, and JSON on stdin never arrived through the PowerShell launcher. Large changes now show folder counts, and plain options replaced the JSON. Second review OK. Not checked: native Windows, real GitHub, `--panel`. Later the PR for `ceaa31f` was opened on GitHub with this command. Native Windows and `--panel` stay not checked.
 
 - [x] 3. [light] Change two lines in the verify procedure. Review: ah-reviewer.
   In §4 the coordinator gets missing observations before sending criteria to acceptance. Today the text only asks to name them. Add that if the action, data or timing changed on a repeat, the original signal stays open until the original scenario is repeated.
@@ -61,6 +61,10 @@ The next ordinary plan in a real project is the trial. No synthetic run is neede
 2. The owner copies nothing between project chats.
 3. The PR opens on the reviewed commit the first time.
 4. Every acceptance criterion has an observation or an explicit gap before acceptance starts.
+5. If the run makes external attempts, each one, including a timeout or a retry, is in the report.
+6. If a signal is disputed, it stays open until the original action, data and timing are repeated.
+
+Observations 5 and 6 were added on 2027-01-02 by the [fix plan](run-report-fixes.md). They apply only when the run meets the case. That plan also changes the attempt window of a late report and leaves a report first created by `ah pr open` as a draft.
 
 What the trial does not exercise stays open. Its report decides what goes into the next version.
 

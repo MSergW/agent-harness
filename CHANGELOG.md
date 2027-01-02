@@ -6,6 +6,9 @@ This history covers the public Agent Harness releases. The [earlier template](ht
 
 ## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.10.0...main)
 
+- A [run report](docs/reference.md#run-reports) first created by `ah pr open` or with `--base` now lists the commits and external attempts since its base. A report created by `ah pr open` stays a draft until the coordinator closes it.
+- [`ah pr open`](docs/reference.md#notices-before-pr-publication) stops before the push when the plan file is missing, and reports a review of a different range when the remote base is not fetched.
+
 ## [2.10.0](https://github.com/MSergW/agent-harness/releases/tag/v2.10.0) — 2027-01-02
 
 - The coordinator now keeps a [local report of each plan run](docs/reference.md#run-reports) without being asked. Commits and external attempts, including timeouts, are recorded automatically.
