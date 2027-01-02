@@ -14,6 +14,7 @@ from cli_support import test_env
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "core/scripts"))
 import pr
+import run_report
 
 GH = '''import json, subprocess, sys
 from pathlib import Path
@@ -90,7 +91,16 @@ class OpenPR(unittest.TestCase):
         self.assertIn("ціна $SHA.txt", out)
         self.assertIn("No $LIVE run", out)
         report = Path(out.splitlines()[-1]).read_text(encoding="utf-8")
+        # No report existed, so it starts from the PR base and waits for the coordinator.
+        self.assertIn("status=draft", report)
+        self.assertIn("first.txt", report)
+        self.assertIn("ціна $SHA.txt", report)
+
+    def test_existing_report_is_marked_final(self):
+        run_report.save(*run_report.refresh("plan.md"))
+        report = Path(self.open().splitlines()[-1]).read_text(encoding="utf-8")
         self.assertIn("status=final", report)
+        self.assertNotIn("first.txt", report)
 
     def test_rejected_push_creates_no_pr(self):
         self.git("push", "-q", "origin", "task/demo")

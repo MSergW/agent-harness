@@ -6,6 +6,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -71,6 +72,20 @@ class RunReport(unittest.TestCase):
         path.unlink()
         self.commit("feat: before the report")
         self.assertIn("feat: before the report", self.report("--base", "HEAD~1")[1])
+
+    def test_late_report_shows_attempts_since_its_base(self):
+        fake_provider(self.root / "claude", '#!/usr/bin/env python3\nprint(\'{"result": "ok"}\')\n')
+        self.ah("ask", "claude", "question", "--timeout", "60")
+        time.sleep(1.1)  # attempt times have one-second resolution
+        self.commit("feat: before the report")
+        self.assertRegex(self.report("--base", "HEAD~1")[1], r"claude ask: answered")
+        self.assertRegex(self.report()[1], r"claude ask: answered")
+
+    def test_base_corrects_an_existing_report(self):
+        self.commit("feat: before the report")
+        self.assertNotIn("feat: before the report", self.report()[1])
+        self.assertIn("feat: before the report", self.report("--base", "HEAD~1")[1])
+        self.assertIn("feat: before the report", self.report()[1])
 
     def test_external_attempts_include_a_timeout_without_the_question(self):
         self.report()

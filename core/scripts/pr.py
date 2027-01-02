@@ -84,9 +84,12 @@ def open_pr(args):
     if actual != dict(headRefOid=head, baseRefName=args.base):
         raise ValueError(f"PR {url} is open with an unexpected head or base: {actual}")
     try:
-        path, text = run_report.refresh(args.plan, final=True)
+        path, text = run_report.refresh(args.plan, final=True, late_base=base)
         run_report.save(path, text)
         print(path)
+        if "status=draft" in text.split("\n", 1)[0]:
+            print("ah pr: the run report did not exist and is a draft. Fill it in and close it with "
+                  "ah report PLAN --final", file=sys.stderr)
     except (OSError, ValueError) as exc:
         print(f"ah pr: the PR is open, the run report was not saved ({exc})", file=sys.stderr)
 

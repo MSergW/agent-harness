@@ -1,6 +1,6 @@
 # Fix five defects found in the 2.10 run report and PR command
 
-**Decisions taken by the owner on 2027-01-02, plan awaits approval. Standard.** Base `a6165a2` (2.10.0), branch `task/run-report-fixes`, procedure fingerprint `77e6f4caf642846f`.
+**Approved by the owner on 2027-01-02. Standard.** Base `a6165a2` (2.10.0), branch `task/run-report-fixes`, procedure fingerprint `77e6f4caf642846f`.
 
 ## Goal
 
@@ -48,7 +48,8 @@ One independent plan critic reviewed the draft and made eight findings. All were
 
 ## Steps
 
-- [ ] 1. [standard] Give a late report its real base, its attempts and a draft status. Review: ah-reviewer.
+- [x] 1. [standard] Give a late report its real base, its attempts and a draft status. Review: ah-reviewer.
+  Done: ah-reviewer OK on the first pass. The PR test and the late-attempt test fail on the old code. Attempts in a report created through `ah pr open` have no test of their own. They use the code tested through `ah report --base`.
   In `core/scripts/pr.py` pass the verified remote base to the report only when no report exists, and save that new report as a draft. In `core/scripts/run_report.py` start the attempt window of a new report at its base commit's time when a base is given. An explicit `ah report --base` keeps correcting an existing report as today.
   Check: `tests/test_pr.py` starts without a report and asserts the commit subjects and `status=draft`, and with an existing report asserts `status=final`. `tests/test_run_report.py` asserts that an attempt made after the base and before a late report appears in it and stays after a second refresh, and that `--base` still corrects an existing report.
 
