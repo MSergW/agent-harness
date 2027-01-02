@@ -9,14 +9,16 @@ def windows_directories():
     return [path for path in paths if path.is_absolute()]
 
 
-def git_command():
-    if os.name != "nt":
-        return "git"
+def windows_tool(name):
     for folder in windows_directories():
-        path = folder / "git.exe"
+        path = folder / name
         if path.is_file():
             return str(path)
-    raise FileNotFoundError("git.exe missing from PATH")
+    raise FileNotFoundError(f"{name} missing from PATH")
+
+
+def git_command():
+    return windows_tool("git.exe") if os.name == "nt" else "git"
 
 
 def windows_provider(provider):

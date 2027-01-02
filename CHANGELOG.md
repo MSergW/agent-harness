@@ -8,6 +8,7 @@ This history covers the public Agent Harness releases. The [earlier template](ht
 
 - A [run report](docs/reference.md#run-reports) first created by `ah pr open` or with `--base` now lists the commits and external attempts since its base. A report created by `ah pr open` stays a draft until the coordinator closes it.
 - [`ah pr open`](docs/reference.md#notices-before-pr-publication) stops before the push when the plan file is missing, and reports a review of a different range when the remote base is not fetched.
+- The journal of external attempts stays out of external reviews when the memory folder is inside the project. On Windows `gh.exe` is found the same way as `git.exe`, never in the working directory.
 
 ## [2.10.0](https://github.com/MSergW/agent-harness/releases/tag/v2.10.0) — 2027-01-02
 
