@@ -8,6 +8,8 @@ Use [the language guide](docs/language.md) to check preferences with or without 
 
 The shared skill, three specialist profiles and six procedures can run without project hooks. The optional CLI provides local memory search and external review tools.
 
+**2.10 is in progress.** [The plan](docs/plans/run-reports-2.10.md) removes manual work found in two 2.9.0 runs. It adds automatic [run reports](docs/reference.md#run-reports) and [`ah pr open`](docs/reference.md#notices-before-pr-publication). The next ordinary plan in a real project is the trial. Saving a report from a live Codex session is not checked yet.
+
 ## Verification
 
 GitHub Actions runs the offline suite on Linux, macOS and Windows. New version tags [publish a release](docs/reference.md#publishing-a-release) after the full matrix passes. Run `make check` locally or `python -X utf8 -B -m unittest discover -s tests` on Windows with Node.js on PATH. Use a temporary home for installation tests. Check actual client discovery in a fresh session before relying on an installed profile.

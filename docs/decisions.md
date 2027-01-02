@@ -22,6 +22,10 @@ A global installation can lag behind a development branch. Work on this reposito
 
 Keep proposals, accepted decisions, finished plans and reproducible experiments in Git. Publish a small synthetic example when the original evidence contains private context. Do not copy session transcripts, service addresses, personal paths or raw reports into public documents. The local reports directory is excluded from Git and normal CLI file selection.
 
+## Protections follow observed problems
+
+Agent Harness exists to automate the owner's routine. Add a check, guard or test for a problem that has occurred, and name that case. Earlier versions collected so many protections against imagined failures that work on them displaced the product. [Run reports](reference.md#run-reports) show which problems are real.
+
 ## Explicit external sharing
 
 External requests require permission for the chosen provider and materials. Project automation preferences do not grant sharing permission. Use local stand-ins in the test suite.

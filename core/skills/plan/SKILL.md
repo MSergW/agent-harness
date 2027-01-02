@@ -21,6 +21,8 @@ Use the project template or write docs/plans/<topic>.md in the project language:
 
 For a performance claim, record the target metric and threshold, representative workload, baseline, matched conditions, comparison rule and stopping rule before measuring. State how many trials to run and what counts as a pass, failure or inconclusive result. Name the user-visible outcomes that must be preserved and use only owner-approved tolerances for loss. See [verify §4](../verify/SKILL.md#4-result-against-the-owners-words).
 
+Keep the local run report current without being asked. Run `"<AH_ROOT>/bin/ah" report PLAN` when the plan is recorded and when a step is ticked. Add `--final` at closure. Later PR feedback reopens the draft until you close it again. Write under its headings as events happen, from observations only, in the reply language. Mark anything without evidence unknown. Leave out secrets, customer data and raw logs. If saving fails, follow the printed advice.
+
 ## Challenge assumptions
 
 Use standard depth by default, [light] for mechanical work, [deep] for migrations, money, permissions, secrets, external contracts or major architecture. Add a browser scenario for [ui]. Honor agreed [browser], [security], [critic], [second-review], [full-check] and [parallel] markers.

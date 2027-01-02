@@ -75,7 +75,7 @@ Use the matching project checklist in `.harness/specialists/` (ui-verifier.md, u
 
 ## 4. Result against the owner's words
 
-Apply `acceptance` per entry for risky flows or on request. For independent acceptance send a fresh ah-reviewer in acceptance mode the original goal, decisions, criteria and sanitized observations, without the worker’s verdict. Link each criterion to its direct evidence or identify the missing observation. Supply live evidence from the browser or integration run. Where relevant include the requested entry point, resulting state, a user without permission, populated data and invalid input.
+Apply `acceptance` per entry for risky flows or on request. For independent acceptance send a fresh ah-reviewer in acceptance mode the original goal, decisions, criteria and sanitized observations, without the worker’s verdict. First link each criterion to its direct evidence. Obtain any missing observation before sending, or mark it NOT CHECKED with the reason. Supply live evidence from the browser or integration run. Where relevant include the requested entry point, resulting state, a user without permission, populated data and invalid input.
 
 For a performance claim, compare baseline and candidate under matched inputs, configuration and environment. Alternate their order across pairs when noise may affect the result. Follow the agreed comparison and stopping rules. Record the command, versions, conditions, order and all per-trial observations, including the first run, failed runs, missing output and interruptions. Pair each target measurement with the protected outcomes from that same trial. Report the spread of results, how often a loss occurred and how large it was.
 
@@ -85,5 +85,5 @@ For independent performance acceptance, include the comparison and stopping rule
 
 Compare every observable outcome requested by the owner against real evidence:
 - `PASS` — cite the exact command output, test, or live UI observation.
-- `FAIL` — state how observed behavior differs from the request (fix before claiming done).
+- `FAIL` — state how observed behavior differs from the request (fix before claiming done). Call a signal false only after repeating the original action with the same data and timing. Otherwise it stays open.
 - `NOT CHECKED` — state why (e.g. preview not running, external API unavailable) and add to `PROGRESS.md` «Next» when handing off. Never infer live UI/integration `PASS` from unit tests alone.

@@ -132,9 +132,15 @@ class PRNotice(unittest.TestCase):
             for value in (item["base"], item["head"], item["remote_head"], "#1=PASS"):
                 self.assertIn(value, line)
 
+    def test_large_change_shows_the_count_and_folders(self):
+        files = [f"src/module/component-with-a-long-name-{i}/implementation.py" for i in range(150)] + ["README.md"]
+        for language, label in (("en", "files"), ("ru", "файлы")):
+            self.assertIn(label + ' (151)=[".: 1", "src/: 150"]', render_pr(report(files=files), language))
+
     def test_panel_bound_counts_multibyte_text(self):
         files = [str(i) + "🌐" * 511 for i in range(4)]
-        self.reject(report(files=files))
+        checks = [attempt("PASS_WITH_GAPS")]
+        self.reject(report(checks=checks, gaps=files))
         item = parse_pr(encode(report(files=files[:3])))
         for language in ("ru", "en"):
             line = render_pr(item, language)
