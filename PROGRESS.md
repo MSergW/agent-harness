@@ -8,8 +8,6 @@ Use [the language guide](docs/language.md) to check preferences with or without 
 
 The shared skill, three specialist profiles and six procedures can run without project hooks. The optional CLI provides local memory search and external review tools.
 
-**2.10 is in progress.** [The plan](docs/plans/run-reports-2.10.md) removes manual work found in two 2.9.0 runs. It adds automatic [run reports](docs/reference.md#run-reports) and [`ah pr open`](docs/reference.md#notices-before-pr-publication). The next ordinary plan in a real project is the trial. Saving a report from a live Codex session is not checked yet.
-
 ## Verification
 
 GitHub Actions runs the offline suite on Linux, macOS and Windows. New version tags [publish a release](docs/reference.md#publishing-a-release) after the full matrix passes. Run `make check` locally or `python -X utf8 -B -m unittest discover -s tests` on Windows with Node.js on PATH. Use a temporary home for installation tests. Check actual client discovery in a fresh session before relying on an installed profile.
@@ -24,7 +22,11 @@ The [final rollout](docs/plans/done/procedure-control-2.9.md#final-independent-a
 
 The [first manual Test on `main`](https://github.com/MSergW/agent-harness/actions/runs/53188374869) reused all four [PR matrix jobs](https://github.com/MSergW/agent-harness/actions/runs/53182724684/attempts/3) because `bc6895a` and `5fa4308` share the same Git tree.
 
+[2.10.0](CHANGELOG.md#2100--2027-01-02) removes manual work found in two 2.9.0 runs. It adds automatic [run reports](docs/reference.md#run-reports) and [`ah pr open`](docs/reference.md#notices-before-pr-publication). The [full matrix](https://github.com/MSergW/agent-harness/actions/runs/53300087133) passed on `ceaa31f`, and the PR for that commit was opened with the new command.
+
 ## Next
+
+Use the next ordinary plan in a real project as the [2.10 trial](docs/plans/run-reports-2.10.md#done-when). Check that its report appears without a request, including from a live Codex session.
 
 Check the [tree reuse summary](docs/plans/done/ci-tree-reuse.md) on the next release tag. The [CI reference](docs/reference.md#continuous-integration) describes how to force a fresh matrix.
 

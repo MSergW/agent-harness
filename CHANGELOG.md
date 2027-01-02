@@ -4,7 +4,9 @@
 
 This history covers the public Agent Harness releases. The [earlier template](https://github.com/MSergW/agent-harness-template) has its own version history. Dates use UTC.
 
-## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.9.0...main)
+## [Unreleased](https://github.com/MSergW/agent-harness/compare/v2.10.0...main)
+
+## [2.10.0](https://github.com/MSergW/agent-harness/releases/tag/v2.10.0) — 2027-01-02
 
 - The coordinator now keeps a [local report of each plan run](docs/reference.md#run-reports) without being asked. Commits and external attempts, including timeouts, are recorded automatically.
 - [`ah pr open`](docs/reference.md#notices-before-pr-publication) pushes the reviewed commit, checks it on the remote and opens the PR in one command. A failed push or a different commit stops before the PR is created.
