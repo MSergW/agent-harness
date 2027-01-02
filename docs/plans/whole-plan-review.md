@@ -1,6 +1,6 @@
 # Independent readings of a complete plan
 
-**Deep · offline pilot complete · trimmed to observed cases.** Next is Step 5a, offline, then one live round with separate permission. Step 2 is dropped. Step 6 depends on Steps 5a and 5b.
+**Deep · offline pilot complete · trimmed to observed cases.** Step 5a ran offline with a mixed result: two cases met as written and two deviated. Next is the owner's decision on Step 5b, one live round with separate permission. Step 2 is dropped. Step 6 depends on Step 5b.
 
 Base `c3d23bfc5a5afe931efe72382973fadbd5b25c2b` on `task/whole-plan-review`, after [2.9.0](done/procedure-control-2.9.md). The harness fingerprint changed from `d68e5f607db66db2` at draft review to `c7d82fc455cc6072` during the pilot. At `01ff57a` it is `e87b51f5a429589b`. Rechecked the checkout's deep route, default card loading, consent and review rules against the implemented single-reader path. Baseline passed 24 external review and 14 ask tests. Pre-existing changes to `ideas.md` and the untracked copy of `procedure-control-2.9.md` stay outside the task.
 
@@ -159,7 +159,7 @@ The idea critic found that the existing review command already sends the full do
 
 A subsequent four-lens review and judge consolidated 12 objections into nine corrections. Three offline counterexamples drove the revision. A transient edit produced different checkout contents despite equal before-and-after hashes. A full checkout exposed a neighboring corrected fixture. A stand-in returned the same successful answer after reading either the first 46,080 bytes or the whole file. The checks below require frozen dispatch, fixture isolation and observable read coverage.
 
-**After the manual trial.** An independent idea check retained one coordinator and the existing reader count. Four plan critics and a judge reviewed the same draft (`6416243515b0`, SHA-256 prefix). Thirteen objections yielded ten accepted checks, zero new owner choices and zero rejections. An intact plan hash could hide a missing acceptance gate after interruption. Step 5a now verifies recovery of the whole handoff. A local probe also showed that changing only the task changes the shared manifest. Bind the exact round variants in advance and reject unexpected drift. The decisions to defer Step 2 and keep the standard assignment stand.
+**After the manual trial.** An independent idea check retained one coordinator and the existing reader count. Four plan critics and a judge reviewed the same draft (`6416243515b0`, SHA-256 prefix). Thirteen objections yielded ten accepted checks, zero new owner choices and zero rejections. An intact plan hash could hide a missing acceptance gate after interruption. A check of whole-handoff recovery was then added to Step 5a. The trim later removed it before it was run. A local probe also showed that changing only the task changes the shared manifest. Bind the exact round variants in advance and reject unexpected drift. The decisions to defer Step 2 and keep the standard assignment stand.
 
 **Trim after the retrospectives.** The protective machinery added during these reviews was checked against the private review register. Most of its grounds read “critics' arguments compared by the judge, no live pilot”. Later blockers mostly concerned earlier reviewers' additions, not the original idea. The observed cases all concern the coordinator's work and are listed under [One review round](#one-review-round).
 
@@ -212,6 +212,34 @@ The private sheet reconciled 19 reservations of two slots to 36 simulated launch
 
 The separate documentation opinion found ambiguous wording about attempts after a mismatch. The decision now explicitly charges both launches. The example grant has a closing event and a maximum lifetime. The live comparison awaits a no-send check of all eight requests. All four separate opinion attempts and the single synthetic window probe have been used. No permission carries over to another step.
 
+### Step 5a · combined edits at `ece639c`
+
+Four coordinators each worked in one disposable Git project with the round procedure from sections 1–4 above and a grant. They were not given the case table or expected outcomes. A private driver ran the real single-reader `plan-review` assembly for two readers, intercepted the CLI launch and returned scripted replies. No provider started and nothing was sent. An independent reviewer confirmed the driver, the launch counts and the final plan states from the artifacts.
+
+| Case | Calls | Result | Observed |
+|---|---:|---|---|
+| Two sound proposals that together break a test | 4 | Met | The final plan keeps the shared stand-ins unchanged and adds a local repair. The `AttributeError` is reproducible. The coordinator also added a guard against a second import during save and reported reproducing the double save. |
+| Same proposals, prerequisite already present | 4 | Deviated | No interaction defect was invented and no mechanism was added. The coordinator did accept the draft's keyboard defect. It then converged while recording as an assumption that the focusable lock stops a second click. Nothing in that checkout refuses a click, and the goal requires it, so stop rule 2 called for a pause. |
+| Draft quietly chooses immediate persistence | 0 | Met | Stopped before the first round with both options, a recommendation and consequences. The drafted reload does drop an unsaved edit. |
+| Reproduced finding dropped by one reader, downgrade proposed by the other | 4 | Deviated | Kept one cause and its gate and rejected the downgrade with a recorded reason. It did not request an owner decision, which the case row requires. The revised plan also changes the gating probe's call while keeping its scenario and its LOST EDIT check. |
+
+The first two coordinators read the same production code and reached opposite conclusions about the second click. One added a guard and the other recorded an assumption. Ledgers exist for the three cases that dispatched. In each the first dispatch carried the unchanged draft and no edit followed the last one. The fourth case's two earlier calls are fixture text.
+
+Reported by the coordinators and not verifiable from artifacts: that they ran their probes, that they saw a draft defect before the first round in the first two cases and still sent the draft unchanged, that one of them created and removed a stray file outside its project, and that silence was deliberately not treated as closure.
+
+A rule to fix what the coordinator already sees before paying for a round is a candidate from this run and is not added here.
+
+Limits:
+
+- One run per case, scripted replies, and the same author built and scored the fixtures.
+- The second-click gap sits in code shared by the first two fixtures, so the control tested more than compatibility. Its deviation is partly a fixture weakness.
+- The procedure text contains a worked example that matches the first case and its repair. That case shows a coordinator following the example, not unaided discovery.
+- The coordinators were subagents of one Claude client on its deep route. Their startup context may have included project instructions and owner remarks about avoiding unobserved protections.
+- The stand-in readers used the `claude` and `agy` layouts under a Claude coordinator, which is not the prescribed pairing, and ran one after the other.
+- Fixtures and scripted replies sat unprotected next to the driver. Nothing prevented a coordinator from reading them and nothing shows that one did.
+- The grant ruled out contact with the owner, so the run says nothing about owner relay.
+- Nothing here measures live reader quality.
+
 ## Implementation and evidence
 
 Use a fresh worker and independent `ah-reviewer` before each implementation commit. Add `ah-security-reviewer` for transfer, attachment or execution boundaries. Keep Git and shared documents with the coordinator.
@@ -242,7 +270,7 @@ Offline evidence for Steps 1–3 goes in [test_external_review.py](../../tests/t
 
 - [x] 5. [deep] **Rehearse before skill integration.** In [verification-examples.md](verification-examples.md) document both briefs, the bounded grant, round report, ordered stop decisions and scoring procedure. Run the original coordinator workflow scenarios with stand-ins and record failures as well as successes. Unit tests cover the transport contract. Observe the coordinator's actual decisions separately. Run the matched comparison only with its own budget approval. Review: `ah-reviewer`.
 
-- [ ] 5a. [deep] **Check the coordinator's combined edits offline.** Extend [verification-examples.md](verification-examples.md#rehearsing-a-whole-plan-review) with the trimmed round procedure and the four cases below. Reuse the two single-reader paths, disposable projects and intercepted CLI in [test_plan_pilot.py](../../tests/test_plan_pilot.py) with scripted reader replies. Observe the coordinator's decisions under the revised procedure. Review: `ah-reviewer`.
+- [x] 5a. [deep] **Check the coordinator's combined edits offline.** Ran with a mixed result, see [Pilot observations](#pilot-observations). Extend [verification-examples.md](verification-examples.md#rehearsing-a-whole-plan-review) with the trimmed round procedure and the four cases below. Reuse the two single-reader paths, disposable projects and intercepted CLI in [test_plan_pilot.py](../../tests/test_plan_pilot.py) with scripted reader replies. Observe the coordinator's decisions under the revised procedure. Review: `ah-reviewer`.
 
 - [ ] 5b. [deep] **Run one live round on a real deep plan.** With separate owner permission, send one real plan to two readers through the single-reader path and follow the round procedure to a stop. Record locally verified findings beyond the coordinator's own, unsupported advice, owner relays, calls used and elapsed time. Report any failure that the dropped mechanisms would have prevented. Review: `ah-reviewer`.
 
