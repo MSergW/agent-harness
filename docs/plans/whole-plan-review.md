@@ -12,6 +12,7 @@ Base `c3d23bfc5a5afe931efe72382973fadbd5b25c2b` on `task/whole-plan-review`, aft
 - Keep raw captures and scoring keys private. Any live call needs separate permission.
 - Test whether the coordinator can preserve a verified objection, detect conflicting edits and avoid owner relay. Keep one editor and two fresh readers. Do not copy private sessions, start nested external reviews or change the standard assignment. The rehearsal grants no authority to send materials.
 - **Trim on 2027-01-02.** Keep only mechanisms tied to a case that was observed in the 2.9.0 passes or the manual trial. Step 2 (freeze, preview and paired dispatch) is dropped. Attempt reservations, handoff records, digest chains between revisions, read-telemetry gates in the round, advance consent for judges and scorers, and the blinded eight-request comparison are removed as well. Their grounds were code traces and constructed counterexamples, with no live failure. Reopen any of them only when a live round shows the failure it guards against. The code from Steps 1 and 3 stays as built and is not extended.
+- **Gates, 2027-01-02.** Only the owner removes or downgrades an existing gate. The coordinator brings every such proposal to the owner, including one it would reject. Step 5a showed the earlier wording let a coordinator settle it alone.
 
 ## Goal and owner decisions
 
@@ -125,7 +126,7 @@ Wait for both responses before editing. Keep one ID per cause with its trigger, 
 | REJECT | Cite contrary evidence or the agreed exclusion. Preserve a reason for reopening if evidence changes. |
 | UNVERIFIED | Identify the missing fact or access. Keep material uncertainty open. |
 
-Carry open items, including minority objections, into the next round. Silence from a later reader never closes an issue. A corrected sentence does not fix a product defect. Removing or downgrading an existing gate needs contrary evidence or an owner decision.
+Carry open items, including minority objections, into the next round. Silence from a later reader never closes an issue. A corrected sentence does not fix a product defect. Only the owner removes or downgrades an existing gate. Record every such proposal as `OWNER` with the evidence for and against, and keep the gate meanwhile.
 
 A proposal that only adds a guard against a failure nobody observed is recorded and not applied without the owner.
 

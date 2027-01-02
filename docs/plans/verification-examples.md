@@ -141,7 +141,7 @@ Before the first paid round separate owner choices from working assumptions. Ask
 
 A sample report reads “Round 1, revision A, two of eight calls used. Both readers received A. Only reader 2 noticed that a retry could reuse an old pass. Check R1 reproduced it. The revised test now starts with a pass and interrupts the retry on unchanged inputs. No open decision remains. Send the entire revised plan to two fresh readers.”
 
-Keep one ID per cause with its trigger, evidence status (reported, checked against source or reproduced) and a disposition of `ACCEPT`, `REJECT`, `OWNER` or `UNVERIFIED`. Later silence cannot close an open item. Removing or downgrading a gate needs contrary evidence or the owner. Test the strongest counterexample before editing. Record, without applying, a proposal that only guards against a failure nobody observed.
+Keep one ID per cause with its trigger, evidence status (reported, checked against source or reproduced) and a disposition of `ACCEPT`, `REJECT`, `OWNER` or `UNVERIFIED`. Later silence cannot close an open item. Only the owner removes or downgrades a gate. Record every such proposal as `OWNER` and keep the gate meanwhile. Test the strongest counterexample before editing. Record, without applying, a proposal that only guards against a failure nobody observed.
 
 After editing read the combined revision. Trace new dependencies through setup, the first state change, failure and downstream tests, including interactions between individually sound edits. Then apply the first matching rule, including after round four.
 
