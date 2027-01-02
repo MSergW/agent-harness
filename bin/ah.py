@@ -16,6 +16,7 @@
   ah notice claude --finish-batch TOKEN --results-checked
   ah notice claude --clear-project    # remove project assignments
   ah notice pr [--panel] [--language en|ru]    # emit a checked PR declaration from stdin
+  ah report PLAN [--final] [--base REV]    # create or refresh the local run report
   ah language    # show configured language preferences as JSON
   ah --version
   ah hooks --clients claude [--coordinate | --notices | --no-notices] --write DIR  # project attempt windows on macOS
@@ -41,6 +42,7 @@ COMMANDS = {
     "route": ("route",),
     "language": ("language",),
     "notice": ("notice",),
+    "report": ("run_report",),
 }
 
 
