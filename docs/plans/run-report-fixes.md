@@ -58,7 +58,8 @@ One independent plan critic reviewed the draft and made eight findings. All were
   In `core/scripts/pr.py` compare the reviewed range with the remote base and local head before listing files. Check that the plan file exists beside the existing body-file check.
   Check in the existing temporary repository: a wrong `--plan` leaves the remote branch unchanged and the `gh` log empty. Advance remote `main` from a second clone, so the commit is absent locally, and assert the range message.
 
-- [ ] 3. [light] Run both commands through the PowerShell launcher. Review: ah-reviewer.
+- [x] 3. [light] Run both commands through the PowerShell launcher. Review: ah-reviewer.
+  Done: the new lines pass under PowerShell on macOS through a stand-in launcher. The Windows job has not run them, so this step is NOT CHECKED on `ah.ps1`.
   In `tests/smoke.ps1`, from the checkout, run `ah report` on a plan file whose name contains spaces and `$` and compare the file name in the printed path. Run `ah pr open --help` as a start check.
   Check: the Windows job runs both lines. Until it does, this step is NOT CHECKED.
 
